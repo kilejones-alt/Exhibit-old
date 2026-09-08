@@ -1,0 +1,24 @@
+# Exhibit- QA before review
+
+- [ ] Original `stopantizionismexhibition` repo has no new commits.
+- [ ] New work exists only in `Exhibit-`.
+- [ ] Homepage Three Eras copy reflects Naya's current September version.
+- [ ] Wilhelm Marr emphasis is visible in the Antisemitism experience.
+- [ ] Antizionist and Antisemitism timelines remain intact.
+- [ ] Natasha's Islamic/Western chronology has not been removed or silently rewritten.
+- [ ] Three libels remain Colonialism, Apartheid/Racism, Genocide/Nazism.
+- [ ] `Antizionist crimes` remains absent/deferred.
+- [ ] All ten Naya working images load.
+- [ ] Each Naya object shows Object / Creator / Historical setting / Archive.
+- [ ] Any unresolved date/source/rights field still says it is unresolved.
+- [ ] No image has been generated or substituted.
+- [ ] Existing audio remains opt-in and functional.
+- [ ] EN / HE / RU controls still function.
+- [ ] Object lightbox still opens, zooms, pans, traps focus, and closes correctly.
+- [ ] Wayfinding does not cover fixed language/audio controls on phone.
+- [ ] Every object direct link scrolls to the correct artifact.
+- [ ] No horizontal overflow at 320px, 375px, 390px, 430px widths.
+- [ ] Touch controls are at least 44x44px.
+- [ ] Reduced-motion mode eliminates unnecessary transitions.
+- [ ] No broken image/video/audio requests.
+- [ ] No console errors from `naya-updates.js` or `museum-upgrades.js`.
