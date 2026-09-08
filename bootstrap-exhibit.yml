@@ -1,0 +1,99 @@
+name: Build Full Exhibit Repo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-full-exhibit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Exhibit-
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Preserve the upgrade files already uploaded here
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/exhibit-overlay
+          rsync -a             --exclude '.git'             --exclude '.github/workflows/bootstrap-exhibit.yml'             ./ /tmp/exhibit-overlay/
+
+      - name: Fetch the exact production exhibition baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/exhibit-baseline
+          cd /tmp/exhibit-baseline
+          git init -q
+          git remote add origin https://github.com/kilejones-alt/stopantizionismexhibition.git
+          git fetch --depth 1 origin 447268f24e2d9501d261f90f4f6bed885a272a61
+          git checkout --detach FETCH_HEAD
+
+      - name: Compose the full independent Exhibit- repository
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Keep Exhibit-'s Git history and this workflow only.
+          find . -mindepth 1 -maxdepth 1             ! -name '.git'             ! -name '.github'             -exec rm -rf {} +
+
+          # Copy every production file from the original exhibition.
+          rsync -a --exclude '.git' /tmp/exhibit-baseline/ ./
+
+          # Restore the Naya/Natasha + museum upgrade layer on top.
+          rsync -a /tmp/exhibit-overlay/ ./
+
+          # Remove obsolete patch-only helper files.
+          rm -f APPEND_TO_FINAL_JS.txt
+          rm -f README_EXHIBIT_MIGRATION.md
+          rm -f README.txt
+
+          # Required page / style / behavior checks.
+          for f in             index.html exhibition.html antijudaism.html antisemitism.html             third-era.html overview.html final.css gallery-core.css site.css             gallery.js site.js final.js museum-upgrades.css museum-upgrades.js             naya-updates.js
+          do
+            test -s "$f"
+          done
+
+          # Required original media checks.
+          test -s "The Seasons, Op. 37a - VI. June_ Barcarolle.mp3"
+          test -s video-lenin.mp4
+          test -s video-mosque.mp4
+          test -s video-stalin.mp4
+          test -s stop-antizionism-logo.webp
+
+          # Required Naya archive-image checks.
+          for f in             naya-nelyubin-un-1978.webp             naya-lisogorsky-colonial-cartoon.webp             naya-israeli-extremists-appetite.webp             naya-expansionists-krokodil-1973.webp             naya-sychov-moscow-1972.webp             naya-sayegh-1965.webp             naya-ivanov-beware-zionism-1969.webp             naya-rodinson-1967.webp             naya-cherepanov-israeli-plan-1979.webp             naya-efimovsky-zionism-racism-1976.webp
+          do
+            test -s "$f"
+          done
+
+          # Confirm the replacement loader activates both upgrade layers.
+          grep -q "museum-upgrades.css" final.js
+          grep -q "naya-updates.js" final.js
+          grep -q "museum-upgrades.js" final.js
+
+          # A full repository should contain far more than the 15-file overlay.
+          FILE_COUNT="$(find . -type f ! -path './.git/*' | wc -l | tr -d ' ')"
+          echo "Full repository file count: $FILE_COUNT"
+          test "$FILE_COUNT" -ge 100
+
+      - name: Commit the complete standalone repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Exhibit Bootstrap"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Build complete Exhibit- from verified production baseline"
+          git push origin HEAD:main
