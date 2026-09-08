@@ -1,0 +1,1 @@
+DROP-IN PATCH FOR A FULL COPY OF kilejones-alt/stopantizionismexhibition main. Upload these files to the repository root and replace final.js when prompted. This package is not a standalone site by itself. It preserves the original repo and activates the museum/Naya upgrade layer.
