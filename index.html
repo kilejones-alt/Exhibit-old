@@ -367,7 +367,7 @@ body{font-weight:400;font-size:17px}
 .pl-t{font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .walk~.player,.film .player{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-@media (max-width:720px){.wkhint{bottom:70px}.player{max-width:none;padding:5px}.pl-meta{display:none}}
+@media (max-width:720px){.wkhint{bottom:calc(62px + env(safe-area-inset-bottom,0px))}.player{max-width:none;padding:5px}.pl-meta{display:none}}
 
 .pull{margin:0;border-top:1px solid var(--fg);padding-top:18px}
 .pull blockquote{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(22px,2.2vw,30px);line-height:1.22;letter-spacing:-.015em;text-wrap:balance}
@@ -406,6 +406,15 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
 
 body.looking .player,body.looking .exitpill{opacity:0!important;pointer-events:none}
 .player,.exitpill{transition:opacity .5s ease}
+
+body.walking header.site{display:none}
+body.walking .stage{height:100svh;height:100dvh;min-height:0}
+body.walking main{min-height:0}
+.walkpills{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:8px;flex-wrap:nowrap}
+.walkpills .pill{background:rgba(14,15,17,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3f4f5;border-color:rgba(255,255,255,.18)}
+.walkpills .pill:hover{border-color:#fff;color:#fff}
+body.looking .walkpills{opacity:0;pointer-events:none}
+.walk .wkhint{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 
 @media (max-width:900px){
   .search-btn{width:auto;border:0;padding:0}.search-btn .lbl,.search-btn kbd{display:none}
@@ -517,7 +526,7 @@ function hallPlan(key){
   items.push({side:ws.length%2||(!ws.length&&SLOTS_PER_ERA%2)?"R":"L",type:"panel",head:TEXT[e.id].end.by,text:TEXT[e.id].end.text});
   const doors=[{label:"Back",title:"Entrance hall",go:"index",paint:"hall"},{label:"Read",title:`${e.name}`,sub:"Wall text",go:e.id,paint:e.id}];
   if(ERAS[i+1])doors.push({label:ERAS[i+1].n,title:ERAS[i+1].name,sub:ERAS[i+1].word,go:"walk-"+ERAS[i+1].id,paint:ERAS[i+1].id});
-  else doors.push({label:"Index",title:"All works",sub:"",go:"works",paint:"hall"});
+  else doors.push({label:"Index",title:"Works",sub:"",go:"works",paint:"hall"});
   return {items,doors,e};
 }
 /* ---------------- FILM: pre-rendered walkthrough (path-traced frames, scrubbed by scroll) ---------------- */
@@ -534,6 +543,7 @@ function mountFilm(key,plan){
     <nav class="sr" aria-label="Doors">${plan.doors.map(d=>`<a href="#${d.go}">${esc(d.title)}</a>`).join("")}</nav>
     <div class="zoomart" id="zoomart" aria-hidden="true"><div class="zframe"><img id="zoomimg" alt=""></div></div>
     <div class="lens" aria-hidden="true"></div><div class="fade" id="fade"></div>
+    <nav class="pills walkpills" aria-label="Exhibition index"><a class="pill" href="#works">Works</a><a class="pill" href="#credits">Credits</a></nav>
     ${key!=="hall"?`<a class="exitpill" href="#index" id="exitPill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Entrance hall</a>`:""}
     <div class="loadbar" id="loadbar"><b></b></div><div class="wkhint mono" id="wkHint">${touch?"Swipe up to walk · sideways to look around":"Scroll or drag to walk"}</div>
     <aside class="fcard" id="fcard" aria-live="polite"><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><i class="fc-rule"></i>
@@ -541,10 +551,10 @@ function mountFilm(key,plan){
   const cv=$("#filmcv"),g=cv.getContext("2d"),hots=$("#hots"),imgs=new Array(N),hint=$("#wkHint");
   let spots=null;fetch(base+"hotspots.json").then(r=>r.json()).then(j=>{spots=j.spots;lastHot=-1}).catch(()=>{});
   let loaded=0;const order=[];for(const st of [6,3,1])for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i);
-  let q=0;const pump=()=>{while(q<order.length&&q-loaded<10){const i=order[q++],im=new Image();im.decoding="async";im.onload=()=>{imgs[i]=im;loaded++;$("#loadbar b").style.width=(loaded/N*100)+"%";if(loaded===N)$("#loadbar").classList.add("done");pump()};im.onerror=()=>{loaded++;pump()};im.src=dir+String(i+1).padStart(4,"0")+".webp"}};pump();
+  let q=0;const pump=()=>{while(q<order.length&&q-loaded<10){const i=order[q++],im=new Image();im.decoding="async";im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{imgs[i]=im;loaded++;$("#loadbar b").style.width=(loaded/N*100)+"%";if(loaded===N)$("#loadbar").classList.add("done");pump()})};im.onerror=()=>{loaded++;pump()};im.src=dir+String(i+1).padStart(4,"0")+".webp"}};pump();
   const near=i=>{i=Math.round(i);if(imgs[i])return i;for(let d=1;d<N;d++){if(imgs[i-d])return i-d;if(imgs[i+d])return i+d}return -1};
   const saved=FILMPOS[key];
-  let pos=saved?saved.pos:0,pan=saved?saved.pan:0,vel=0,auto=!saved&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,raf,alive=true,leaving=null,zoom=null,last=performance.now(),dpr=Math.min(devicePixelRatio,2);
+  let pos=saved?saved.pos:0,pan=saved?saved.pan:0,goal=null,panGoal=null,vel=0,auto=!saved&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,raf,alive=true,leaving=null,zoom=null,last=performance.now(),dpr=Math.min(devicePixelRatio,2);
   if(saved)hint.classList.add("gone");
   const ar=16/9;
   function layout(){const w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
@@ -577,20 +587,22 @@ function mountFilm(key,plan){
   function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000);last=now;
     if(leaving){pos=Math.min(N-1,pos+dt*30);leaving.p+=dt/1.1;$("#fade").style.opacity=Math.min(1,leaving.p);if(leaving.p>=1){alive=false;delete FILMPOS[key];location.hash=leaving.go;return}}
     else if(zoom){}
-    else if(!drag){if(auto&&pos<N-1)vel+=(6-vel)*Math.min(1,dt*1.0);else vel*=Math.pow(.03,dt);pos+=vel*dt;if(pos>=N-1){pos=N-1;vel=0;if(auto){auto=false;hint.textContent="Choose a door";hint.classList.remove("gone")}}if(pos<0){pos=0;vel=0}}
+    else if(goal!==null&&!(drag&&drag.axis==="x")){const k=1-Math.exp(-dt*7);pos+=(goal-pos)*k;if(Math.abs(goal-pos)<.01){pos=goal;goal=null}}
+    else if(!drag||drag.axis!=="y"){if(auto&&pos<N-1)vel+=(6-vel)*Math.min(1,dt*1.0);else vel*=Math.pow(.03,dt);pos+=vel*dt;if(pos>=N-1){pos=N-1;vel=0;if(auto){auto=false;hint.textContent="Choose a door";hint.classList.remove("gone")}}if(pos<0){pos=0;vel=0}}
+    if(panGoal!==null){pan+=(panGoal-pan)*(1-Math.exp(-dt*10));if(Math.abs(panGoal-pan)<.3){pan=panGoal;panGoal=null}}
     draw();const ri=Math.round(pos);if(ri!==lastHot||pan!==lastPan){lastHot=ri;lastPan=pan;placeHots()}raf=requestAnimationFrame(loop)}
   raf=requestAnimationFrame(loop);
   const stop=()=>{auto=false;hint.classList.add("gone")};
-  const nudge=v=>{if(zoom||leaving)return;stop();vel=0;pos=Math.max(0,Math.min(N-1,pos+v))};
+  const nudge=v=>{if(zoom||leaving)return;stop();vel=0;goal=Math.max(0,Math.min(N-1,(goal??pos)+v))};
   cv.addEventListener("wheel",e=>{e.preventDefault();if(zoom){if(Math.abs(e.deltaY)>30)unzoom();return}nudge((e.deltaY||e.deltaX)*.035)},{passive:false});
   const sec=$(".film"),TH=touch?14:6;
   // vertical drag walks; sideways drag looks left and right (where the screen is narrower than the room)
   sec.addEventListener("pointerdown",e=>{if(e.target.closest(".fcard"))return;drag={x:e.clientX,y:e.clientY,p:pos,pan,axis:null,moved:0}});
   sec.addEventListener("pointermove",e=>{if(!drag||zoom)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));if(drag.moved<TH)return;
     if(!drag.axis)drag.axis=Math.abs(dx)>Math.abs(dy)*1.2&&L.maxPan>0?"x":"y";stop();
-    if(drag.axis==="x"){pan=Math.max(-L.maxPan,Math.min(L.maxPan,drag.pan+dx))}else{vel=0;pos=Math.max(0,Math.min(N-1,drag.p+dy*.12))}});
+    if(drag.axis==="x"){panGoal=Math.max(-L.maxPan,Math.min(L.maxPan,drag.pan+dx))}else{vel=0;goal=Math.max(0,Math.min(N-1,drag.p-dy*.12))}});
   let dragged=false;
-  sec.addEventListener("pointerup",e=>{const was=drag;drag=null;dragged=!!was&&was.moved>=TH;setTimeout(()=>{dragged=false},60);
+  sec.addEventListener("pointerup",e=>{const was=drag;drag=null;if(was&&was.axis==="y"&&goal!==null){const flick=(goal-was.p);goal=Math.max(0,Math.min(N-1,goal+Math.sign(flick)*Math.min(4,Math.abs(flick)*.15)))}dragged=!!was&&was.moved>=TH;setTimeout(()=>{dragged=false},60);
     if(was&&!dragged&&zoom&&!e.target.closest(".fcard"))unzoom()});
   hots.addEventListener("click",e=>{const b=e.target.closest(".hot");if(!b||dragged||zoom)return;e.preventDefault();act(b)});
   function act(b){const k=b.dataset.kind;if(k==="door")leave(b.dataset.go);else if(k==="art")enter(b);else{remember();alive=false;location.hash=b.dataset.go}}
@@ -621,6 +633,7 @@ function viewWalk(key){
   if(window.Walk3D&&window.Walk3D.ok){
     main.innerHTML=`<section class="stage walk" aria-label="${key==="hall"?"Entrance hall":esc(plan.e.name)+" gallery"}"><div class="view3d" id="view3d" tabindex="0" aria-label="Walk with scroll, drag or the arrow keys. Doors at the end lead to the eras."></div>
       <nav class="sr" aria-label="Doors">${plan.doors.map(d=>`<a href="#${d.go}">${esc(d.title)}</a>`).join("")}</nav><div class="lens" aria-hidden="true"></div><div class="fade" id="fade"></div><div class="wkhint mono" id="wkHint">Scroll or drag to walk</div>
+      <nav class="pills walkpills" aria-label="Exhibition index"><a class="pill" href="#works">Works</a><a class="pill" href="#credits">Credits</a></nav>
       <aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK"></span><h2 id="fcT"></h2><p id="fcA"></p><p class="muted" id="fcD"></p>
         <div class="fc-act"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-btn" id="fcBack">Back to the gallery</button></div></aside></section>`;
     cleanup=window.Walk3D.mount($("#view3d"),{key,plan,works:WORKS,eras:ERAS,go:h=>{location.hash=h},hint:t=>{const el=$("#wkHint");if(t){el.textContent=t;el.classList.remove("gone")}else el.classList.add("gone")},fade:v=>{$("#fade").style.opacity=v},
@@ -776,7 +789,7 @@ function viewWork(w){
 
 /* ---------------- all works ---------------- */
 function viewWorks(){
-  main.innerHTML=`<section class="page gut"><h1 class="idx-h">All works</h1>
+  main.innerHTML=`<section class="page gut"><h1 class="idx-h">Works</h1>
   ${ERAS.map(e=>{const ws=worksOf(e);return `<div class="idx-era"><div class="idx-era-h"><span class="mono muted">${esc(e.n)}</span><h2><a href="#${e.id}">${esc(e.name)}</a></h2><span class="mono muted">${ws.length} ${ws.length===1?"work":"works"}</span></div>
     <div class="grid">${ws.map(card).join("")}</div></div>`}).join("")}
   ${endPills()}</section>`}
@@ -793,7 +806,7 @@ function viewCredits(){
     ${music?`<div><span class="mono muted">Music</span><span class="mlist">${music}</span></div>`:""}
     <div><span class="mono muted">Typefaces</span><span>Source Serif 4 and Libre Franklin</span></div>
   </div>${endPills()}</section>`}
-function endPills(){return `<nav class="pills end" aria-label="Exhibition index"><a class="pill" href="#works">All works</a><a class="pill" href="#credits">Credits</a></nav>`}
+function endPills(){return `<nav class="pills end" aria-label="Exhibition index"><a class="pill" href="#works">Works</a><a class="pill" href="#credits">Credits</a></nav>`}
 
 /* ---------------- about ---------------- */
 function viewAbout(){
@@ -813,7 +826,7 @@ function render(){
   if(h==="index")viewWalk("hall");else if(h.startsWith("walk-")&&ERAS.some(x=>"walk-"+x.id===h)){viewWalk(h.slice(5));navKey="index"}else if(h==="eras"){location.replace("#index");return}else if(h==="about"){location.replace("#index");return}else if(h==="works"){viewWorks();navKey=""}else if(h==="credits"){viewCredits();navKey=""}
   else if(e){viewEra(e);navKey="eras"}else if(w){viewWork(w);navKey="eras"}
   else{main.innerHTML=`<section class="page gut"><h1 style="font-family:var(--display);font-weight:400;font-size:60px;margin:0">Not on the wall</h1><p>That page isn't part of the exhibition. <a href="#index" style="text-decoration:underline">Return to the exhibition</a>.</p></section>`;navKey=""}
-  document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===navKey)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.body.classList.toggle("walking",h==="index"||h.startsWith("walk-"));
 }
 /* text and images ease up into place as they scroll into view */
 const RV=window.IntersectionObserver&&!matchMedia("(prefers-reduced-motion: reduce)").matches?new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.style.transitionDelay=(k++*70)+"ms";el.classList.add("in");RV.unobserve(el)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08}):null;
@@ -871,7 +884,7 @@ function concrete(renderer){const S=1024,c=document.createElement("canvas");c.wi
 function mount(el,o){
   const {plan,key}=o,W=5.8,H=4.2,EYE=1.62,GAP=4.4,Z0=-4.6,N=plan.items.length,L=-Z0+N*GAP+3.2,zEnd=-L;
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.62;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color("#1b1c1f");
   const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
@@ -910,7 +923,7 @@ function mount(el,o){
   const slot=new THREE.Mesh(new THREE.PlaneGeometry(.16,L+4),slotMat);slot.rotation.x=Math.PI/2;slot.position.set(0,H-.005,-(L-4)/2);scene.add(slot);
   const trackMat=keep(new THREE.MeshStandardMaterial({color:"#1c1d1f",roughness:.5,metalness:.4}));
   for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.04,.03,L+4),trackMat);t.position.set(s*(W/2-1.3),H-.02,-(L-4)/2);scene.add(t)}
-  const hemi=new THREE.HemisphereLight("#ffffff","#8d9096",.62);scene.add(hemi);
+  const hemi=new THREE.HemisphereLight("#ffffff","#5d6066",.32);scene.add(hemi);
   const amb=new THREE.DirectionalLight("#ffffff",.35);amb.position.set(0,H,0);scene.add(amb);
   const clickables=[];
   const arts=[];let hovered=null,focus=null;
@@ -982,7 +995,7 @@ function mount(el,o){
     for(const a of arts){const on=(a===hovered&&!focus)||(focus&&focus.art===a&&!focus.back);a.lift+=((on?1:0)-a.lift)*k;
       a.grp.position.x=a.s*(W/2-.012)-a.s*(.03+a.lift*.06);a.grp.scale.setScalar(1+a.lift*.02);
       if(a.light)a.light.intensity=a.light.userData.base*(focus&&!focus.back?(focus.art===a?1.45:.4):(1+a.lift*.45))}
-    const dimT=focus&&!focus.back?.3:.62;hemi.intensity+=(dimT-hemi.intensity)*Math.min(1,dt*2.5);
+    const dimT=focus&&!focus.back?.18:.32;hemi.intensity+=(dimT-hemi.intensity)*Math.min(1,dt*2.5);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
       camera.position.set(focus.to.x*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));camera.rotation.set(0,THREE.MathUtils.lerp(yaw,focus.to.ry,dir),0);
       if(focus.back&&focus.p>=1){focus=null}}
@@ -994,10 +1007,12 @@ function mount(el,o){
   const onWheel=e=>{e.preventDefault();if(focus){if(Math.abs(e.deltaY)>30)unfocus();return}nudge((e.deltaY||e.deltaX)*.006)};
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
   const pick=e=>{const r=el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<14?h.object.userData:null};
-  const onDown=e=>{drag={y:e.clientY,t};moved=0;el.setPointerCapture(e.pointerId)};
-  const onMove=e=>{const r=el.getBoundingClientRect();yawT=-((e.clientX-r.left)/r.width-.5)*.16;
+  const onDown=e=>{drag={x:e.clientX,y:e.clientY,t,yaw:yawT,axis:null};moved=0;el.setPointerCapture(e.pointerId)};
+  const onMove=e=>{const r=el.getBoundingClientRect();if(e.pointerType==="mouse"&&!drag)yawT=-((e.clientX-r.left)/r.width-.5)*.16;
     if(!drag){const u=focus?null:pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null;return}
-    if(focus)return;const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();const n=Math.max(0,Math.min(tMax,drag.t+dy*.02));vel=0;t=n};
+    if(focus)return;
+    {const dx=e.clientX-drag.x,dy0=e.clientY-drag.y;if(!drag.axis&&Math.hypot(dx,dy0)>10)drag.axis=Math.abs(dx)>Math.abs(dy0)*1.2?"x":"y";
+     if(drag.axis==="x"){moved=Math.max(moved,Math.abs(dx));stopAuto();yawT=Math.max(-.75,Math.min(.75,drag.yaw+dx*.004));return}}const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();const n=Math.max(0,Math.min(tMax,drag.t-dy*.02));vel=0;t=n};
   const onUp=e=>{const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;if(focus){if(!focus.back)unfocus();return}const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art);else if(u.go){alive=false;o.go(u.go)}};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,fromT:t,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};setTimeout(()=>{if(focus&&focus.art===a&&!focus.back)o.card(a.info)},800)}
   function unfocus(){if(!focus||focus.back)return;o.card(null);const back=Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:0,back:true};t=back}
