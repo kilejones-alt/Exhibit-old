@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fbfbfb">
+<meta name="theme-color" content="#111214">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>The Third Era</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -30,13 +30,13 @@
 /* Layout concept: a quiet museum hall in three rooms. Stone-grey ground, ink type, the artworks carry all colour.
    Serif for wall text, a tight grotesk for big display words, small spaced mono for labels, dates and accession data. */
 :root{
-  --bg:#fbfbfb; --fg:#111214; --muted:#5f6368; --line:#dcdee1; --panel:#f3f4f5; --wall:#f6f7f8;
+  --bg:#111214; --fg:#eceef0; --muted:#9aa0a7; --line:#2a2c31; --panel:#191a1d; --wall:#1c1d20;
   --ceil:#eef0f2; --floor:#d9dbde; --base:#cfd1d4; --mat:#ffffff; --frame:#1b1b1a; --shadow:rgba(20,20,18,.14);
-  --pill-bg:#111214; --pill-fg:#fbfbfb; --empty:#e8e9eb;
+  --pill-bg:#eceef0; --pill-fg:#111214; --empty:#202125;
   --serif:"Source Serif 4",Georgia,"Times New Roman",serif;           /* reading text */
   --display:"Source Serif 4",Georgia,"Times New Roman",serif;         /* headlines */
   --mono:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;  /* kickers and labels */
-  --hdr:66px;
+  --hdr:66px; color-scheme:dark;
   /* era paints: physical wall colours, identical in light and dark */
   --e1:#1e2d8c; --e1-ink:#ffffff; --e1-trim:#c9a046;
   --e2:#161616; --e2-ink:#f2f2f2; --e2-trim:#0c0c0d;
@@ -186,7 +186,7 @@ main{min-height:calc(100svh - var(--hdr))}
 .work .viewer{background:var(--panel);display:grid;place-items:center;padding:7%;min-height:480px;position:sticky;top:calc(var(--hdr) + 24px)}
 .work .viewer img{display:block;max-width:100%;max-height:70vh;box-shadow:0 22px 40px -22px var(--shadow)}
 .work h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,3.6vw,52px);letter-spacing:-.025em;line-height:1.02;margin:8px 0 6px;text-wrap:balance}
-.work .artist{font-size:20px;margin:0 0 24px}
+.work .artist{margin:0 0 4px;color:var(--muted)}.work h1{margin-bottom:28px}
 .label{border-top:1px solid var(--fg)}
 .label div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .label dt{color:var(--muted);margin:0}.label dd{margin:0;overflow-wrap:anywhere}
@@ -299,16 +299,26 @@ body{font-weight:400;font-size:17px}
 .wkhint{position:absolute;z-index:4;left:50%;bottom:24px;transform:translateX(-50%);color:#3c4043;transition:opacity .8s;pointer-events:none;white-space:nowrap}
 .wkhint.gone{opacity:0}
 
-.fcard{position:absolute;z-index:5;right:max(28px,env(safe-area-inset-right,0px));top:50%;width:min(380px,calc(100vw - 32px));transform:translate(24px,-50%);opacity:0;pointer-events:none;
-  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);padding:26px 26px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);transition:opacity .5s ease,transform .7s cubic-bezier(.16,.84,.24,1)}
-.fcard.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
-.fcard h2{font-family:var(--display);font-weight:650;font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:10px 0 8px;color:#111214}
-.fcard p{margin:0 0 4px;color:#111214}.fcard .muted{color:#5f6368;font-size:15px}
-.fcard .mono{color:#5f6368}
-.fc-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-.fc-btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:1px solid #111214;color:#111214;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:transparent}
-.fc-btn.solid{background:#111214;color:#fff}
-@media (max-width:720px){.fcard{top:auto;bottom:16px;right:16px;transform:translateY(24px)}.fcard.on{transform:none}}
+/* museum label on a dark glass panel; each line falls gently into place */
+.fcard{position:absolute;z-index:5;right:max(40px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:min(380px,calc(100vw - 32px));padding:30px 30px 26px;pointer-events:none;
+  color:#f3f4f5;background:linear-gradient(160deg,rgba(28,29,32,.72),rgba(14,15,17,.82));backdrop-filter:blur(18px) saturate(120%);-webkit-backdrop-filter:blur(18px) saturate(120%);
+  border:1px solid rgba(255,255,255,.08);border-radius:3px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);opacity:0;transition:opacity .6s ease}
+.fcard.on{opacity:1;pointer-events:auto}
+.fcard>*{opacity:0;transform:translateY(-14px);filter:blur(6px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.16,.84,.24,1),filter .9s ease}
+.fcard.on>*{opacity:1;transform:none;filter:none}
+.fcard.on>*:nth-child(1){transition-delay:.15s}.fcard.on>*:nth-child(2){transition-delay:.35s}.fcard.on>*:nth-child(3){transition-delay:.55s}
+.fcard.on>*:nth-child(4){transition-delay:.7s}.fcard.on>*:nth-child(5){transition-delay:.85s}
+.fc-a{margin:0;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#c9ccd1}
+.fcard h2{margin:10px 0 12px;font-family:var(--display);font-weight:600;font-size:clamp(26px,2.4vw,32px);line-height:1.1;letter-spacing:-.018em;text-wrap:balance}
+.fc-d{margin:0;font-size:15px;line-height:1.45;color:#aab0b7}
+.fc-rule{display:block;height:1px;background:rgba(255,255,255,.14);margin:22px 0 18px}
+.fc-act{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fc-btn{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.5);color:#fff;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;transition:background-color .3s,color .3s}
+.fc-btn.solid{background:#f3f4f5;color:#111214;border-color:#f3f4f5}
+.fc-btn.solid:hover{background:#fff}
+.fc-x{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);color:#fff;transition:border-color .3s}
+.fc-x:hover{border-color:#fff}.fc-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none}
+@media (max-width:720px){.fcard{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;left:14px;width:auto;transform:none;padding:22px 22px 18px}.fcard h2{font-size:24px}}
 
 .lens{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(20,22,26,.12) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.75;mix-blend-mode:multiply}
@@ -323,6 +333,9 @@ body{font-weight:400;font-size:17px}
 .hot.art:hover,.hot.art:focus-visible{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 60px 10px rgba(255,248,235,.22);background:rgba(255,250,240,.05)}
 .hot.door:hover,.hot.door:focus-visible{background:rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 .hot.link:hover{background:rgba(255,255,255,.05)}
+@media (hover:none){.hot.art::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.25);animation:beacon 2.4s ease-out infinite}
+  .hot.door::after{content:"";position:absolute;left:50%;bottom:22%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 6px rgba(255,255,255,.2);animation:beacon 2.4s ease-out infinite}}
+@keyframes beacon{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}70%{box-shadow:0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 .loadbar{position:absolute;left:0;right:0;top:0;height:2px;z-index:4;background:rgba(255,255,255,.15);transition:opacity .6s}
 .loadbar b{display:block;height:100%;width:0;background:rgba(255,255,255,.8);transition:width .3s}
 .loadbar.done{opacity:0}
@@ -369,12 +382,30 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
 .closing .tb p:first-child{font-family:var(--display);font-weight:600;font-size:clamp(22px,2.4vw,32px);line-height:1.25;letter-spacing:-.015em;max-width:30ch}
 .it.quote .by{display:block;margin-top:18px;font-size:14px;opacity:.75}
 
-.zoomart{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;padding:6vh calc(min(420px,34vw) + 40px) 8vh 5vw;opacity:0;pointer-events:none;transition:opacity .9s ease;
-  background:radial-gradient(ellipse 70% 80% at 40% 50%,rgba(20,21,23,.42),rgba(20,21,23,.62))}
+.zoomart{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;padding:7vh calc(min(380px,30vw) + 80px) 8vh 6vw;
+  opacity:0;pointer-events:none;transition:opacity 1.1s ease;background:radial-gradient(ellipse 80% 90% at 42% 50%,rgba(16,17,19,.78),rgba(10,10,12,.94))}
 .zoomart.on{opacity:1}
-.zoomart img{max-width:100%;max-height:100%;width:auto;height:auto;min-height:0;object-fit:contain;box-shadow:0 30px 70px -20px rgba(0,0,0,.7),0 0 0 12px #fbfbfb;transform:scale(.97);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
-.zoomart.on img{transform:none}
-@media (max-width:720px){.zoomart{padding:4vh 6vw 240px}}
+.zframe{max-width:100%;max-height:100%;display:flex;min-height:0;overflow:hidden;box-shadow:0 50px 90px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
+.zframe img{display:block;max-width:100%;max-height:calc(85vh - 60px);width:auto;height:auto;object-fit:contain;transform-origin:50% 45%}
+.zoomart.on .zframe img{animation:drift 7s cubic-bezier(.25,.1,.25,1) forwards}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.075)}}
+@media (max-width:720px){.zoomart{padding:12px 14px 230px}.zframe img{max-height:calc(100svh - 360px)}}
+@media (prefers-reduced-motion:reduce){.zoomart.on .zframe img{animation:none}}
+
+.exitpill{position:absolute;z-index:4;top:14px;left:max(14px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border-radius:999px;
+  background:rgba(14,15,17,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3f4f5;border:1px solid rgba(255,255,255,.14);font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+.exitpill svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none}
+.exitpill:hover{background:rgba(14,15,17,.75)}
+.hot{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+.filmcv{will-change:transform;backface-visibility:hidden}
+.dsign{position:absolute;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#151617;line-height:1.1}
+.dsign .dl{font-family:var(--mono);font-weight:600;font-size:calc(var(--u)*5.2);letter-spacing:.16em;text-transform:uppercase;color:#5f6368}
+.dsign b{font-family:var(--display);font-weight:600;font-size:calc(var(--u)*12.5);letter-spacing:-.01em;margin-top:calc(var(--u)*2.2);white-space:nowrap}
+.dsign em{font-style:normal;font-family:var(--display);font-size:calc(var(--u)*7.6);color:#4a4e53;margin-top:calc(var(--u)*1.6);white-space:nowrap}
+
+body.looking .player,body.looking .exitpill{opacity:0!important;pointer-events:none}
+.player,.exitpill{transition:opacity .5s ease}
 
 @media (max-width:900px){
   .search-btn{width:auto;border:0;padding:0}.search-btn .lbl,.search-btn kbd{display:none}
@@ -390,10 +421,17 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
   .stage .br{right:max(16px,env(safe-area-inset-right,0px))}
   .stage .hide-sm{display:none}
   header.site{gap:12px}
-  nav.main{display:none;position:absolute;top:var(--hdr);left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);
-    padding:6px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));font-size:22px}
-  nav.main.open{display:flex}
-  nav.main a{padding:8px 0}
+  nav.main{display:flex;visibility:hidden;opacity:0;position:fixed;inset:calc(var(--hdr) + env(safe-area-inset-top,0px)) 0 0 0;flex-direction:column;justify-content:center;gap:6px;z-index:49;
+    padding:0 max(28px,env(safe-area-inset-right,0px)) 18vh max(28px,env(safe-area-inset-left,0px));
+    background:radial-gradient(120% 80% at 20% 10%,rgba(40,42,46,.6),transparent 60%),rgba(12,13,15,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    transition:opacity .45s ease,visibility 0s linear .45s}
+  nav.main.open{visibility:visible;opacity:1;transition:opacity .45s ease}
+  nav.main a{font-family:var(--display);font-weight:600;font-size:46px;line-height:1.1;letter-spacing:-.025em;color:#eceef0;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);
+    opacity:0;transform:translateY(-12px);filter:blur(4px);transition:opacity .7s ease,transform .9s cubic-bezier(.16,.84,.24,1),filter .7s ease}
+  nav.main a[aria-current="page"]{color:#9aa0a7}nav.main a[aria-current="page"]::after{display:none}
+  nav.main.open a{opacity:1;transform:none;filter:none}
+  nav.main.open a:nth-child(1){transition-delay:.08s}nav.main.open a:nth-child(2){transition-delay:.18s}nav.main.open a:nth-child(3){transition-delay:.28s}
+  .menu-btn[aria-expanded="true"] svg path{d:path("M6 6L18 18M18 6L6 18")}
   .menu-btn{display:inline-grid}
   .facts div,.label div{grid-template-columns:104px minmax(0,1fr)}
   .credits div{grid-template-columns:minmax(0,1fr);gap:2px}
@@ -406,28 +444,17 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
 
 <a class="skip" href="#main">Skip to content</a>
 <header class="site gut">
-  <button class="ico menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
   <a class="logo" href="#index" aria-label="The Third Era, home">The Third Era<small>A STOP AZ EXHIBITION</small></a>
-  <nav class="main" id="mainNav" aria-label="Main">
-    <a href="#index" data-nav="index">Walk</a>
-    <a href="#eras" data-nav="eras">Eras</a>
-    <a href="#about" data-nav="about">About</a>
-  </nav>
 </header>
 
 <main id="main" tabindex="-1"></main>
 
-<footer class="site gut">
-  <span>© STOP AZ. The Third Era: Antizionism and the History of Jew-Hatred.</span>
-  <nav class="pills" aria-label="Exhibition index"><a class="pill" href="#works">All works</a><a class="pill" href="#credits">Credits</a></nav>
-</footer>
 
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="player" id="player" hidden>
   <button class="pl-btn" id="plToggle" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><g class="i-pause"><rect x="7" y="5.5" width="3.4" height="13" rx=".6"/><rect x="13.6" y="5.5" width="3.4" height="13" rx=".6"/></g></svg></button>
   <div class="pl-meta" id="plMeta" aria-live="polite"><span class="pl-t" id="plTitle"></span><span class="pl-p" id="plPerf"></span></div>
-  <button class="pl-btn sm" id="plNext" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l8.5-6zM16 6h2.4v12H16z"/></svg></button>
 </div>
 
 <script>
@@ -443,7 +470,7 @@ const ERAS=[
   {id:"racial",n:"Era 2",name:"Antisemitism",word:TEXT.racial.sub},
   {id:"rights",n:"Era 3",name:"Antizionism",word:TEXT.rights.sub}
 ];
-const WORKS=[{"id": "e1-washington-haggadah","era": "religious","src": "art/e1-washington-haggadah.jpg","title": "The Washington Haggadah: The Four Sons","artist": "Joel ben Simeon","date": "1478","medium": "Ink, tempera and gold on parchment","credit": "Library of Congress, Hebraic Section","source": "https://www.loc.gov/item/2018757799/","caption": "Written and painted by a Jewish scribe who moved between the Jewish communities of Germany and Italy. The wicked son appears as an armoured soldier with lance and sword."},{"id": "e1-tegernsee-haggadah","era": "religious","src": "art/e1-tegernsee-haggadah.jpg","title": "Tegernsee Haggadah: “Pour Out Thy Wrath”","artist": "Ashkenazi Jewish scribe and illuminator","date": "Late 15th century","medium": "Ink, tempera and gold on parchment","credit": "Bayerische Staatsbibliothek, Munich, Cod. hebr. 200","source": "","caption": "Painted by a Jewish artist of the Bavarian community. The plea “Pour out thy wrath” entered the Seder after the Crusade-era massacres. In 1492 the book was taken into Tegernsee Abbey, where a Dominican friar added a hostile Latin commentary."},{"id": "e2-andrieux-alencon","era": "racial","src": "art/e2-andrieux-alencon.jpg","title": "Women Awaiting Transport, Alençon","artist": "Lili Andrieux","date": "1940","medium": "Pencil on wove paper","credit": "United States Holocaust Memorial Museum, 1988.1.1","source": "https://collections.ushmm.org/search/catalog/irn39361","caption": "Women sit on their suitcases at the Alençon collection center, awaiting transfer to the camp at Gurs. Drawn by a German Jewish refugee interned in France in 1940, who made more than a hundred drawings while held."},{"id": "e2-bergel-zabludow","era": "racial","src": "art/e2-bergel-zabludow.jpg","title": "Wooden Synagogue in Zabłudów","artist": "Alfred Bergel","date": "1944","medium": "Sepia watercolor on paper","credit": "United States Holocaust Memorial Museum, 2015.254.12","source": "","caption": "Painted in Theresienstadt by a Viennese art teacher, recalling a celebrated wooden synagogue burned by German troops in 1941. Bergel was murdered at Auschwitz-Birkenau in 1944."},{"id": "e2-zadikow-mizrach","era": "racial","src": "art/e2-zadikow-mizrach.jpg","title": "Mizrach, Terezín","artist": "Hilde Zadikow","date": "1943","medium": "Watercolor on paper","credit": "United States Holocaust Memorial Museum, 2018.527.1","source": "","caption": "A mizrach marks the direction of Jerusalem for prayer. Painted by a prisoner in Theresienstadt, its Hebrew verses were dictated to her by Rabbi Leo Baeck. She and her daughter survived."},{"id": "e2-friedmann-lodz","era": "racial","src": "art/e2-friedmann-lodz.jpg","title": "Ghetto Łódź, 1942","artist": "David Friedmann","date": "1942","medium": "Pen and ink with wash on paper","credit": "United States Holocaust Memorial Museum, 1993.126.1","source": "","caption": "Ghetto prisoners forced to haul human waste through the streets of Łódź, drawn by a prisoner of the ghetto."},{"id": "e2-olomucki-the-wait","era": "racial","src": "art/e2-olomucki-the-wait.jpg","title": "The Wait","artist": "Halina Olomucki","date": "1942","medium": "Pencil and colored pencil on paper","credit": "United States Holocaust Memorial Museum, 2001.122.1","source": "","caption": "A queue of exhausted people in the Warsaw ghetto, drawn by a 23-year-old woman confined there. She survived Majdanek, Auschwitz-Birkenau and Ravensbrück."},{"id": "e2-lazar-drancy","era": "racial","src": "art/e2-lazar-drancy.jpg","title": "Man Asleep, Drancy","artist": "Emeric Lazar","date": "1941","medium": "Pencil on paper","credit": "United States Holocaust Memorial Museum, 2012.245.3","source": "https://collections.ushmm.org/search/catalog/irn48081","caption": "A prisoner asleep in his clothes beside a shelf of cups and toothbrushes, drawn by a Hungarian Jewish composer held in Drancy, the camp that became France's main deportation hub."},{"id": "e2-vapniarka","era": "racial","src": "art/e2-vapniarka.jpg","title": "Prisoners Entering Vapniarka","artist": "Leibel and Ilie, after sketches by Dr. Arthur Kessler","date": "c. 1943","medium": "Ink on paper","credit": "United States Holocaust Memorial Museum, 2019.183.10.1","source": "","caption": "Guards check lists as a column of deportees passes through the gate of Vapniarka, a Romanian-run camp in Transnistria. Drawn from sketches by Arthur Kessler, a Jewish doctor imprisoned there."},{"id": "e2-lipschitz-kovno","era": "racial","src": "art/e2-lipschitz-kovno.jpg","title": "Portrait of Rivka Burstein, Kovno Ghetto","artist": "Jacob Lipschitz","date": "c. 1942–44","medium": "Pencil on paper","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "One of the “last portraits” Kovno ghetto artists made to preserve their neighbors' faces. Lipschitz painted in secret at night and buried his work in the ghetto. He died after Dachau in 1945."},{"id": "e2-robert-budapest","era": "racial","src": "art/e2-robert-budapest.jpg","title": "Two Men Sleeping in a Detention Center, Budapest","artist": "Miklós Robert","date": "1944","medium": "Ink on paper","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "Two exhausted men waiting for deportation, drawn by a deaf Jewish artist held in Budapest in 1944. He escaped and forged papers to save Jews."},{"id": "e2-feld-kosice","era": "racial","src": "art/e2-feld-kosice.jpg","title": "Brick Factory Courtyard, Košice","artist": "Ľudovít Feld","date": "1944","medium": "Etching","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "Old men in prayer shawls in the brick-factory ghetto from which the Jews of Košice were deported in 1944. Feld was deported to Auschwitz, where twenty of his relatives were murdered. He survived."},{"id": "e2-morgan-transport","era": "racial","src": "art/e2-morgan-transport.jpg","title": "The Transport on the Way from the Train to the Ghetto","artist": "Ernest Morgan","date": "1943","medium": "Ink and wash on paper","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "Deportees' luggage piled on a handcart under guard as a transport arrives at Theresienstadt. A friend buried Morgan's drawings in the ghetto; he recovered them after liberation."},{"id": "e3-cherkassky-kidnapped","era": "rights","src": "art/e3-cherkassky-kidnapped.jpg","title": "Kidnapped Women","artist": "Zoya Cherkassky","date": "2023","medium": "Watercolor, marker and colored pencil on paper","credit": "From the series 7 October 2023, shown at The Jewish Museum, New York","source": "","caption": "From a series begun a week after the October 7, 2023 attack on Israel, in which about 1,200 people were murdered and 251 taken hostage."}];
+const WORKS=[{"id": "e1-washington-haggadah", "era": "religious", "src": "art/e1-washington-haggadah.jpg", "title": "The Washington Haggadah: The Four Sons", "artist": "Joel ben Simeon", "date": "1478", "medium": "Ink, tempera and gold on parchment", "credit": "Library of Congress", "source": "https://www.loc.gov/item/2018757799/", "caption": "Written and painted by a Jewish scribe who moved between the Jewish communities of Germany and Italy. The wicked son appears as an armoured soldier with lance and sword."}, {"id": "e1-tegernsee-haggadah", "era": "religious", "src": "art/e1-tegernsee-haggadah.jpg", "title": "Tegernsee Haggadah: “Pour Out Thy Wrath”", "artist": "Ashkenazi Jewish scribe and illuminator", "date": "Late 15th century", "medium": "Ink, tempera and gold on parchment", "credit": "Bayerische Staatsbibliothek", "source": "", "caption": "Painted by a Jewish artist of the Bavarian community. The plea “Pour out thy wrath” entered the Seder after the Crusade-era massacres. In 1492 the book was taken into Tegernsee Abbey, where a Dominican friar added a hostile Latin commentary."}, {"id": "e2-andrieux-alencon", "era": "racial", "src": "art/e2-andrieux-alencon.jpg", "title": "Women Awaiting Transport, Alençon", "artist": "Lili Andrieux", "date": "1940", "medium": "Pencil on wove paper", "credit": "United States Holocaust Memorial Museum", "source": "https://collections.ushmm.org/search/catalog/irn39361", "caption": "Women sit on their suitcases at the Alençon collection center, awaiting transfer to the camp at Gurs. Drawn by a German Jewish refugee interned in France in 1940, who made more than a hundred drawings while held."}, {"id": "e2-bergel-zabludow", "era": "racial", "src": "art/e2-bergel-zabludow.jpg", "title": "Wooden Synagogue in Zabłudów", "artist": "Alfred Bergel", "date": "1944", "medium": "Sepia watercolor on paper", "credit": "United States Holocaust Memorial Museum", "source": "", "caption": "Painted in Theresienstadt by a Viennese art teacher, recalling a celebrated wooden synagogue burned by German troops in 1941. Bergel was murdered at Auschwitz-Birkenau in 1944."}, {"id": "e2-zadikow-mizrach", "era": "racial", "src": "art/e2-zadikow-mizrach.jpg", "title": "Mizrach, Terezín", "artist": "Hilde Zadikow", "date": "1943", "medium": "Watercolor on paper", "credit": "United States Holocaust Memorial Museum", "source": "", "caption": "A mizrach marks the direction of Jerusalem for prayer. Painted by a prisoner in Theresienstadt, its Hebrew verses were dictated to her by Rabbi Leo Baeck. She and her daughter survived."}, {"id": "e2-friedmann-lodz", "era": "racial", "src": "art/e2-friedmann-lodz.jpg", "title": "Ghetto Łódź, 1942", "artist": "David Friedmann", "date": "1942", "medium": "Pen and ink with wash on paper", "credit": "United States Holocaust Memorial Museum", "source": "", "caption": "Ghetto prisoners forced to haul human waste through the streets of Łódź, drawn by a prisoner of the ghetto."}, {"id": "e2-olomucki-the-wait", "era": "racial", "src": "art/e2-olomucki-the-wait.jpg", "title": "The Wait", "artist": "Halina Olomucki", "date": "1942", "medium": "Pencil and colored pencil on paper", "credit": "United States Holocaust Memorial Museum", "source": "", "caption": "A queue of exhausted people in the Warsaw ghetto, drawn by a 23-year-old woman confined there. She survived Majdanek, Auschwitz-Birkenau and Ravensbrück."}, {"id": "e2-lazar-drancy", "era": "racial", "src": "art/e2-lazar-drancy.jpg", "title": "Man Asleep, Drancy", "artist": "Emeric Lazar", "date": "1941", "medium": "Pencil on paper", "credit": "United States Holocaust Memorial Museum", "source": "https://collections.ushmm.org/search/catalog/irn48081", "caption": "A prisoner asleep in his clothes beside a shelf of cups and toothbrushes, drawn by a Hungarian Jewish composer held in Drancy, the camp that became France's main deportation hub."}, {"id": "e2-vapniarka", "era": "racial", "src": "art/e2-vapniarka.jpg", "title": "Prisoners Entering Vapniarka", "artist": "Leibel and Ilie, after sketches by Dr. Arthur Kessler", "date": "c. 1943", "medium": "Ink on paper", "credit": "United States Holocaust Memorial Museum", "source": "", "caption": "Guards check lists as a column of deportees passes through the gate of Vapniarka, a Romanian-run camp in Transnistria. Drawn from sketches by Arthur Kessler, a Jewish doctor imprisoned there."}, {"id": "e2-lipschitz-kovno", "era": "racial", "src": "art/e2-lipschitz-kovno.jpg", "title": "Portrait of Rivka Burstein, Kovno Ghetto", "artist": "Jacob Lipschitz", "date": "c. 1942–44", "medium": "Pencil on paper", "credit": "Yad Vashem", "source": "", "caption": "One of the “last portraits” Kovno ghetto artists made to preserve their neighbors' faces. Lipschitz painted in secret at night and buried his work in the ghetto. He died after Dachau in 1945."}, {"id": "e2-robert-budapest", "era": "racial", "src": "art/e2-robert-budapest.jpg", "title": "Two Men Sleeping in a Detention Center, Budapest", "artist": "Miklós Robert", "date": "1944", "medium": "Ink on paper", "credit": "Yad Vashem", "source": "", "caption": "Two exhausted men waiting for deportation, drawn by a deaf Jewish artist held in Budapest in 1944. He escaped and forged papers to save Jews."}, {"id": "e2-feld-kosice", "era": "racial", "src": "art/e2-feld-kosice.jpg", "title": "Brick Factory Courtyard, Košice", "artist": "Ľudovít Feld", "date": "1944", "medium": "Etching", "credit": "Yad Vashem", "source": "", "caption": "Old men in prayer shawls in the brick-factory ghetto from which the Jews of Košice were deported in 1944. Feld was deported to Auschwitz, where twenty of his relatives were murdered. He survived."}, {"id": "e2-morgan-transport", "era": "racial", "src": "art/e2-morgan-transport.jpg", "title": "The Transport on the Way from the Train to the Ghetto", "artist": "Ernest Morgan", "date": "1943", "medium": "Ink and wash on paper", "credit": "Yad Vashem", "source": "", "caption": "Deportees' luggage piled on a handcart under guard as a transport arrives at Theresienstadt. A friend buried Morgan's drawings in the ghetto; he recovered them after liberation."}, {"id": "e3-cherkassky-kidnapped", "era": "rights", "src": "art/e3-cherkassky-kidnapped.jpg", "title": "Kidnapped Women", "artist": "Zoya Cherkassky", "date": "2023", "medium": "Watercolor, marker and colored pencil on paper", "credit": "The Jewish Museum, New York", "source": "", "caption": "From a series begun a week after the October 7, 2023 attack on Israel, in which about 1,200 people were murdered and 251 taken hostage."}];
 const SLOTS_PER_ERA=4;   // empty frames shown per era until works are added
 
 (()=>{
@@ -459,9 +486,7 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");c
 const VIEW="gallery";
 
 /* header */
-const menuBtn=$("#menuBtn"),nav=$("#mainNav");
-menuBtn.onclick=()=>{nav.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(nav.classList.contains("open")))};
-nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove("open");menuBtn.setAttribute("aria-expanded","false")}});
+
 
 /* shared */
 const viewToggle=()=>`<div class="toggle" role="group" aria-label="View"><button data-view="gallery" aria-pressed="${VIEW==="gallery"}">Gallery</button><button data-view="list" aria-pressed="${VIEW==="list"}">List</button></div>`;
@@ -492,82 +517,102 @@ function hallPlan(key){
   items.push({side:ws.length%2||(!ws.length&&SLOTS_PER_ERA%2)?"R":"L",type:"panel",head:TEXT[e.id].end.by,text:TEXT[e.id].end.text});
   const doors=[{label:"Back",title:"Entrance hall",go:"index",paint:"hall"},{label:"Read",title:`${e.name}`,sub:"Wall text",go:e.id,paint:e.id}];
   if(ERAS[i+1])doors.push({label:ERAS[i+1].n,title:ERAS[i+1].name,sub:ERAS[i+1].word,go:"walk-"+ERAS[i+1].id,paint:ERAS[i+1].id});
-  else doors.push({label:"About",title:"The Third Era",sub:"About the exhibition",go:"about",paint:"hall"});
+  else doors.push({label:"Index",title:"All works",sub:"",go:"works",paint:"hall"});
   return {items,doors,e};
 }
 /* ---------------- FILM: pre-rendered walkthrough (path-traced frames, scrubbed by scroll) ---------------- */
 const FILM={manifest:null};
 fetch("walk/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.segments){FILM.manifest=m;const h=location.hash;if(h===""||h==="#index"||h.startsWith("#walk-"))render()}}).catch(()=>{});
+const FILMPOS={};   // where the visitor was standing in each gallery, so leaving a work brings you back to the same spot
 function mountFilm(key,plan){
   const seg=FILM.manifest.segments[key],N=seg.frames,base=`walk/${key}/`;
-  const con=navigator.connection||{},small=(innerWidth*Math.min(devicePixelRatio,2)<1100)||con.saveData||/(^|-)2g|3g/.test(con.effectiveType||""),dir=base+(small?"m/":"d/");
+  const con=navigator.connection||{},small=con.saveData||/(^|-)2g/.test(con.effectiveType||""),dir=base+(small?"m/":"d/");
+  const touch=matchMedia("(hover: none)").matches;
   main.innerHTML=`<section class="stage walk film" aria-label="${key==="hall"?"Entrance hall":esc(plan.e.name)+" gallery"}">
     <canvas class="filmcv" id="filmcv" tabindex="0" aria-label="Walk with scroll, drag or the arrow keys. Doors at the end lead to the eras."></canvas>
     <div class="hots" id="hots"></div>
     <nav class="sr" aria-label="Doors">${plan.doors.map(d=>`<a href="#${d.go}">${esc(d.title)}</a>`).join("")}</nav>
-    <div class="zoomart" id="zoomart" aria-hidden="true"><img id="zoomimg" alt=""></div>
+    <div class="zoomart" id="zoomart" aria-hidden="true"><div class="zframe"><img id="zoomimg" alt=""></div></div>
     <div class="lens" aria-hidden="true"></div><div class="fade" id="fade"></div>
-    <div class="loadbar" id="loadbar"><b></b></div><div class="wkhint mono" id="wkHint">Scroll or drag to walk</div>
-    <aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK"></span><h2 id="fcT"></h2><p id="fcA"></p><p class="muted" id="fcD"></p>
-      <div class="fc-act"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-btn" id="fcBack">Back to the gallery</button></div></aside></section>`;
+    ${key!=="hall"?`<a class="exitpill" href="#index" id="exitPill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Entrance hall</a>`:""}
+    <div class="loadbar" id="loadbar"><b></b></div><div class="wkhint mono" id="wkHint">${touch?"Swipe up to walk · sideways to look around":"Scroll or drag to walk"}</div>
+    <aside class="fcard" id="fcard" aria-live="polite"><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><i class="fc-rule"></i>
+      <div class="fc-act"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-x" id="fcBack" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></aside></section>`;
   const cv=$("#filmcv"),g=cv.getContext("2d"),hots=$("#hots"),imgs=new Array(N),hint=$("#wkHint");
-  let spots=null;fetch(base+"hotspots.json").then(r=>r.json()).then(j=>{spots=j.spots}).catch(()=>{});
-  // load every 6th frame first so the walk can start, then fill in
-  let loaded=0;const order=[];for(let st=6;st>=1;st=st===6?3:st===3?1:0){for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i);if(st===1)break}
-  for(let i=0;i<N;i++)if(!order.includes(i))order.push(i);
+  let spots=null;fetch(base+"hotspots.json").then(r=>r.json()).then(j=>{spots=j.spots;lastHot=-1}).catch(()=>{});
+  let loaded=0;const order=[];for(const st of [6,3,1])for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i);
   let q=0;const pump=()=>{while(q<order.length&&q-loaded<10){const i=order[q++],im=new Image();im.decoding="async";im.onload=()=>{imgs[i]=im;loaded++;$("#loadbar b").style.width=(loaded/N*100)+"%";if(loaded===N)$("#loadbar").classList.add("done");pump()};im.onerror=()=>{loaded++;pump()};im.src=dir+String(i+1).padStart(4,"0")+".webp"}};pump();
   const near=i=>{i=Math.round(i);if(imgs[i])return i;for(let d=1;d<N;d++){if(imgs[i-d])return i-d;if(imgs[i+d])return i+d}return -1};
-  let pos=0,vel=0,auto=!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,raf,alive=true,leaving=null,zoom=null,last=performance.now(),dpr=Math.min(devicePixelRatio,2);
+  const saved=FILMPOS[key];
+  let pos=saved?saved.pos:0,pan=saved?saved.pan:0,vel=0,auto=!saved&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,raf,alive=true,leaving=null,zoom=null,last=performance.now(),dpr=Math.min(devicePixelRatio,2);
+  if(saved)hint.classList.add("gone");
   const ar=16/9;
   function layout(){const w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
-    // cover on landscape, fit width on portrait (keeps the walls in view)
     let dw,dh,oy;if(w/h>1){dw=Math.max(w,h*ar);dh=dw/ar;oy=(h-dh)/2}else{dh=Math.min(h,w*1.25);dw=dh*ar;oy=(h-dh)*.45}
-    return{w,h,dw,dh,ox:(w-dw)/2,oy}}
-  let L=layout();const ro=new ResizeObserver(()=>{L=layout()});ro.observe(cv);
-  function draw(){const a=near(Math.floor(pos)),b=near(Math.ceil(pos)),t=pos-Math.floor(pos);g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#2a2b2d";g.fillRect(0,0,L.w,L.h);
-    let s=1,zx=0,zy=0;if(zoom){const e=zoom.e;s=1+(zoom.s-1)*e;zx=zoom.cx*e;zy=zoom.cy*e}
-    // scale about the chosen frame and slide it to the centre of the screen
-    g.setTransform(dpr*s,0,0,dpr*s,dpr*(L.w/2-s*(L.w/2+zx)),dpr*(L.h/2-s*(L.h/2+zy)));
+    return{w,h,dw,dh,cx:(w-dw)/2,oy,maxPan:Math.max(0,(dw-w)/2)}}
+  let L=layout();const ox=()=>L.cx+Math.max(-L.maxPan,Math.min(L.maxPan,pan));
+  const ro=new ResizeObserver(()=>{L=layout();lastHot=-1});ro.observe(cv);
+  function draw(){const a=near(Math.floor(pos)),b=near(Math.ceil(pos)),t=pos-Math.floor(pos),X=ox();g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#1b1c1f";g.fillRect(0,0,L.w,L.h);
+    g.setTransform(dpr,0,0,dpr,0,0);
     const paint=(im,al)=>{g.globalAlpha=al;const iw=im.naturalWidth,ih=im.naturalHeight;
-      if(L.oy>0){g.drawImage(im,0,0,iw,2,L.ox,0,L.dw,L.oy+1);g.drawImage(im,0,ih-2,iw,2,L.ox,L.oy+L.dh-1,L.dw,L.h-L.oy-L.dh+1)}
-      g.drawImage(im,L.ox,L.oy,L.dw,L.dh)};
-    if(a>=0)paint(imgs[a],1);if(b>=0&&b!==a&&t>0)paint(imgs[b],t);g.globalAlpha=1}
-  const hotEls=new Map();
-  function placeHots(){if(!spots||zoom||leaving){hotEls.forEach(el=>el.remove());hotEls.clear();return}const fr=spots[Math.round(pos)]||[],seen=new Set();
-    for(const h of fr){const[x0,y0,x1,y1]=h.box;seen.add(h.id);let el=hotEls.get(h.id);
+      if(L.oy>0){g.drawImage(im,0,0,iw,2,X,0,L.dw,L.oy+1);g.drawImage(im,0,ih-2,iw,2,X,L.oy+L.dh-1,L.dw,L.h-L.oy-L.dh+1)}
+      g.drawImage(im,X,L.oy,L.dw,L.dh)};
+    if(a>=0)paint(imgs[a],1);if(b>=0&&b!==a&&t>0&&!zoom)paint(imgs[b],t);g.globalAlpha=1}
+  const hotEls=new Map(),signEls=new Map(),PADT=touch?18:6,liveSigns=seg.signs==="live",DOOR={};plan.doors.forEach(d=>{DOOR["door-"+d.go]=d});
+  function placeSigns(fr,X){const seen=new Set();if(liveSigns&&!zoom&&!leaving)for(const h of fr){if(h.kind!=="door"||!DOOR[h.id])continue;const[x0,y0,x1,y1]=h.box;
+      const w=(x1-x0)*L.dw,top=L.oy+y0*L.dh,zone=(y1-y0)*L.dh*.257,l=X+x0*L.dw;seen.add(h.id);let el=signEls.get(h.id);
+      if(!el){const d=DOOR[h.id];el=document.createElement("div");el.className="dsign";el.innerHTML=`<span class="dl">${esc(d.label)}</span><b>${esc(d.title)}</b>${d.sub?`<em>${esc(d.sub)}</em>`:""}`;hots.appendChild(el);signEls.set(h.id,el)}
+      el.style.cssText=`left:${l-w*.4}px;top:${top}px;width:${w*1.8}px;height:${zone}px;--u:${w/100}px`}
+    signEls.forEach((el,id)=>{if(!seen.has(id)){el.remove();signEls.delete(id)}})}
+  function placeHots(){if(!spots||zoom||leaving){hotEls.forEach(el=>el.remove());hotEls.clear();placeSigns([],0);return}const fr=spots[Math.round(pos)]||[],seen=new Set(),X=ox();placeSigns(fr,X);
+    for(const h of fr){const[x0,y0,x1,y1]=h.box;let l=X+x0*L.dw,t=L.oy+y0*L.dh,w=(x1-x0)*L.dw,hh=(y1-y0)*L.dh;
+      if(l+w<0||l>L.w)continue;seen.add(h.id);
+      const p=Math.max(PADT,(48-Math.min(w,hh))/2);l-=p;t-=p;w+=2*p;hh+=2*p;
+      let el=hotEls.get(h.id);
       if(!el){el=document.createElement("button");el.className="hot "+h.kind;el.dataset.id=h.id;el.dataset.kind=h.kind;el.dataset.go=h.go;
         el.setAttribute("aria-label",h.kind==="door"?"Go through the door":h.kind==="art"?"Look at this work":"Open");hots.appendChild(el);hotEls.set(h.id,el)}
-      el.style.cssText=`left:${L.ox+x0*L.dw}px;top:${L.oy+y0*L.dh}px;width:${(x1-x0)*L.dw}px;height:${(y1-y0)*L.dh}px`}
+      el.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${hh}px`}
     hotEls.forEach((el,id)=>{if(!seen.has(id)){el.remove();hotEls.delete(id)}})}
-  let lastHot=-1;
+  let lastHot=-1,lastPan=pan;
   function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000);last=now;
-    if(leaving){pos=Math.min(N-1,pos+dt*30);leaving.p+=dt/1.1;$("#fade").style.opacity=Math.min(1,leaving.p);if(leaving.p>=1){alive=false;location.hash=leaving.go;return}}
-    else if(zoom){zoom.p=Math.min(1,zoom.p+dt/1.6);const p=zoom.p,e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;zoom.e=zoom.back?1-e:e;if(zoom.back&&p>=1){zoom=null;lastHot=-1}}
+    if(leaving){pos=Math.min(N-1,pos+dt*30);leaving.p+=dt/1.1;$("#fade").style.opacity=Math.min(1,leaving.p);if(leaving.p>=1){alive=false;delete FILMPOS[key];location.hash=leaving.go;return}}
+    else if(zoom){}
     else if(!drag){if(auto&&pos<N-1)vel+=(6-vel)*Math.min(1,dt*1.0);else vel*=Math.pow(.03,dt);pos+=vel*dt;if(pos>=N-1){pos=N-1;vel=0;if(auto){auto=false;hint.textContent="Choose a door";hint.classList.remove("gone")}}if(pos<0){pos=0;vel=0}}
-    draw();const ri=Math.round(pos);if(ri!==lastHot){lastHot=ri;placeHots()}raf=requestAnimationFrame(loop)}
+    draw();const ri=Math.round(pos);if(ri!==lastHot||pan!==lastPan){lastHot=ri;lastPan=pan;placeHots()}raf=requestAnimationFrame(loop)}
   raf=requestAnimationFrame(loop);
   const stop=()=>{auto=false;hint.classList.add("gone")};
   const nudge=v=>{if(zoom||leaving)return;stop();vel=0;pos=Math.max(0,Math.min(N-1,pos+v))};
   cv.addEventListener("wheel",e=>{e.preventDefault();if(zoom){if(Math.abs(e.deltaY)>30)unzoom();return}nudge((e.deltaY||e.deltaX)*.035)},{passive:false});
-  const sec=$(".film");
-  sec.addEventListener("pointerdown",e=>{if(e.target.closest(".fcard"))return;drag={y:e.clientY,p:pos};moved=0});
-  sec.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6||zoom)return;stop();vel=0;pos=Math.max(0,Math.min(N-1,drag.p+dy*.12))});
-  sec.addEventListener("pointerup",e=>{const was=drag;drag=null;if(!was||moved>=6)return;if(zoom&&!e.target.closest(".fcard")){unzoom();return}
-    const b=e.target.closest(".hot");if(!b)return;const k=b.dataset.kind;if(k==="door")leave(b.dataset.go);else if(k==="art")enter(b);else{alive=false;location.hash=b.dataset.go}});
+  const sec=$(".film"),TH=touch?14:6;
+  // vertical drag walks; sideways drag looks left and right (where the screen is narrower than the room)
+  sec.addEventListener("pointerdown",e=>{if(e.target.closest(".fcard"))return;drag={x:e.clientX,y:e.clientY,p:pos,pan,axis:null,moved:0}});
+  sec.addEventListener("pointermove",e=>{if(!drag||zoom)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));if(drag.moved<TH)return;
+    if(!drag.axis)drag.axis=Math.abs(dx)>Math.abs(dy)*1.2&&L.maxPan>0?"x":"y";stop();
+    if(drag.axis==="x"){pan=Math.max(-L.maxPan,Math.min(L.maxPan,drag.pan+dx))}else{vel=0;pos=Math.max(0,Math.min(N-1,drag.p+dy*.12))}});
+  let dragged=false;
+  sec.addEventListener("pointerup",e=>{const was=drag;drag=null;dragged=!!was&&was.moved>=TH;setTimeout(()=>{dragged=false},60);
+    if(was&&!dragged&&zoom&&!e.target.closest(".fcard"))unzoom()});
+  hots.addEventListener("click",e=>{const b=e.target.closest(".hot");if(!b||dragged||zoom)return;e.preventDefault();act(b)});
+  function act(b){const k=b.dataset.kind;if(k==="door")leave(b.dataset.go);else if(k==="art")enter(b);else{remember();alive=false;location.hash=b.dataset.go}}
   sec.addEventListener("pointercancel",()=>{drag=null});
-  hots.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const b=e.target.closest(".hot");if(!b)return;e.preventDefault();const k=b.dataset.kind;if(k==="door")leave(b.dataset.go);else if(k==="art")enter(b);else location.hash=b.dataset.go}});
-  function leave(go){if(leaving)return;stop();if(go==="index"||go.startsWith("walk-"))leaving={go,p:0};else{alive=false;location.hash=go}}
-  function enter(btn){stop();vel=0;pos=Math.round(pos);const r=btn.getBoundingClientRect(),c=cv.getBoundingClientRect();const cx=r.left+r.width/2-c.left-L.w/2,cy=r.top+r.height/2-c.top-L.h/2;
-    const s=Math.min(3.2,Math.max(1.4,.78*Math.min(L.w/r.width,L.h/r.height)));zoom={p:0,e:0,s,cx,cy,back:false};hots.innerHTML="";
-    const id=btn.dataset.id,m=id.match(/^art-(\w+)-(\d+)$/),era=ERAS.find(x=>x.id===m[1]),k=+m[2],w=worksOf(era)[k];
-    if(w){const zi=$("#zoomimg");zi.src=w.src;zi.alt=`${w.title}, ${w.artist}`;setTimeout(()=>{if(zoom&&!zoom.back)$("#zoomart").classList.add("on")},950)}
-    setTimeout(()=>{if(!zoom||zoom.back)return;$("#fcK").textContent=`${era.n} · ${era.word}`;$("#fcT").textContent=w?w.title:"Artwork to be chosen";$("#fcA").textContent=w?w.artist:`Frame ${k+1} of the ${era.name}`;
-      $("#fcD").textContent=w?[w.date,w.credit].filter(Boolean).join(" · "):"";const l=$("#fcLink");l.href="#"+(w?w.id:era.id);l.textContent=w?"View the work":"Read the era";$("#fcard").classList.add("on");$("#fcBack").focus({preventScroll:true})},900)}
-  function unzoom(){if(!zoom||zoom.back)return;$("#fcard").classList.remove("on");$("#zoomart").classList.remove("on");zoom={...zoom,p:0,back:true};cv.focus({preventScroll:true})}
-  $("#fcBack").onclick=unzoom;
-  const onKey=e=>{if(zoom){if(e.key==="Escape"){e.preventDefault();unzoom()}return}if(e.key==="ArrowUp"||e.key==="w"){e.preventDefault();nudge(4)}else if(e.key==="ArrowDown"||e.key==="s"){e.preventDefault();nudge(-4)}else if(e.key===" "&&document.activeElement===cv){e.preventDefault();auto=!auto}};
+  const ex=$("#exitPill");if(ex){ex.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();leave("index")});["pointerdown","pointerup"].forEach(t=>ex.addEventListener(t,e=>e.stopPropagation()))}
+  const remember=()=>{FILMPOS[key]={pos:Math.round(pos),pan}};
+  function leave(go){if(leaving)return;stop();if(go==="index"||go.startsWith("walk-"))leaving={go,p:0};else{remember();alive=false;location.hash=go}}
+  const ZT="transform 1.7s cubic-bezier(.45,.05,.15,1)";
+  function enter(btn){stop();vel=0;pos=Math.round(pos);const r=btn.getBoundingClientRect(),c=cv.getBoundingClientRect();const tx=r.left+r.width/2-c.left,ty=r.top+r.height/2-c.top;
+    const s=Math.min(3,Math.max(1.4,.7*Math.min(L.w/r.width,L.h/r.height)));zoom={back:false};placeHots();
+    document.body.classList.add("looking");cv.style.transformOrigin=`${tx}px ${ty}px`;cv.style.transition=ZT;requestAnimationFrame(()=>{cv.style.transform=`translate(${L.w/2-tx}px,${L.h/2-ty}px) scale(${s})`});
+    const id=btn.dataset.id,m=id.match(/^art-(\w+)-(\d+)$/),era=ERAS.find(x=>x.id===m[1]),k=+m[2],w=worksOf(era)[k];if(!w)return;
+    const za=$("#zoomart"),zi=$("#zoomimg");zi.src=w.src;zi.alt=`${w.title}, ${w.artist}`;setTimeout(()=>{if(zoom&&!zoom.back){za.classList.remove("on");void za.offsetWidth;za.classList.add("on")}},900);
+    setTimeout(()=>{if(!zoom||zoom.back)return;$("#fcT").textContent=w.title;$("#fcA").textContent=w.artist;$("#fcD").textContent=[w.date,w.medium].filter(Boolean).join(" · ");
+      const l=$("#fcLink");l.href="#"+w.id;l.onclick=remember;$("#fcard").classList.add("on")},1150)}
+  function unzoom(){if(!zoom||zoom.back)return;$("#fcard").classList.remove("on");$("#zoomart").classList.remove("on");zoom={back:true};cv.style.transform="";document.body.classList.remove("looking");
+    setTimeout(()=>{if(zoom&&zoom.back){zoom=null;lastHot=-1}},1700);cv.focus({preventScroll:true})}
+  $("#fcBack").onclick=e=>{e.stopPropagation();unzoom()};
+  const onKey=e=>{if(zoom){if(e.key==="Escape"){e.preventDefault();unzoom()}return}if(e.key==="ArrowUp"||e.key==="w"){e.preventDefault();nudge(4)}else if(e.key==="ArrowDown"||e.key==="s"){e.preventDefault();nudge(-4)}
+    else if(e.key==="ArrowLeft"&&L.maxPan){pan=Math.min(L.maxPan,pan+60)}else if(e.key==="ArrowRight"&&L.maxPan){pan=Math.max(-L.maxPan,pan-60)}else if(e.key===" "&&document.activeElement===cv){e.preventDefault();auto=!auto}};
   document.addEventListener("keydown",onKey);cv.focus({preventScroll:true});
-  cleanup=()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener("keydown",onKey)};
+  cleanup=()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener("keydown",onKey);document.body.classList.remove("looking")};
 }
 
 function viewWalk(key){
@@ -712,41 +757,34 @@ function viewEras(){
 /* ---------------- one era ---------------- */
 function viewEra(e){
   const i=ERAS.indexOf(e),prev=ERAS[i-1],next=ERAS[i+1],ws=worksOf(e);
-  main.innerHTML=`<section class="page gut"><div class="crumbs mono"><a href="#eras">Eras</a><span>/</span><span>${esc(e.name)}</span></div>
-  <div class="era-head"><div><span class="num">${esc(e.n)} of ${ERAS.length}</span><h1>${esc(e.name)}<br><em>${esc(e.word)}</em></h1></div>
+  main.innerHTML=`<section class="page gut"><div class="era-head"><div><h1>${esc(e.name)}<br><em>${esc(e.word)}</em></h1></div>
     <figure class="pull"><blockquote>“${esc(TEXT[e.id].quote.text)}”</blockquote><figcaption class="mono">${esc(TEXT[e.id].quote.by)}</figcaption></figure></div>
   <div class="wall-text">${blocks(TEXT[e.id].blocks)}</div>
-  <div class="grid">${ws.length?ws.map(card).join(""):Array.from({length:SLOTS_PER_ERA},(_,k)=>`<div class="card"><div class="im"><div class="ph">Frame ${k+1}<br>Artwork to be chosen</div></div></div>`).join("")}</div>
-  <div class="next">${prev?`<a class="mono" href="#${prev.id}">← ${esc(prev.n)}: ${esc(prev.name)}</a>`:`<span></span>`}${next?`<a class="mono" href="#${next.id}">${esc(next.n)}: ${esc(next.name)} →</a>`:`<a class="mono" href="#about">About the exhibition →</a>`}</div></section>`}
+  <div class="grid">${ws.length?ws.map(card).join(""):Array.from({length:SLOTS_PER_ERA},(_,k)=>`<div class="card"><div class="im"><div class="ph">Frame ${k+1}<br>Artwork to be chosen</div></div></div>`).join("")}</div></section>`}
 function blocks(bs){return bs.map(b=>`<section class="tb">${b.head?`<h2>${esc(b.head)}</h2>`:""}${b.paras.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="byline mono">${esc(b.by)}</p></section>`).join("")}
 function card(w){return `<a class="card" href="#${w.id}"><div class="im"><img src="${esc(w.src)}" alt="${esc(w.title)}, ${esc(w.artist)}" loading="lazy"></div><div class="meta">${esc(w.title)}<span>${esc(w.artist)}, ${esc(w.date)}</span></div></a>`}
 
 /* ---------------- one artwork ---------------- */
 function viewWork(w){
   const e=eraOf(w),ws=worksOf(e),k=ws.indexOf(w),nx=ws[k+1];
-  main.innerHTML=`<section class="page gut"><div class="crumbs mono"><a href="#eras">Eras</a><span>/</span><a href="#${e.id}">${esc(e.name)}</a><span>/</span><span>${esc(w.title)}</span></div>
-  <div class="work"><div class="viewer"><img src="${esc(w.src)}" alt="${esc(w.title)}, ${esc(w.artist)}, ${esc(w.date)}"></div>
-  <div><span class="mono muted">${esc(e.n)} · ${esc(e.word)} · ${pad(k+1)} of ${ws.length}</span><h1>${esc(w.title)}</h1><p class="artist">${esc(w.artist)}</p>
+  main.innerHTML=`<section class="page gut"><div class="work"><div class="viewer"><img src="${esc(w.src)}" alt="${esc(w.title)}, ${esc(w.artist)}, ${esc(w.date)}"></div>
+  <div><p class="artist mono">${esc(w.artist)}</p><h1>${esc(w.title)}</h1>
   <dl class="label">
     <div><dt>Date</dt><dd>${esc(w.date)}</dd></div>${w.medium?`<div><dt>Medium</dt><dd>${esc(w.medium)}</dd></div>`:""}
     ${w.credit?`<div><dt>Collection</dt><dd>${esc(w.credit)}</dd></div>`:""}
-    ${w.source?`<div><dt>Source</dt><dd><a href="${esc(w.source)}" target="_blank" rel="noopener">Museum record ↗</a></dd></div>`:""}
-  </dl>${w.caption?`<p class="caption">${esc(w.caption)}</p>`:""}
-  ${nx?`<p style="margin-top:30px"><a class="mono" href="#${nx.id}">Next: ${esc(nx.title)} →</a></p>`:""}</div></div></section>`}
+  </dl></div></div></section>`}
 
 /* ---------------- all works ---------------- */
 function viewWorks(){
-  main.innerHTML=`<section class="page gut"><div class="crumbs mono"><span>All works</span></div>
-  <h1 class="idx-h">All works</h1>
+  main.innerHTML=`<section class="page gut"><h1 class="idx-h">All works</h1>
   ${ERAS.map(e=>{const ws=worksOf(e);return `<div class="idx-era"><div class="idx-era-h"><span class="mono muted">${esc(e.n)}</span><h2><a href="#${e.id}">${esc(e.name)}</a></h2><span class="mono muted">${ws.length} ${ws.length===1?"work":"works"}</span></div>
     <div class="grid">${ws.map(card).join("")}</div></div>`}).join("")}
   ${endPills()}</section>`}
 /* ---------------- credits ---------------- */
 function viewCredits(){
-  const cols=[...new Set(WORKS.map(w=>{const c=w.credit.includes("shown at ")?w.credit.split("shown at ")[1]:w.credit;return c.startsWith("The Jewish Museum")?"The Jewish Museum, New York":c.split(",")[0]}))];
+  const cols=[...new Set(WORKS.map(w=>w.credit))];
   const music=(window.MUSIC||[]).map(t=>`<div><span>${esc(t.composer)}, ${esc(t.work)}${t.movement?`: ${esc(t.movement)}`:""}</span>${t.performer||t.credit?`<span class="muted">${esc(t.performer)}${t.performer&&t.credit?" · ":""}${esc(t.credit)}</span>`:""}</div>`).join("");
-  main.innerHTML=`<section class="page gut"><div class="crumbs mono"><span>Credits</span></div>
-  <h1 class="idx-h">Credits</h1>
+  main.innerHTML=`<section class="page gut"><h1 class="idx-h">Credits</h1>
   <div class="credits cr">
     <div><span class="mono muted">Exhibition</span><span>The Third Era: Antizionism and the History of Jew-Hatred</span></div>
     <div><span class="mono muted">Presented by</span><span>STOP AZ</span></div>
@@ -772,9 +810,9 @@ function viewAbout(){
 function render(){
   if(cleanup){cleanup();cleanup=null}
   const h=(location.hash||"#index").slice(1)||"index",e=ERAS.find(x=>x.id===h),w=byId(h);let navKey=h;
-  if(h==="index")viewWalk("hall");else if(h.startsWith("walk-")&&ERAS.some(x=>"walk-"+x.id===h)){viewWalk(h.slice(5));navKey="index"}else if(h==="eras")viewEras();else if(h==="about")viewAbout();else if(h==="works"){viewWorks();navKey=""}else if(h==="credits"){viewCredits();navKey=""}
+  if(h==="index")viewWalk("hall");else if(h.startsWith("walk-")&&ERAS.some(x=>"walk-"+x.id===h)){viewWalk(h.slice(5));navKey="index"}else if(h==="eras"){location.replace("#index");return}else if(h==="about"){location.replace("#index");return}else if(h==="works"){viewWorks();navKey=""}else if(h==="credits"){viewCredits();navKey=""}
   else if(e){viewEra(e);navKey="eras"}else if(w){viewWork(w);navKey="eras"}
-  else{main.innerHTML=`<section class="page gut"><h1 style="font-family:var(--display);font-weight:400;font-size:60px;margin:0">Not on the wall</h1><p>That page isn't part of the exhibition. <a href="#eras" style="text-decoration:underline">See the three eras</a>.</p></section>`;navKey=""}
+  else{main.innerHTML=`<section class="page gut"><h1 style="font-family:var(--display);font-weight:400;font-size:60px;margin:0">Not on the wall</h1><p>That page isn't part of the exhibition. <a href="#index" style="text-decoration:underline">Return to the exhibition</a>.</p></section>`;navKey=""}
   document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===navKey)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
 }
 /* text and images ease up into place as they scroll into view */
@@ -790,8 +828,8 @@ const _render=render;render=function(){_render();reveal()};
     for(let i=rest.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[rest[i],rest[k]]=[rest[k],rest[i]]}order=[...lead,...rest];
     el.hidden=false;show(list[order[0]]);if(location.hash==="#credits")render()}).catch(()=>{});
   function show(t){document.getElementById("plTitle").textContent=`${t.composer}: ${t.work}${t.movement?`, ${t.movement}`:""}`;document.getElementById("plPerf").textContent=t.performer||""}
-  function voice(t){const a=new Audio();a.src="music/"+t.file;a.preload="auto";a.crossOrigin="anonymous";const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g).connect(ctx.destination);
-    a.addEventListener("timeupdate",()=>{if(on&&a===cur.a&&a.duration&&a.duration-a.currentTime<FADE+.3&&!cur.ending){cur.ending=true;next()}});a.addEventListener("ended",()=>{if(a===cur.a&&on)next()});return{a,g,t}}
+  function voice(t){const a=new Audio();a.src="music/"+t.file;a.preload="auto";a.crossOrigin="anonymous";a.loop=list.length===1;const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g).connect(ctx.destination);
+    a.addEventListener("timeupdate",()=>{if(list.length>1&&on&&a===cur.a&&a.duration&&a.duration-a.currentTime<FADE+.3&&!cur.ending){cur.ending=true;next()}});a.addEventListener("ended",()=>{if(a===cur.a&&on)next()});return{a,g,t}}
   function ramp(v,to,sec){const n=ctx.currentTime;v.g.gain.cancelScheduledValues(n);v.g.gain.setValueAtTime(v.g.gain.value,n);v.g.gain.linearRampToValueAtTime(to,n+sec)}
   function play(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();if(!cur)cur=voice(list[order[idx]]);cur.a.play().then(()=>{on=true;ramp(cur,VOL,FADE);ui()}).catch(()=>{on=false;ui()});media()}
   function pause(){if(!cur)return;on=false;ramp(cur,0,1.2);const a=cur.a;setTimeout(()=>{if(!on)a.pause()},1250);ui()}
@@ -799,9 +837,8 @@ const _render=render;render=function(){_render();reveal()};
     if(old){ramp(old,0,FADE);setTimeout(()=>{old.a.pause();old.a.src=""},FADE*1000+200)}if(on){cur.a.play().then(()=>ramp(cur,VOL,FADE)).catch(()=>{})}media()}
   function ui(){el.classList.toggle("on",on);document.getElementById("plToggle").setAttribute("aria-label",on?"Pause music":"Play music")}
   function media(){if(!("mediaSession" in navigator)||!cur)return;navigator.mediaSession.metadata=new MediaMetadata({title:`${cur.t.work}${cur.t.movement?`, ${cur.t.movement}`:""}`,artist:`${cur.t.composer} · ${cur.t.performer}`,album:"The Third Era"});
-    navigator.mediaSession.setActionHandler("play",()=>{setMuted(false);play()});navigator.mediaSession.setActionHandler("pause",()=>{setMuted(true);pause()});navigator.mediaSession.setActionHandler("nexttrack",next)}
+    navigator.mediaSession.setActionHandler("play",()=>{setMuted(false);play()});navigator.mediaSession.setActionHandler("pause",()=>{setMuted(true);pause()});}
   document.getElementById("plToggle").onclick=e=>{e.stopPropagation();started=true;if(on){setMuted(true);pause()}else{setMuted(false);play()}};
-  document.getElementById("plNext").onclick=e=>{e.stopPropagation();started=true;next()};
   const first=()=>{if(started||!list.length)return;started=true;["pointerdown","keydown","wheel","touchstart"].forEach(t=>removeEventListener(t,first,true));if(!muted())play()};
   ["pointerdown","keydown","wheel","touchstart"].forEach(t=>addEventListener(t,first,{capture:true,passive:true}));
 })();
@@ -834,9 +871,9 @@ function concrete(renderer){const S=1024,c=document.createElement("canvas");c.wi
 function mount(el,o){
   const {plan,key}=o,W=5.8,H=4.2,EYE=1.62,GAP=4.4,Z0=-4.6,N=plan.items.length,L=-Z0+N*GAP+3.2,zEnd=-L;
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.62;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;el.appendChild(renderer.domElement);
-  const scene=new THREE.Scene();scene.background=new THREE.Color("#f2f3f4");
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#1b1c1f");
   const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),0.04).texture;
   const camera=new THREE.PerspectiveCamera(innerWidth<700?70:56,1,0.05,200);camera.position.set(0,EYE,0);
   const disposables=[];const keep=x=>(disposables.push(x),x);
@@ -853,7 +890,7 @@ function mount(el,o){
   const back=new THREE.Mesh(new THREE.PlaneGeometry(W,H),wallMat);back.position.set(0,H/2,3);back.rotation.y=Math.PI;scene.add(back);
   // real reflections in the polished floor: a mirror under a mostly opaque concrete surface (desktop only)
   const lowPower=innerWidth<700||(navigator.hardwareConcurrency||8)<=4;
-  if(!lowPower){floorMat.transparent=true;floorMat.opacity=.86;floor.position.y=.002;
+  if(false){floorMat.transparent=true;floorMat.opacity=.86;floor.position.y=.002;
     const mirror=new Reflector(new THREE.PlaneGeometry(W,L+6),{textureWidth:Math.round(el.clientWidth*.6),textureHeight:Math.round(el.clientHeight*.6),color:0x9a9da1});
     mirror.rotation.x=-Math.PI/2;mirror.position.z=-(L-6)/2;scene.add(mirror);disposables.push(mirror.getRenderTarget?mirror.getRenderTarget():{})}
   // baked ambient occlusion: soft darkening where planes meet
@@ -873,7 +910,7 @@ function mount(el,o){
   const slot=new THREE.Mesh(new THREE.PlaneGeometry(.16,L+4),slotMat);slot.rotation.x=Math.PI/2;slot.position.set(0,H-.005,-(L-4)/2);scene.add(slot);
   const trackMat=keep(new THREE.MeshStandardMaterial({color:"#1c1d1f",roughness:.5,metalness:.4}));
   for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.BoxGeometry(.04,.03,L+4),trackMat);t.position.set(s*(W/2-1.3),H-.02,-(L-4)/2);scene.add(t)}
-  const hemi=new THREE.HemisphereLight("#ffffff","#c9ccd0",1.05);scene.add(hemi);
+  const hemi=new THREE.HemisphereLight("#ffffff","#8d9096",.62);scene.add(hemi);
   const amb=new THREE.DirectionalLight("#ffffff",.35);amb.position.set(0,H,0);scene.add(amb);
   const clickables=[];
   const arts=[];let hovered=null,focus=null;
@@ -945,7 +982,7 @@ function mount(el,o){
     for(const a of arts){const on=(a===hovered&&!focus)||(focus&&focus.art===a&&!focus.back);a.lift+=((on?1:0)-a.lift)*k;
       a.grp.position.x=a.s*(W/2-.012)-a.s*(.03+a.lift*.06);a.grp.scale.setScalar(1+a.lift*.02);
       if(a.light)a.light.intensity=a.light.userData.base*(focus&&!focus.back?(focus.art===a?1.45:.4):(1+a.lift*.45))}
-    const dimT=focus&&!focus.back?.45:1.05;hemi.intensity+=(dimT-hemi.intensity)*Math.min(1,dt*2.5);
+    const dimT=focus&&!focus.back?.3:.62;hemi.intensity+=(dimT-hemi.intensity)*Math.min(1,dt*2.5);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
       camera.position.set(focus.to.x*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));camera.rotation.set(0,THREE.MathUtils.lerp(yaw,focus.to.ry,dir),0);
       if(focus.back&&focus.p>=1){focus=null}}
