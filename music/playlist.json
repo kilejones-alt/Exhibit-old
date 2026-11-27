@@ -1,7 +1,7 @@
 {
  "tracks": [
   {
-   "file": "bach_goldberg_aria_ishizaka.m4a",
+   "file": "bach_goldberg_aria_ishizaka.mp4",
    "composer": "Johann Sebastian Bach",
    "work": "Goldberg Variations, BWV 988",
    "movement": "Aria",
@@ -9,7 +9,7 @@
    "credit": "Open Goldberg Variations"
   },
   {
-   "file": "bach_goldberg_var13_ishizaka.m4a",
+   "file": "bach_goldberg_var13_ishizaka.mp4",
    "composer": "Johann Sebastian Bach",
    "work": "Goldberg Variations, BWV 988",
    "movement": "Variation 13",
@@ -17,7 +17,7 @@
    "credit": "Open Goldberg Variations"
   },
   {
-   "file": "bach_goldberg_var21_ishizaka.m4a",
+   "file": "bach_goldberg_var21_ishizaka.mp4",
    "composer": "Johann Sebastian Bach",
    "work": "Goldberg Variations, BWV 988",
    "movement": "Variation 21",
@@ -25,7 +25,7 @@
    "credit": "Open Goldberg Variations"
   },
   {
-   "file": "bach_wtc1_prelude01_ishizaka.m4a",
+   "file": "bach_wtc1_prelude01_ishizaka.mp4",
    "composer": "Johann Sebastian Bach",
    "work": "The Well-Tempered Clavier, Book 1",
    "movement": "Prelude No. 1 in C major",
@@ -33,7 +33,7 @@
    "credit": "Open Well-Tempered Clavier"
   },
   {
-   "file": "bach_wtc1_prelude08_ishizaka.m4a",
+   "file": "bach_wtc1_prelude08_ishizaka.mp4",
    "composer": "Johann Sebastian Bach",
    "work": "The Well-Tempered Clavier, Book 1",
    "movement": "Prelude No. 8 in E-flat minor",
@@ -41,7 +41,7 @@
    "credit": "Open Well-Tempered Clavier"
   },
   {
-   "file": "beethoven_op28_ii_andante_gilanyan.m4a",
+   "file": "beethoven_op28_ii_andante_gilanyan.mp4",
    "composer": "Ludwig van Beethoven",
    "work": "Piano Sonata No. 15 in D major, Op. 28",
    "movement": "II. Andante",
@@ -49,7 +49,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "schubert_sonata_d784_ii_andante_pitman.m4a",
+   "file": "schubert_sonata_d784_ii_andante_pitman.mp4",
    "composer": "Franz Schubert",
    "work": "Piano Sonata in A minor, D. 784",
    "movement": "II. Andante",
@@ -57,7 +57,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "chopin_berceuse_op57_gurevich.m4a",
+   "file": "chopin_berceuse_op57_gurevich.mp4",
    "composer": "Frédéric Chopin",
    "work": "Berceuse in D-flat major, Op. 57",
    "movement": "",
@@ -65,7 +65,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "chopin_nocturne_op9no2_levy.m4a",
+   "file": "chopin_nocturne_op9no2_levy.mp4",
    "composer": "Frédéric Chopin",
    "work": "Nocturne in E-flat major, Op. 9 No. 2",
    "movement": "",
@@ -73,7 +73,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "chopin_nocturne_op27no2_levy.m4a",
+   "file": "chopin_nocturne_op27no2_levy.mp4",
    "composer": "Frédéric Chopin",
    "work": "Nocturne in D-flat major, Op. 27 No. 2",
    "movement": "",
@@ -81,7 +81,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "chopin_nocturne_op55no2_xuanhe.m4a",
+   "file": "chopin_nocturne_op55no2_xuanhe.mp4",
    "composer": "Frédéric Chopin",
    "work": "Nocturne in E-flat major, Op. 55 No. 2",
    "movement": "",
@@ -89,7 +89,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "chopin_nocturne_op72no1_faulkner.m4a",
+   "file": "chopin_nocturne_op72no1_faulkner.mp4",
    "composer": "Frédéric Chopin",
    "work": "Nocturne in E minor, Op. 72 No. 1",
    "movement": "",
@@ -97,7 +97,7 @@
    "credit": "Musopen"
   },
   {
-   "file": "satie_gymnopedie1_macleod.m4a",
+   "file": "satie_gymnopedie1_macleod.mp4",
    "composer": "Erik Satie",
    "work": "Gymnopédie No. 1",
    "movement": "",
