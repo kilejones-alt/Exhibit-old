@@ -731,7 +731,7 @@ function viewWorks(){
 /* ---------------- credits ---------------- */
 function viewCredits(){
   const cols=[...new Set(WORKS.map(w=>{const c=w.credit.includes("shown at ")?w.credit.split("shown at ")[1]:w.credit;return c.startsWith("The Jewish Museum")?"The Jewish Museum, New York":c.split(",")[0]}))];
-  const music=(window.MUSIC||[]).map(t=>`<div><span>${esc(t.composer)}, ${esc(t.work)}${t.movement?`: ${esc(t.movement)}`:""}</span><span class="muted">${esc(t.performer)}${t.credit?` · ${esc(t.credit)}`:""}</span></div>`).join("");
+  const music=(window.MUSIC||[]).map(t=>`<div><span>${esc(t.composer)}, ${esc(t.work)}${t.movement?`: ${esc(t.movement)}`:""}</span>${t.performer||t.credit?`<span class="muted">${esc(t.performer)}${t.performer&&t.credit?" · ":""}${esc(t.credit)}</span>`:""}</div>`).join("");
   main.innerHTML=`<section class="page gut"><div class="crumbs mono"><span>Credits</span></div>
   <h1 class="idx-h">Credits</h1>
   <div class="credits cr">
@@ -773,9 +773,10 @@ const _render=render;render=function(){_render();reveal()};
   const el=document.getElementById("player");let list=[],order=[],idx=0,ctx=null,cur=null,on=false,started=false;
   const VOL=.22,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
   fetch("music/playlist.json").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.tracks||!j.tracks.length)return;list=j.tracks;window.MUSIC=list;
-    order=list.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]]}
+    const lead=list.map((t,i)=>t.first?i:-1).filter(i=>i>=0),rest=list.map((_,i)=>i).filter(i=>!list[i].first);
+    for(let i=rest.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[rest[i],rest[k]]=[rest[k],rest[i]]}order=[...lead,...rest];
     el.hidden=false;show(list[order[0]]);if(location.hash==="#credits")render()}).catch(()=>{});
-  function show(t){document.getElementById("plTitle").textContent=`${t.composer}: ${t.work}${t.movement?`, ${t.movement}`:""}`;document.getElementById("plPerf").textContent=t.performer}
+  function show(t){document.getElementById("plTitle").textContent=`${t.composer}: ${t.work}${t.movement?`, ${t.movement}`:""}`;document.getElementById("plPerf").textContent=t.performer||""}
   function voice(t){const a=new Audio();a.src="music/"+t.file;a.preload="auto";a.crossOrigin="anonymous";const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g).connect(ctx.destination);
     a.addEventListener("timeupdate",()=>{if(on&&a===cur.a&&a.duration&&a.duration-a.currentTime<FADE+.3&&!cur.ending){cur.ending=true;next()}});a.addEventListener("ended",()=>{if(a===cur.a&&on)next()});return{a,g,t}}
   function ramp(v,to,sec){const n=ctx.currentTime;v.g.gain.cancelScheduledValues(n);v.g.gain.setValueAtTime(v.g.gain.value,n);v.g.gain.linearRampToValueAtTime(to,n+sec)}
