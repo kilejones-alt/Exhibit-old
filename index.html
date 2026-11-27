@@ -8,6 +8,20 @@
 <title>The Third Era</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="The Third Era: Antizionism and the History of Jew-Hatred. A STOP AZ digital exhibition in three eras.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="STOP AZ">
+<meta property="og:title" content="The Third Era: Antizionism and the History of Jew-Hatred">
+<meta property="og:description" content="A STOP AZ digital exhibition in three eras.">
+<meta property="og:url" content="https://kilejones-alt.github.io/Exhibit-old/">
+<meta property="og:image" content="https://kilejones-alt.github.io/Exhibit-old/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white gallery corridor hung with framed drawings, under track lights.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Third Era: Antizionism and the History of Jew-Hatred">
+<meta name="twitter:description" content="A STOP AZ digital exhibition in three eras.">
+<meta name="twitter:image" content="https://kilejones-alt.github.io/Exhibit-old/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111214'/%3E%3Cpath d='M20 16v32M32 16v32M44 16v32' stroke='%23fbfbfb' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&family=Libre+Franklin:wght@400..700&display=swap">
@@ -316,6 +330,44 @@ body{font-weight:400;font-size:17px}
 .rv{opacity:0;transform:translateY(22px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 13px;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none!important;transition:border-color .3s,color .3s,background-color .3s}
+.pill:hover,.pill:focus-visible{border-color:var(--fg);color:var(--fg)}
+.pills.end{justify-content:center;margin-top:90px}
+.idx-h{font-family:var(--display);font-weight:650;font-size:clamp(40px,6vw,80px);letter-spacing:-.03em;line-height:1;margin:0 0 30px}
+.idx-era{margin-top:56px}
+.idx-era-h{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-top:1px solid var(--fg);padding-top:14px;margin-bottom:26px}
+.idx-era-h h2{font-family:var(--display);font-weight:650;font-size:28px;letter-spacing:-.02em;margin:0}
+.idx-era-h .mono:last-child{margin-left:auto}
+.cr .mlist{display:grid;gap:12px}.cr .mlist>div{display:flex;flex-direction:column;gap:1px}
+
+.player{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;
+  max-width:min(340px,calc(100vw - 32px));padding:6px 8px 6px 6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(0,0,0,.35);opacity:.72;transition:opacity .4s}
+.player:hover,.player:focus-within,.player.on{opacity:1}
+.pl-btn{width:30px;height:30px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--bg)}
+.pl-btn.sm{width:26px;height:26px;background:transparent;color:var(--fg)}
+.pl-btn svg{width:14px;height:14px;fill:currentColor}
+.pl-btn .i-pause{display:none}.player.on .pl-btn .i-pause{display:inline}.player.on .pl-btn .i-play{display:none}
+.pl-meta{min-width:0;display:grid;line-height:1.2}
+.pl-t{font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.walk~.player,.film .player{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media (max-width:720px){.wkhint{bottom:70px}.player{max-width:none;padding:5px}.pl-meta{display:none}}
+
+.pull{margin:0;border-top:1px solid var(--fg);padding-top:18px}
+.pull blockquote{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(22px,2.2vw,30px);line-height:1.22;letter-spacing:-.015em;text-wrap:balance}
+.pull figcaption,.epigraph figcaption{margin-top:12px;color:var(--muted)}
+.tb{margin:0 0 2.2em}.tb h2{font-family:var(--display);font-weight:650;font-size:26px;letter-spacing:-.015em;margin:0 0 .6em}
+.byline{color:var(--muted);margin-top:.4em!important}
+.about-hero .l2c{text-align:center;font-family:var(--display);font-weight:400;font-size:clamp(20px,2.6vw,34px);letter-spacing:-.01em;text-transform:none;color:var(--muted);margin-top:.7em;line-height:1.2}
+figure.epigraph{margin:80px auto 0;max-width:34ch;text-align:center}
+figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;font-size:clamp(22px,2.2vw,30px);line-height:1.3;letter-spacing:-.01em}
+.bio{max-width:62ch;text-align:left}.bio .tb p{margin:0 0 1em}
+.framework{color:var(--muted);margin-top:10px}
+.closing .tb p:first-child{font-family:var(--display);font-weight:600;font-size:clamp(22px,2.4vw,32px);line-height:1.25;letter-spacing:-.015em;max-width:30ch}
+.it.quote .by{display:block;margin-top:18px;font-size:14px;opacity:.75}
+
 @media (max-width:900px){
   .search-btn{width:auto;border:0;padding:0}.search-btn .lbl,.search-btn kbd{display:none}
   .era-head,.work{grid-template-columns:minmax(0,1fr)}
@@ -359,39 +411,29 @@ body{font-weight:400;font-size:17px}
 
 <footer class="site gut">
   <span>© STOP AZ. The Third Era: Antizionism and the History of Jew-Hatred.</span>
-  <span>Image credits appear on each artwork's label. <a href="#about">About the exhibition</a></span>
+  <nav class="pills" aria-label="Exhibition index"><a class="pill" href="#works">All works</a><a class="pill" href="#credits">Credits</a></nav>
 </footer>
 
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="player" id="player" hidden>
+  <button class="pl-btn" id="plToggle" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><g class="i-pause"><rect x="7" y="5.5" width="3.4" height="13" rx=".6"/><rect x="13.6" y="5.5" width="3.4" height="13" rx=".6"/></g></svg></button>
+  <div class="pl-meta" id="plMeta" aria-live="polite"><span class="pl-t" id="plTitle"></span><span class="pl-p" id="plPerf"></span></div>
+  <button class="pl-btn sm" id="plNext" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l8.5-6zM16 6h2.4v12H16z"/></svg></button>
+</div>
 
 <script>
 /* =====================================================================
    EXHIBITION CONTENT
-   Era text below comes from the "Three Era" deck.
-   WORKS is empty on purpose: the curator chooses every artwork.
-   To hang a work, add an object like this to WORKS (image file in art/):
-   { id:"e1-01", era:"religious", title:"…", artist:"…", date:"…",
-     medium:"…", credit:"Museum, accession no.", rights:"Public domain (CC0)",
-     source:"https://…museum object page…", src:"art/e1-01.jpg",
-     caption:"Curator's caption." }
+   TEXT holds wall text by Kile Jones and Dr. Naya Lekht, copied verbatim
+   from their source documents (texts.json). Do not edit the wording.
+   WORKS holds the approved artworks (works.json; image files in art/).
    ===================================================================== */
+const TEXT={"intro": {"blocks": [{"by": "Kile Jones", "paras": ["For two thousand years, hatred of Jews has changed its language, its accusations, and its justifications, but not its target. How does this ancient hatred persist while continually taking new forms?", "This first-of-its-kind digital exhibition traces Jew-hatred across three distinct eras to reveal antizionism as the successor to antisemitism. In the first era, antijudaism, the Jew was condemned as the enemy of God. In the second, antisemitism, the Jew was cast as the enemy of race. And today, in the era of antizionism, Jews, through the Jewish state, are cast as violators of human rights—and therefore as enemies of humanity."]}, {"by": "Naya Lekht", "paras": ["Central to understanding this continuity is a recurring pattern: before society can vilify the Jew, it must first establish what it considers virtuous. The Jew is then accused of violating that virtue. When faith represented the highest moral good, the Jew was portrayed as the enemy of God. When race and nation became organizing ideals, the Jew was portrayed as their corrupting enemy. Today, as human rights have become a dominant moral ideal, the Jewish state is accused of committing humanity’s gravest crimes."]}], "framework": "Framework: Lekht, 2017.", "epigraph": {"text": "The history of Jew-hatred can be understood as the systematic perpetuation of defamatory rumors strategically deployed to demonize Jews.", "by": "Naya Lekht"}, "closing": {"by": "Kile Jones", "paras": ["These are the three eras of antijudaism, antisemitism, and antizionism: theological, racial, and human rights-coded expressions of an enduring hatred of Jews."]}}, "religious": {"sub": "The enemy of God", "quote": {"text": "Jews were cast as evil through accusations of deicide (Christ-killers) and blood libel.", "by": "Naya Lekht"}, "blocks": [{"by": "Kile Jones", "paras": ["Christian Europe placed the Jew within a sacred drama of betrayal and malevolence. Jews were blamed for the death of Christ, said to desecrate the Eucharist, poison wells, spread pestilence, murder Christian children, and consume their blood in secret rites. The blood libel endured for centuries because it made the Jew more than a theological dissenter. The Jew inhabited the medieval imagination as concealed, sacrilegious, and bloodthirsty. Unexplained death, disease, religious anxiety, and civic disorder could all be assigned to a Jewish conspiracy."]}, {"by": "Kile Jones", "paras": ["Christian antijudaism created a vocabulary that survived long after medieval theology ceased to organize European public life.", "Blindness. Contamination. Ritual cruelty. Collective guilt. Secret violence. Hostility to the surrounding society. Modern antisemitism would secularize many of these ideas.", "The enemy of God would become the enemy of the nation, the race, and civilization."]}, {"by": "Naya Lekht", "paras": ["This is what makes Jew-hatred so enduring and so difficult to recognize: it presents itself as a virtuous hatred. The Jew is not merely disliked but cast as a cosmic villain whose extermination becomes a moral act."]}], "end": {"text": "This is what makes Jew-hatred so enduring and so difficult to recognize: it presents itself as a virtuous hatred. The Jew is not merely disliked but cast as a cosmic villain whose extermination becomes a moral act.", "by": "Naya Lekht"}}, "racial": {"sub": "The enemy of race", "quote": {"text": "Jews were cast as evil through race-pollution, dual loyalty, and conspiracy libels.", "by": "Naya Lekht"}, "blocks": [{"by": "Kile Jones", "paras": ["The nineteenth century secularized this inheritance. Race, heredity, nationalism, economics, revolution, and pseudoscience supplied a modern explanation for Jewish evil. Jewishness became ineradicable. Baptism no longer offered escape, because the danger lay not in belief but in blood.", "The Jew could be financier and Bolshevik, cosmopolitan and separatist, revolutionary and reactionary, decadent and fanatical. The contradictions posed no difficulty. Antisemitism was capacious enough to make Jews responsible for whatever threatened order.", "The Protocols of the Elders of Zion gave this era its most enduring literary form. Forged in the Russian Empire, the text imagined modern history as the work of a hidden Jewish directorate manipulating finance, journalism, war, and government.", "Nazism carried racial antisemitism to its terminal conclusion. If Jewish existence constituted the danger, exclusion could never suffice. The Holocaust destroyed millions of Jews and rendered the explicit racial idiom of European antisemitism morally toxic."]}, {"by": "Kile Jones", "paras": ["Antijudaism had imagined the Jew as the enemy of Christian truth. Modern antisemitism recast him as the enemy of nation, race, social order, and civilization. Collective guilt, hidden agency, contamination, divided loyalty, ritualized accusation, and conspiracy provided fodder for a seemingly endless amount of hatred.", "The Jew would eventually be joined by another figure:", "the Zionist."]}], "end": {"text": "Nazism carried racial antisemitism to its terminal conclusion. If Jewish existence constituted the danger, exclusion could never suffice. The Holocaust destroyed millions of Jews and rendered the explicit racial idiom of European antisemitism morally toxic.", "by": "Kile Jones"}}, "rights": {"sub": "Enemies of humanity", "quote": {"text": "Anti-Zionism is a structural form of Jew-hatred, one that reproduces the Jew as villain through the delivery mechanism of antizionist libels.", "by": "Naya Lekht"}, "blocks": [{"by": "Naya Lekht", "paras": ["Antizionism demonizes the Jew through the Jewish nation-state. Like antijudaism and antisemitism before it, antizionism portrays its Jewish target, Israel, as the embodiment of evil. Today, that evil is defined through the language of human rights. Israel is therefore accused of the era’s worst moral crimes: racism, colonialism, apartheid, genocide, and Nazism.", "Although antizionism emerged as a full-scale ideological campaign in the Soviet Union after 1967, its roots appeared much earlier. Antizionist ideas can already be found in Lenin’s writings in 1903 and later in the 1952 show trial of Rudolf Slánský, the Jewish General Secretary of the Communist Party of Czechoslovakia, who was accused of participating in a “Zionist conspiracy” against the state and subsequently executed. Slogans such as “Zionism is racism” and “Israel is committing a genocide” come from the Soviet Union. Few know the history of antizionism."]}, {"by": "Kile Jones", "paras": ["The postwar world supplied another language. The empire was collapsing. National liberation movements were overturning colonial rule. Racism had become one of the defining evils of the postwar order. Apartheid stood for legalized racial domination. Genocide named humanity's ultimate crime.", "Within this, the Jew was recast as the Zionist.", "Jewish power became Zionist influence. Jewish conspiracy became the Zionist lobby. Jewish bloodlust became the deliberate killing of children. Jewish racial corruption became supremacy. Jewish national life became settler-colonialism. Jewish collective criminality became genocide.", "The older imagery no longer needed to announce itself as antisemitic. It could return under the language of anti-racism, decolonization, and human rights. The medieval Jew murdered the Christian child. The racial Jew corrupted the nation. The Zionist colonizes, segregates, and exterminates."]}, {"by": "Naya Lekht", "head": "Colonialism", "paras": ["The colonizer libel developed gradually, beginning with the denial of Jewish peoplehood. Before Jews could be portrayed as foreign colonizers in their ancestral homeland, they first had to be stripped of their identity as a nation. This process can be traced to early Soviet Marxism. In 1903, Lenin attacked the idea of Jewish nationhood as “reactionary,” and in 1913 Stalin explicitly argued that Jews did not constitute a nation. The next step was to recast Zionism as colonialism. In the 1920s, the Soviet Yevsektsiya and its newspaper Der Emes portrayed Zionism as an instrument of British imperialism and Western capitalism. The formula was taking shape: deny Jewish nationhood, then redefine the Jewish national movement as a colonial project.", "During the era of decolonization, this accusation became more explicit. Fayez Sayegh’s Zionist Colonialism in Palestine (1965) and Maxime Rodinson’s “Israel: A Colonial-Settler State?” (1967) helped establish the colonial framework. After 1967, the Soviet Union amplified it internationally. In Beware: Zionism! (1969), Soviet propagandist Yuri Ivanov portrayed Zionism as a “colonial ideology” and a form of “aggressive colonial expansion in the Middle East.” His book placed Zionism within a larger system of Western imperialism and presented Israel as an instrument of foreign capitalist power. This framing was subsequently repeated and disseminated internationally through the Soviet antizionist propaganda apparatus.", "However, Jews as invaders of Arab lands and colonizers existed not only well before Sayegh but more critically, before the re-establishment of Israel. Jews as invaders and occupiers in the context of the Levant first appeared in 1940/1941 when the Grand Mufti of Jerusalem, Haj Amin al-Husseini, traveled to Germany to meet with Hitler and high-ranking Nazi officials. Inspired by Nazi anti-Jewish propaganda, al-Husseini played a pivotal role in helping to translate into Arabic Nazi propaganda. By 1941, Arab broadcast radio spread the “invader” and “colonizer” libels, accusing Jews of wanting to take over Arab Lands and “colonize Palestine.” By 1971, the Soviets ran a sophisticated campaign against Israel, deploying the Zionism is racism and imperialism libels.", "The Nakba would become a central engine of the colonizer libel. The hundreds of thousands of Palestinian Arabs who fled during the 1948 war supplied the narrative with its defining image: the Palestinian refugee dispossessed by the Jewish settlers. Detached from the larger history of the war, competing national movements, Jewish displacement, and Jewish historical connection to the land, the Nakba could be organized into a simple moral structure: indigenous Palestinian → foreign Jewish settler → dispossession. In this formulation, the Nakba functions not merely as a Palestinian account of catastrophe and displacement but as the foundational evidence for interpreting Zionism itself as a project of settler conquest.", "The power of the settler-colonialism libel lies in its ability to recast Jews as foreign interlopers, severing them from their historical connection to the land and erasing Jewish peoplehood from the story. It therefore accomplishes two things at once: it inverts history by denying Jewish nationhood while demonizing Jews through the dominant moral language of the postwar world—colonialism, racism, and oppression."]}, {"by": "Naya Lekht", "head": "Apartheid and Racism Libels", "paras": ["The equation “Zionism = Racism” was crucial to the emerging apartheid charge. Apartheid South Africa had become the postwar world’s most recognizable symbol of institutionalized racism. By defining Zionism itself as a racist ideology, Soviet propaganda could place Israel within the same moral and political category as South Africa: colonialism became racial domination; racial domination became apartheid.", "Israel was then publicly opposing South African apartheid at the United Nations. In 1961 Verwoerd attacked Israel for doing so and compared Israel's creation to South Africa's own situation. The episode is important because during the early 1960s Israel was actually cultivating relationships with newly independent African states and taking an increasingly vocal anti-apartheid position. The apartheid libel gained particular traction with Fayez Sayegh’s Zionist Colonialism in Palestine, an instrumental in introducing the apartheid analogy into Palestinian advocacy and international institutions. Historian Nina Fischer's research concludes that Sayegh was “almost singlehandedly responsible for introducing the apartheid analogy at the United Nations.” In his 1965 Zionist Colonialism in Palestine, Sayegh already characterized Zionism in racial terms. His argument centered on what he called racial self-segregation, exclusiveness and supremacy. Importantly, this was before Israel occupied the West Bank and Gaza in 1967.", "By the mid-1970s this comparison was explicit. One particularly important Soviet-bloc publication was Valery Skurlatov's Zionism and Apartheid (Сионизм и апартеид). Soviet propaganda literature used supposed parallels between Jewish “chosenness” and white supremacy to claim that Israel and South Africa were governed by analogous doctrines of racial separation. In August 1977, Soviet writer N. Oleynikov wrote through the official TASS news agency: “Tel Aviv and Pretoria are akin.”"]}, {"by": "Naya Lekht", "head": "Genocide", "paras": ["After the 1967 Six-Day War, Soviet antizionist propaganda increasingly compared Israelis and Zionism with Nazi Germany. This matters enormously for the genocide genealogy because it supplied the necessary moral analogy: if Israelis could be represented as the ideological heirs or imitators of Nazis, Palestinian Arabs could correspondingly be represented as their victims. Soviet cartoons depicted Israeli soldiers with swastikas, SS imagery, jackboots, blood, executions, and concentration-camp associations. Scholarship on Soviet posters identifies the Israel–Nazi comparison as a recurring feature of the campaign."]}], "end": {"text": "Soviet antizionism, which began with erasing Jews from Holocaust memory, paved the way for one of the most pernicious lies: that Zionists are Nazis.", "by": "Naya Lekht"}}, "hall": {"quote": {"text": "The history of Jew-hatred can be understood as the systematic perpetuation of defamatory rumors strategically deployed to demonize Jews.", "by": "Naya Lekht"}, "p1": {"text": "For two thousand years, hatred of Jews has changed its language, its accusations, and its justifications, but not its target. How does this ancient hatred persist while continually taking new forms?", "by": "Kile Jones"}, "p2": {"text": "Central to understanding this continuity is a recurring pattern: before society can vilify the Jew, it must first establish what it considers virtuous. The Jew is then accused of violating that virtue.", "by": "Naya Lekht"}}};
 const ERAS=[
-  {id:"religious",n:"Era 1",name:"Religious Era",word:"Antijudaism",when:"Medieval era, 5th to late 15th century, into the Reformation",
-   virtue:["Religious piety and salvation","Christianity"],cast:["Enemy of the faith","The deceiving devil"],libels:["Christ-killer libel","Blood libel","Well-poisoning libel"],
-   sources:["St. Augustine (354–430)","Martin Luther (1483–1546)"],
-   text:["In the religious era, society's highest value was piety and salvation. The Jew was cast as the enemy of the faith.",
-         "Augustine's Witness Doctrine guaranteed Jewish survival while justifying legal restriction and social subordination. Luther's “On the Jews and Their Lies” (1543) called on rulers to burn synagogues, schools and homes, confiscate sacred texts, and expel Jews."]},
-  {id:"racial",n:"Era 2",name:"Racial-Nation Era",word:"Antisemitism",when:"From the Revolutions of 1848 to the Holocaust",
-   virtue:["Racial purity","National vitality","Science"],cast:["Racial contaminant","Disloyal “state within a state”"],libels:["Race-polluter libel","World-dominion (globalist) libel","Dual-loyalty (traitor) libel"],
-   sources:["Wilhelm Marr (1819–1904)","Heinrich von Treitschke (1834–1896)","The Protocols of the Elders of Zion","Mein Kampf (1924)"],
-   text:["As nationalism and race science rose, the same hatred took a new vocabulary. In 1879 Wilhelm Marr popularised the word “antisemitism” to give Jew-hatred a pseudo-scientific feel.",
-         "Treitschke's slogan “The Jews are our misfortune” gave the hatred respectability. The forged Protocols of the Elders of Zion spread the world-dominion libel, and the Nazis used it to justify the genocide of the Jews."]},
-  {id:"rights",n:"Era 3",name:"Human-Rights Era",word:"Antizionism",when:"From the mid-20th century to today",
-   virtue:["Decolonization","Human rights","Social justice"],cast:["Israel as the collective Jew","Colonizer","Racist","Rights-violator"],libels:["Colonizer libel","Genocide / Nazi libel","Apartheid / racism libel"],
-   sources:["Soviet anti-Zionist propaganda","UN General Assembly resolution 3379 (1975)"],
-   text:["In the human-rights era, society's highest values are decolonization, human rights and social justice. Israel stands in for the collective Jew and is cast as the colonizer, the racist and the rights-violator.",
-         "The “Jewish Question” of the antisemitic era becomes the “Israel Question” of the antizionist era. The question changes its object but never its target."]}
+  {id:"religious",n:"Era 1",name:"Antijudaism",word:TEXT.religious.sub},
+  {id:"racial",n:"Era 2",name:"Antisemitism",word:TEXT.racial.sub},
+  {id:"rights",n:"Era 3",name:"Antizionism",word:TEXT.rights.sub}
 ];
 const WORKS=[{"id": "e1-washington-haggadah","era": "religious","src": "art/e1-washington-haggadah.jpg","title": "The Washington Haggadah: The Four Sons","artist": "Joel ben Simeon","date": "1478","medium": "Ink, tempera and gold on parchment","credit": "Library of Congress, Hebraic Section","source": "https://www.loc.gov/item/2018757799/","caption": "Written and painted by a Jewish scribe who moved between the Jewish communities of Germany and Italy. The wicked son appears as an armoured soldier with lance and sword."},{"id": "e1-tegernsee-haggadah","era": "religious","src": "art/e1-tegernsee-haggadah.jpg","title": "Tegernsee Haggadah: “Pour Out Thy Wrath”","artist": "Ashkenazi Jewish scribe and illuminator","date": "Late 15th century","medium": "Ink, tempera and gold on parchment","credit": "Bayerische Staatsbibliothek, Munich, Cod. hebr. 200","source": "","caption": "Painted by a Jewish artist of the Bavarian community. The plea “Pour out thy wrath” entered the Seder after the Crusade-era massacres. In 1492 the book was taken into Tegernsee Abbey, where a Dominican friar added a hostile Latin commentary."},{"id": "e2-andrieux-alencon","era": "racial","src": "art/e2-andrieux-alencon.jpg","title": "Women Awaiting Transport, Alençon","artist": "Lili Andrieux","date": "1940","medium": "Pencil on wove paper","credit": "United States Holocaust Memorial Museum, 1988.1.1","source": "https://collections.ushmm.org/search/catalog/irn39361","caption": "Women sit on their suitcases at the Alençon collection center, awaiting transfer to the camp at Gurs. Drawn by a German Jewish refugee interned in France in 1940, who made more than a hundred drawings while held."},{"id": "e2-bergel-zabludow","era": "racial","src": "art/e2-bergel-zabludow.jpg","title": "Wooden Synagogue in Zabłudów","artist": "Alfred Bergel","date": "1944","medium": "Sepia watercolor on paper","credit": "United States Holocaust Memorial Museum, 2015.254.12","source": "","caption": "Painted in Theresienstadt by a Viennese art teacher, recalling a celebrated wooden synagogue burned by German troops in 1941. Bergel was murdered at Auschwitz-Birkenau in 1944."},{"id": "e2-zadikow-mizrach","era": "racial","src": "art/e2-zadikow-mizrach.jpg","title": "Mizrach, Terezín","artist": "Hilde Zadikow","date": "1943","medium": "Watercolor on paper","credit": "United States Holocaust Memorial Museum, 2018.527.1","source": "","caption": "A mizrach marks the direction of Jerusalem for prayer. Painted by a prisoner in Theresienstadt, its Hebrew verses were dictated to her by Rabbi Leo Baeck. She and her daughter survived."},{"id": "e2-friedmann-lodz","era": "racial","src": "art/e2-friedmann-lodz.jpg","title": "Ghetto Łódź, 1942","artist": "David Friedmann","date": "1942","medium": "Pen and ink with wash on paper","credit": "United States Holocaust Memorial Museum, 1993.126.1","source": "","caption": "Ghetto prisoners forced to haul human waste through the streets of Łódź, drawn by a prisoner of the ghetto."},{"id": "e2-olomucki-the-wait","era": "racial","src": "art/e2-olomucki-the-wait.jpg","title": "The Wait","artist": "Halina Olomucki","date": "1942","medium": "Pencil and colored pencil on paper","credit": "United States Holocaust Memorial Museum, 2001.122.1","source": "","caption": "A queue of exhausted people in the Warsaw ghetto, drawn by a 23-year-old woman confined there. She survived Majdanek, Auschwitz-Birkenau and Ravensbrück."},{"id": "e2-lazar-drancy","era": "racial","src": "art/e2-lazar-drancy.jpg","title": "Man Asleep, Drancy","artist": "Emeric Lazar","date": "1941","medium": "Pencil on paper","credit": "United States Holocaust Memorial Museum, 2012.245.3","source": "https://collections.ushmm.org/search/catalog/irn48081","caption": "A prisoner asleep in his clothes beside a shelf of cups and toothbrushes, drawn by a Hungarian Jewish composer held in Drancy, the camp that became France's main deportation hub."},{"id": "e2-vapniarka","era": "racial","src": "art/e2-vapniarka.jpg","title": "Prisoners Entering Vapniarka","artist": "Leibel and Ilie, after sketches by Dr. Arthur Kessler","date": "c. 1943","medium": "Ink on paper","credit": "United States Holocaust Memorial Museum, 2019.183.10.1","source": "","caption": "Guards check lists as a column of deportees passes through the gate of Vapniarka, a Romanian-run camp in Transnistria. Drawn from sketches by Arthur Kessler, a Jewish doctor imprisoned there."},{"id": "e2-lipschitz-kovno","era": "racial","src": "art/e2-lipschitz-kovno.jpg","title": "Portrait of Rivka Burstein, Kovno Ghetto","artist": "Jacob Lipschitz","date": "c. 1942–44","medium": "Pencil on paper","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "One of the “last portraits” Kovno ghetto artists made to preserve their neighbors' faces. Lipschitz painted in secret at night and buried his work in the ghetto. He died after Dachau in 1945."},{"id": "e2-robert-budapest","era": "racial","src": "art/e2-robert-budapest.jpg","title": "Two Men Sleeping in a Detention Center, Budapest","artist": "Miklós Robert","date": "1944","medium": "Ink on paper","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "Two exhausted men waiting for deportation, drawn by a deaf Jewish artist held in Budapest in 1944. He escaped and forged papers to save Jews."},{"id": "e2-feld-kosice","era": "racial","src": "art/e2-feld-kosice.jpg","title": "Brick Factory Courtyard, Košice","artist": "Ľudovít Feld","date": "1944","medium": "Etching","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "Old men in prayer shawls in the brick-factory ghetto from which the Jews of Košice were deported in 1944. Feld was deported to Auschwitz, where twenty of his relatives were murdered. He survived."},{"id": "e2-morgan-transport","era": "racial","src": "art/e2-morgan-transport.jpg","title": "The Transport on the Way from the Train to the Ghetto","artist": "Ernest Morgan","date": "1943","medium": "Ink and wash on paper","credit": "Yad Vashem Art Museum, Jerusalem","source": "","caption": "Deportees' luggage piled on a handcart under guard as a transport arrives at Theresienstadt. A friend buried Morgan's drawings in the ghetto; he recovered them after liberation."},{"id": "e3-cherkassky-kidnapped","era": "rights","src": "art/e3-cherkassky-kidnapped.jpg","title": "Kidnapped Women","artist": "Zoya Cherkassky","date": "2023","medium": "Watercolor, marker and colored pencil on paper","credit": "From the series 7 October 2023, shown at The Jewish Museum, New York","source": "","caption": "From a series begun a week after the October 7, 2023 attack on Israel, in which about 1,200 people were murdered and 251 taken hostage."}];
 const SLOTS_PER_ERA=4;   // empty frames shown per era until works are added
@@ -417,8 +459,8 @@ nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove(
 const viewToggle=()=>`<div class="toggle" role="group" aria-label="View"><button data-view="gallery" aria-pressed="${VIEW==="gallery"}">Gallery</button><button data-view="list" aria-pressed="${VIEW==="list"}">List</button></div>`;
 main.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b){VIEW=b.dataset.view;store.set("view",VIEW);render()}});
 const workCount=e=>{const n=worksOf(e).length;return n?`${n} work${n>1?"s":""}`:"Works to be chosen"};
-function listView(){return `<section class="list gut"><div class="bar">${viewToggle()}</div><div class="wrap"><table><thead><tr><th>No.</th><th>Era</th><th>Highest virtue</th><th>Jew cast as</th><th>Works</th></tr></thead><tbody>
-  ${ERAS.map((e,i)=>`<tr><td class="n">${pad(i+1)}</td><td class="t"><a href="#${e.id}">${esc(e.name)}</a><div class="mono muted" style="margin-top:6px">${esc(e.word)}</div></td><td class="v">${e.virtue.map(esc).join("<br>")}</td><td class="v">${e.cast.map(esc).join("<br>")}</td><td class="v">${workCount(e)}</td></tr>`).join("")}
+function listView(){return `<section class="list gut"><div class="bar">${viewToggle()}</div><div class="wrap"><table><thead><tr><th>No.</th><th>Era</th><th>Works</th></tr></thead><tbody>
+  ${ERAS.map((e,i)=>`<tr><td class="n">${pad(i+1)}</td><td class="t"><a href="#${e.id}">${esc(e.name)}</a><div class="mono muted" style="margin-top:6px">${esc(e.word)}</div></td><td class="v">${workCount(e)}</td></tr>`).join("")}
   </tbody></table></div></section>`}
 let cleanup=null;
 
@@ -430,19 +472,19 @@ function hallPlan(key){
   const items=[];
   if(key==="hall"){
     items.push({side:"L",type:"vinyl",big:"The Third Era",small:"Antizionism and the History of Jew-Hatred"});
-    items.push({side:"R",type:"quote",text:"“Tell me what is the worst thing to be, and I will tell you it is the Jew.”"});
-    items.push({side:"L",type:"panel",head:"Three eras, one target",text:"Jew-hatred is a single, adaptive phenomenon: a virus that mutates its language while keeping its DNA."});
-    items.push({side:"R",type:"panel",head:"The pattern",text:"In every era, Jew-hatred targets what society cares about most, then accuses the Jews of betraying those very values."});
+    items.push({side:"R",type:"quote",text:"“"+TEXT.hall.quote.text+"”",by:TEXT.hall.quote.by});
+    items.push({side:"L",type:"panel",head:TEXT.hall.p1.by,text:TEXT.hall.p1.text});
+    items.push({side:"R",type:"panel",head:TEXT.hall.p2.by,text:TEXT.hall.p2.text});
     return {items,doors:ERAS.map(e=>({label:`${e.n}`,title:e.name,sub:e.word,go:"walk-"+e.id,paint:e.id}))};
   }
   const e=ERAS.find(x=>x.id===key),i=ERAS.indexOf(e),ws=worksOf(e);
   items.push({side:"L",type:"vinyl",big:e.name,small:`${e.n} · ${e.word}`,go:e.id});
-  items.push({side:"R",type:"facts",e});
+  items.push({side:"R",type:"quote",text:"“"+TEXT[e.id].quote.text+"”",by:TEXT[e.id].quote.by});
   (ws.length?ws:Array.from({length:SLOTS_PER_ERA},(_,k)=>({ph:true,k}))).forEach((w,k)=>items.push({side:k%2?"R":"L",type:"art",w,e}));
-  items.push({side:ws.length%2||(!ws.length&&SLOTS_PER_ERA%2)?"R":"L",type:"panel",head:e.when,text:e.text[0]});
-  const doors=[{label:"Back",title:"Entrance hall",go:"index",paint:"hall"},{label:"Read",title:`${e.n} wall text`,go:e.id,paint:e.id}];
+  items.push({side:ws.length%2||(!ws.length&&SLOTS_PER_ERA%2)?"R":"L",type:"panel",head:TEXT[e.id].end.by,text:TEXT[e.id].end.text});
+  const doors=[{label:"Back",title:"Entrance hall",go:"index",paint:"hall"},{label:"Read",title:`${e.name}`,sub:"Wall text",go:e.id,paint:e.id}];
   if(ERAS[i+1])doors.push({label:ERAS[i+1].n,title:ERAS[i+1].name,sub:ERAS[i+1].word,go:"walk-"+ERAS[i+1].id,paint:ERAS[i+1].id});
-  else doors.push({label:"About",title:"Three eras, one target",go:"about",paint:"hall"});
+  else doors.push({label:"About",title:"The Third Era",sub:"About the exhibition",go:"about",paint:"hall"});
   return {items,doors,e};
 }
 /* ---------------- FILM: pre-rendered walkthrough (path-traced frames, scrubbed by scroll) ---------------- */
@@ -545,9 +587,8 @@ function viewWalk(key){
   for(let z=Z0+300;z>zEnd+300;z-=GAP)html+=`<i class="light" data-z="${z}" style="width:300px;height:90px;left:-150px;top:-45px;transform:translate3d(0,${CY+1}px,${z}px) rotateX(-90deg)"></i>`;
   plan.items.forEach((it,k)=>{const z=Z0-k*GAP,L=it.side==="L",x=L?-HW+1:HW-1,rot=L?90:-90;let w=360,h=420,inner="",cls="it";
     if(it.type==="vinyl"){w=620;h=300;cls+=" vinyl";inner=`<b>${esc(it.big)}</b><span>${esc(it.small)}</span>`}
-    else if(it.type==="quote"){w=560;h=260;cls+=" quote";inner=`<p>${esc(it.text)}</p>`}
+    else if(it.type==="quote"){w=560;h=300;cls+=" quote";inner=`<p>${esc(it.text)}</p>${it.by?`<span class="mono by">${esc(it.by)}</span>`:""}`}
     else if(it.type==="panel"){w=440;h=300;cls+=" panel";inner=`<span class="mono">${esc(it.head)}</span><p>${esc(it.text)}</p>`}
-    else if(it.type==="facts"){w=460;h=330;cls+=" panel";inner=`<span class="mono">${esc(it.e.n)} · ${esc(it.e.word)}</span><dl><dt>Highest virtue</dt><dd>${it.e.virtue.map(esc).join(", ")}</dd><dt>Jew cast as</dt><dd>${it.e.cast.map(esc).join(", ")}</dd><dt>Signature libels</dt><dd>${it.e.libels.map(esc).join(", ")}</dd></dl>`}
     else{const wk=it.w;w=300;h=470;cls+=" art";
       inner=`<div class="fr" data-frame="${it.e.id}">${wk.ph?`<div class="ph">Artwork<br>to be chosen</div>`:`<img src="${esc(wk.src)}" alt="" draggable="false">`}</div><div class="lbl"><b>${wk.ph?esc(it.e.n):esc(wk.artist)}</b><i>${wk.ph?"Frame "+(wk.k+1):esc(wk.title)}</i>${wk.ph?"":"<br>"+esc(wk.date)}</div>`;
       it.go=wk.ph?it.e.id:wk.id}
@@ -618,7 +659,7 @@ function viewEras(){
   main.innerHTML=`<section class="stage" aria-label="The three eras">
     <div class="line-stage" id="ls">
       <svg class="wire" aria-hidden="true"><path id="wire"/></svg>
-      ${ERAS.map((e,i)=>{const w=worksOf(e)[0];return `<a class="hang" href="#${e.id}" data-i="${i}" draggable="false"><span class="peg l"></span><span class="peg r"></span><div class="sheet">${w?`<img src="${esc(w.src)}" alt="" draggable="false">`:`<div class="ph"><div><span class="mono" style="font-size:10px">${esc(e.n)}</span><b>${esc(e.word)}</b><span>${esc(e.virtue.join(" · "))}</span></div></div>`}<div class="cap"><span>${pad(i+1)}</span><span>${esc(e.name)}</span></div></div></a>`}).join("")}
+      ${ERAS.map((e,i)=>{const w=worksOf(e)[0];return `<a class="hang" href="#${e.id}" data-i="${i}" draggable="false"><span class="peg l"></span><span class="peg r"></span><div class="sheet">${w?`<img src="${esc(w.src)}" alt="" draggable="false">`:`<div class="ph"><div><span class="mono" style="font-size:10px">${esc(e.n)}</span><b>${esc(e.word)}</b><span>${esc(e.word)}</span></div></div>`}<div class="cap"><span>${pad(i+1)}</span><span>${esc(e.name)}</span></div></div></a>`}).join("")}
     </div>
     
     <div class="bl"><h1><a id="lnTitle" href="#religious"></a></h1><div class="mono muted" id="lnSub"></div>
@@ -658,11 +699,12 @@ function viewEras(){
 function viewEra(e){
   const i=ERAS.indexOf(e),prev=ERAS[i-1],next=ERAS[i+1],ws=worksOf(e);
   main.innerHTML=`<section class="page gut"><div class="crumbs mono"><a href="#eras">Eras</a><span>/</span><span>${esc(e.name)}</span></div>
-  <div class="era-head"><div><span class="num">${esc(e.n)} of ${ERAS.length}</span><h1>${esc(e.name)}<br><em>${esc(e.word)}</em></h1><p class="when">${esc(e.when)}</p></div>
-    <dl class="facts"><div><dt class="mono muted">Highest virtue</dt><dd>${e.virtue.map(esc).join("<br>")}</dd></div><div><dt class="mono muted">Jew cast as</dt><dd>${e.cast.map(esc).join("<br>")}</dd></div><div><dt class="mono muted">Signature libels</dt><dd>${e.libels.map(esc).join("<br>")}</dd></div><div><dt class="mono muted">Key sources</dt><dd>${e.sources.map(esc).join("<br>")}</dd></div></dl></div>
-  <div class="wall-text">${e.text.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+  <div class="era-head"><div><span class="num">${esc(e.n)} of ${ERAS.length}</span><h1>${esc(e.name)}<br><em>${esc(e.word)}</em></h1></div>
+    <figure class="pull"><blockquote>“${esc(TEXT[e.id].quote.text)}”</blockquote><figcaption class="mono">${esc(TEXT[e.id].quote.by)}</figcaption></figure></div>
+  <div class="wall-text">${blocks(TEXT[e.id].blocks)}</div>
   <div class="grid">${ws.length?ws.map(card).join(""):Array.from({length:SLOTS_PER_ERA},(_,k)=>`<div class="card"><div class="im"><div class="ph">Frame ${k+1}<br>Artwork to be chosen</div></div></div>`).join("")}</div>
-  <div class="next">${prev?`<a class="mono" href="#${prev.id}">← ${esc(prev.n)}: ${esc(prev.name)}</a>`:`<span></span>`}${next?`<a class="mono" href="#${next.id}">${esc(next.n)}: ${esc(next.name)} →</a>`:`<a class="mono" href="#about">The core framework →</a>`}</div></section>`}
+  <div class="next">${prev?`<a class="mono" href="#${prev.id}">← ${esc(prev.n)}: ${esc(prev.name)}</a>`:`<span></span>`}${next?`<a class="mono" href="#${next.id}">${esc(next.n)}: ${esc(next.name)} →</a>`:`<a class="mono" href="#about">About the exhibition →</a>`}</div></section>`}
+function blocks(bs){return bs.map(b=>`<section class="tb">${b.head?`<h2>${esc(b.head)}</h2>`:""}${b.paras.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="byline mono">${esc(b.by)}</p></section>`).join("")}
 function card(w){return `<a class="card" href="#${w.id}"><div class="im"><img src="${esc(w.src)}" alt="${esc(w.title)}, ${esc(w.artist)}" loading="lazy"></div><div class="meta">${esc(w.title)}<span>${esc(w.artist)}, ${esc(w.date)}</span></div></a>`}
 
 /* ---------------- one artwork ---------------- */
@@ -678,29 +720,45 @@ function viewWork(w){
   </dl>${w.caption?`<p class="caption">${esc(w.caption)}</p>`:""}
   ${nx?`<p style="margin-top:30px"><a class="mono" href="#${nx.id}">Next: ${esc(nx.title)} →</a></p>`:""}</div></div></section>`}
 
+/* ---------------- all works ---------------- */
+function viewWorks(){
+  main.innerHTML=`<section class="page gut"><div class="crumbs mono"><span>All works</span></div>
+  <h1 class="idx-h">All works</h1>
+  ${ERAS.map(e=>{const ws=worksOf(e);return `<div class="idx-era"><div class="idx-era-h"><span class="mono muted">${esc(e.n)}</span><h2><a href="#${e.id}">${esc(e.name)}</a></h2><span class="mono muted">${ws.length} ${ws.length===1?"work":"works"}</span></div>
+    <div class="grid">${ws.map(card).join("")}</div></div>`}).join("")}
+  ${endPills()}</section>`}
+/* ---------------- credits ---------------- */
+function viewCredits(){
+  const cols=[...new Set(WORKS.map(w=>{const c=w.credit.includes("shown at ")?w.credit.split("shown at ")[1]:w.credit;return c.startsWith("The Jewish Museum")?"The Jewish Museum, New York":c.split(",")[0]}))];
+  const music=(window.MUSIC||[]).map(t=>`<div><span>${esc(t.composer)}, ${esc(t.work)}${t.movement?`: ${esc(t.movement)}`:""}</span><span class="muted">${esc(t.performer)}${t.credit?` · ${esc(t.credit)}`:""}</span></div>`).join("");
+  main.innerHTML=`<section class="page gut"><div class="crumbs mono"><span>Credits</span></div>
+  <h1 class="idx-h">Credits</h1>
+  <div class="credits cr">
+    <div><span class="mono muted">Exhibition</span><span>The Third Era: Antizionism and the History of Jew-Hatred</span></div>
+    <div><span class="mono muted">Presented by</span><span>STOP AZ</span></div>
+    <div><span class="mono muted">Curators</span><span>Dr. Naya Lekht<br>Kile Jones</span></div>
+    <div><span class="mono muted">Works courtesy of</span><span>${cols.map(esc).join("<br>")}</span></div>
+    ${music?`<div><span class="mono muted">Music</span><span class="mlist">${music}</span></div>`:""}
+    <div><span class="mono muted">Typefaces</span><span>Source Serif 4 and Libre Franklin</span></div>
+  </div>${endPills()}</section>`}
+function endPills(){return `<nav class="pills end" aria-label="Exhibition index"><a class="pill" href="#works">All works</a><a class="pill" href="#credits">Credits</a></nav>`}
+
 /* ---------------- about ---------------- */
 function viewAbout(){
+  const I=TEXT.intro;
   main.innerHTML=`<section class="page gut" style="padding-top:0">
-  <div class="about-hero"><div class="l1">The Third Era</div><div class="l2"><span>Three eras</span><span>One target</span></div></div>
-  <p class="epigraph">“Tell me what is the worst thing to be, and I will tell you it is the Jew.”</p>
-  <div class="bio"><p>Jew-hatred is best understood not as a series of unrelated prejudices but as a single, adaptive phenomenon: a virus that mutates its language while keeping its DNA.</p>
-  <p class="muted">Across three eras the target remains the same. What changes is the moral vocabulary used to justify the hatred. In each era, Jew-hatred targets what society cares about most and accuses the Jews of betraying those very values.</p></div>
-  <div class="sec"><h2>The three eras</h2><div class="eras3">${ERAS.map(e=>`<a href="#${e.id}"><span class="mono">${esc(e.n)}</span><b>${esc(e.name)}</b><span>${esc(e.word)}. Highest virtue: ${esc(e.virtue.join(", ").toLowerCase())}.</span></a>`).join("")}</div></div>
-  <div class="sec"><h2>Key insights</h2><ol class="insights">
-    <li>In every era, the Jew is positioned as the antithesis of that era's highest moral value.</li>
-    <li>This is why perpetrators in each era believe themselves righteous.</li>
-    <li>We can identify the villains of past eras because we have historical distance from them. The challenge of our moment is recognizing the same pattern while it is happening.</li>
-    <li>Two constants run through all three eras: moral euphoria, and the demonization it produces.</li></ol></div>
-  <div class="sec"><h2>Credits</h2><div class="credits">
-    <div><span class="mono muted">Presented by</span><span>STOP AZ</span></div>
-    <div><span class="mono muted">Image credits</span><span>Each artwork's label names its maker and the collection that holds it.</span></div></div></div>
-  </section>`}
+  <div class="about-hero"><div class="l1">The Third Era</div><div class="l2c">Antizionism and the History of Jew-Hatred</div></div>
+  <figure class="epigraph"><blockquote>“${esc(I.epigraph.text)}”</blockquote><figcaption class="mono">${esc(I.epigraph.by)}</figcaption></figure>
+  <div class="bio">${blocks(I.blocks)}<p class="framework mono">${esc(I.framework)}</p></div>
+  <div class="sec"><h2>The three eras</h2><div class="eras3">${ERAS.map(e=>`<a href="#${e.id}"><span class="mono">${esc(e.n)}</span><b>${esc(e.name)}</b><span>${esc(e.word)}</span></a>`).join("")}</div></div>
+  <div class="sec closing">${blocks([I.closing])}</div>
+  ${endPills()}</section>`}
 
 /* ---------------- router ---------------- */
 function render(){
   if(cleanup){cleanup();cleanup=null}
   const h=(location.hash||"#index").slice(1)||"index",e=ERAS.find(x=>x.id===h),w=byId(h);let navKey=h;
-  if(h==="index")viewWalk("hall");else if(h.startsWith("walk-")&&ERAS.some(x=>"walk-"+x.id===h)){viewWalk(h.slice(5));navKey="index"}else if(h==="eras")viewEras();else if(h==="about")viewAbout();
+  if(h==="index")viewWalk("hall");else if(h.startsWith("walk-")&&ERAS.some(x=>"walk-"+x.id===h)){viewWalk(h.slice(5));navKey="index"}else if(h==="eras")viewEras();else if(h==="about")viewAbout();else if(h==="works"){viewWorks();navKey=""}else if(h==="credits"){viewCredits();navKey=""}
   else if(e){viewEra(e);navKey="eras"}else if(w){viewWork(w);navKey="eras"}
   else{main.innerHTML=`<section class="page gut"><h1 style="font-family:var(--display);font-weight:400;font-size:60px;margin:0">Not on the wall</h1><p>That page isn't part of the exhibition. <a href="#eras" style="text-decoration:underline">See the three eras</a>.</p></section>`;navKey=""}
   document.querySelectorAll("[data-nav]").forEach(a=>{if(a.dataset.nav===navKey)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -709,6 +767,29 @@ function render(){
 const RV=window.IntersectionObserver&&!matchMedia("(prefers-reduced-motion: reduce)").matches?new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.style.transitionDelay=(k++*70)+"ms";el.classList.add("in");RV.unobserve(el)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08}):null;
 function reveal(){if(!RV)return;main.querySelectorAll(".page .crumbs,.page h1,.era-head .num,.era-head .when,.facts>div,.wall-text p,.grid .card,.next,.work .viewer,.work .label>div,.work .artist,.work .caption,.about-hero .l1,.about-hero .l2,.epigraph,.bio p,.sec h2,.eras3 a,.insights li,.credits>div").forEach(el=>{el.classList.add("rv");RV.observe(el)})}
 const _render=render;render=function(){_render();reveal()};
+/* ---------------- background music: quiet piano, fades in on the first touch, crossfades between pieces ---------------- */
+(function music(){
+  const el=document.getElementById("player");let list=[],order=[],idx=0,ctx=null,cur=null,on=false,started=false;
+  const VOL=.22,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
+  fetch("music/playlist.json").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.tracks||!j.tracks.length)return;list=j.tracks;window.MUSIC=list;
+    order=list.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[order[i],order[k]]=[order[k],order[i]]}
+    el.hidden=false;show(list[order[0]]);if(location.hash==="#credits")render()}).catch(()=>{});
+  function show(t){document.getElementById("plTitle").textContent=`${t.composer}: ${t.work}${t.movement?`, ${t.movement}`:""}`;document.getElementById("plPerf").textContent=t.performer}
+  function voice(t){const a=new Audio();a.src="music/"+t.file;a.preload="auto";a.crossOrigin="anonymous";const src=ctx.createMediaElementSource(a),g=ctx.createGain();g.gain.value=0;src.connect(g).connect(ctx.destination);
+    a.addEventListener("timeupdate",()=>{if(on&&a===cur.a&&a.duration&&a.duration-a.currentTime<FADE+.3&&!cur.ending){cur.ending=true;next()}});a.addEventListener("ended",()=>{if(a===cur.a&&on)next()});return{a,g,t}}
+  function ramp(v,to,sec){const n=ctx.currentTime;v.g.gain.cancelScheduledValues(n);v.g.gain.setValueAtTime(v.g.gain.value,n);v.g.gain.linearRampToValueAtTime(to,n+sec)}
+  function play(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();if(!cur)cur=voice(list[order[idx]]);cur.a.play().then(()=>{on=true;ramp(cur,VOL,FADE);ui()}).catch(()=>{on=false;ui()});media()}
+  function pause(){if(!cur)return;on=false;ramp(cur,0,1.2);const a=cur.a;setTimeout(()=>{if(!on)a.pause()},1250);ui()}
+  function next(){if(!list.length)return;const old=cur;idx=(idx+1)%order.length;if(!ctx){show(list[order[idx]]);return}cur=voice(list[order[idx]]);show(cur.t);
+    if(old){ramp(old,0,FADE);setTimeout(()=>{old.a.pause();old.a.src=""},FADE*1000+200)}if(on){cur.a.play().then(()=>ramp(cur,VOL,FADE)).catch(()=>{})}media()}
+  function ui(){el.classList.toggle("on",on);document.getElementById("plToggle").setAttribute("aria-label",on?"Pause music":"Play music")}
+  function media(){if(!("mediaSession" in navigator)||!cur)return;navigator.mediaSession.metadata=new MediaMetadata({title:`${cur.t.work}${cur.t.movement?`, ${cur.t.movement}`:""}`,artist:`${cur.t.composer} · ${cur.t.performer}`,album:"The Third Era"});
+    navigator.mediaSession.setActionHandler("play",()=>{setMuted(false);play()});navigator.mediaSession.setActionHandler("pause",()=>{setMuted(true);pause()});navigator.mediaSession.setActionHandler("nexttrack",next)}
+  document.getElementById("plToggle").onclick=e=>{e.stopPropagation();started=true;if(on){setMuted(true);pause()}else{setMuted(false);play()}};
+  document.getElementById("plNext").onclick=e=>{e.stopPropagation();started=true;next()};
+  const first=()=>{if(started||!list.length)return;started=true;["pointerdown","keydown","wheel","touchstart"].forEach(t=>removeEventListener(t,first,true));if(!muted())play()};
+  ["pointerdown","keydown","wheel","touchstart"].forEach(t=>addEventListener(t,first,{capture:true,passive:true}));
+})();
 window.__thirdRender=render;
 addEventListener("hashchange",()=>{render();if(!["","#index","#eras"].includes(location.hash)&&!location.hash.startsWith("#walk-"))scrollTo(0,0)});
 render();
@@ -811,12 +892,10 @@ function mount(el,o){
         let wm=3.2,hm=1.5,draw;
         if(it.type==="vinyl"){wm=4.2;hm=1.6;draw=(g,cw,ch)=>{g.fillStyle=INK;let fs=ch*.42;g.font=`600 ${fs}px "Source Serif 4"`;while(g.measureText(it.big).width>cw*.98&&fs>20){fs-=4;g.font=`600 ${fs}px "Source Serif 4"`}g.fillText(it.big,0,ch*.5);
           g.fillStyle="#4a4e53";g.font=`400 ${ch*.11}px "Libre Franklin"`;g.fillText(it.small,4,ch*.78)}}
-        else if(it.type==="quote"){wm=3.4;hm=1.5;draw=(g,cw,ch)=>{g.fillStyle=INK;g.font=`600 ${ch*.13}px "Source Serif 4"`;wrap(g,it.text,cw*.96).forEach((l,i)=>g.fillText(l,0,ch*.2+i*ch*.17))}}
+        else if(it.type==="quote"){wm=3.4;hm=1.7;draw=(g,cw,ch)=>{g.fillStyle=INK;g.font=`600 ${ch*.1}px "Source Serif 4"`;const ls=wrap(g,it.text,cw*.96);ls.forEach((l,i)=>g.fillText(l,0,ch*.16+i*ch*.135));
+          if(it.by){g.fillStyle="#5f6368";g.font=`600 ${ch*.05}px "Libre Franklin"`;spaced(g,it.by.toUpperCase(),0,ch*.16+ls.length*ch*.135+ch*.04,ch*.01)}}}
         else if(it.type==="panel"){wm=2.6;hm=1.3;draw=(g,cw,ch)=>{g.fillStyle="#5f6368";g.font=`500 ${ch*.06}px "Libre Franklin"`;spaced(g,String(it.head).toUpperCase(),0,ch*.12,ch*.012);
           g.fillStyle=INK;g.font=`400 ${ch*.085}px "Libre Franklin"`;wrap(g,it.text,cw*.96).forEach((l,i)=>g.fillText(l,0,ch*.3+i*ch*.125))}}
-        else if(it.type==="facts"){wm=2.6;hm=1.6;const e=it.e;draw=(g,cw,ch)=>{let y=ch*.08;g.fillStyle="#5f6368";g.font=`500 ${ch*.045}px "Libre Franklin"`;spaced(g,`${e.n} · ${e.word}`.toUpperCase(),0,y,ch*.01);y+=ch*.1;
-          for(const [h,v] of [["Highest virtue",e.virtue],["Jew cast as",e.cast],["Signature libels",e.libels]]){g.fillStyle="#5f6368";g.font=`500 ${ch*.038}px "Libre Franklin"`;spaced(g,h.toUpperCase(),0,y,ch*.008);y+=ch*.07;
-            g.fillStyle=INK;g.font=`400 ${ch*.06}px "Libre Franklin"`;for(const l of wrap(g,v.join(", "),cw*.96)){g.fillText(l,0,y);y+=ch*.075}y+=ch*.05}}}
         const mesh=new THREE.Mesh(new THREE.PlaneGeometry(wm,hm),keep(new THREE.MeshStandardMaterial({map:canvasTex(wm,hm,draw,renderer),transparent:true,roughness:.95})));
         if(it.go){mesh.userData.go=it.go;clickables.push(mesh)}
         place(mesh,it.type==="vinyl"?2.1:1.75);spot(s*(W/2-1.3),z,s*W/2,1.8,false);
