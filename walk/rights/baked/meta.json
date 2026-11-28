@@ -145,11 +145,11 @@
    ]
   },
   {
-   "id": "door-rights",
-   "go": "rights",
-   "label": "READ",
-   "title": "Antizionism",
-   "sub": "Wall text",
+   "id": "door-walk-religious",
+   "go": "walk-religious",
+   "label": "ERA 1",
+   "title": "Antijudaism",
+   "sub": "The enemy of God",
    "center": [
     0.0,
     1.3,
@@ -161,11 +161,11 @@
    ]
   },
   {
-   "id": "door-works",
-   "go": "works",
-   "label": "INDEX",
-   "title": "All works",
-   "sub": "",
+   "id": "door-walk-racial",
+   "go": "walk-racial",
+   "label": "ERA 2",
+   "title": "Antisemitism",
+   "sub": "The enemy of race",
    "center": [
     1.9,
     1.3,

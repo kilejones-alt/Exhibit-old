@@ -317,6 +317,7 @@ body{font-weight:400;font-size:17px}
 .stage.walk.zoomed .fcard.on,.stage.walk.zoomed .exitpill,.stage.walk.zoomed .wkhint{opacity:0!important;pointer-events:none}
 .fc-act.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 body:has(.fcard.on) .player{opacity:0!important;pointer-events:none}
+@media (max-width:380px){.fc-act.two{grid-template-columns:minmax(0,1fr)}}
 .fc-act.two .fc-btn{width:100%;padding:0 8px;font-size:10.5px;letter-spacing:.08em;white-space:nowrap}
 .fc-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.5);color:#fff;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;transition:background-color .3s,color .3s}
 .fc-btn.solid{background:#f3f4f5;color:#111214;border-color:#f3f4f5}
@@ -399,7 +400,7 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
 .wlabel.on{opacity:1}
 /* work page: text left, the work right on the page itself (no panel); lines settle into place */
 .work.wk2{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(36px,5vw,80px);align-items:center;min-height:calc(100svh - var(--hdr) - 140px)}
-.work.wk2 .viewer{background:none;padding:0;min-height:0;position:sticky;top:calc(var(--hdr) + 24px);animation:wkimg 1.4s ease both .15s}
+.work.wk2 .viewer{background:none;padding:0 0 96px;margin-bottom:-96px;min-height:0;position:sticky;top:calc(var(--hdr) + 24px);animation:wkimg 1.4s ease both .15s}
 .work.wk2 .viewer img{max-height:calc(100svh - var(--hdr) - 140px);box-shadow:0 44px 80px -36px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.07)}
 .wk-desc{margin:0 0 30px}.wk-desc p{margin:0 0 14px;font-size:17px;line-height:1.62;max-width:58ch}
 .wk-back{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px 0 13px;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 30px;color:var(--fg);transition:border-color .3s}
@@ -615,7 +616,7 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
   if(TH.key===key&&TH.nav===NAV)return TH.p;TH.key=key;TH.nav=NAV;
   const e=ERAS.find(x=>x.id===key);$("#thK").textContent=e.n;$("#thT").textContent=e.name;$("#thS").textContent=e.word;
   document.body.classList.add("crossing");el.classList.add("on");
-  return TH.p=new Promise(r=>{const min=new Promise(x=>setTimeout(x,1400));Promise.race([Promise.all([min,ready||min]),new Promise(x=>setTimeout(x,8000))]).then(()=>{el.classList.remove("on");setTimeout(()=>{document.body.classList.remove("crossing");r()},700)})})}
+  return TH.p=new Promise(r=>{const min=new Promise(x=>setTimeout(x,1400));const nav0=NAV;Promise.race([Promise.all([min,ready||min]),new Promise(x=>setTimeout(x,8000))]).then(()=>{if(TH.nav!==nav0){r();return}el.classList.remove("on");setTimeout(()=>{document.body.classList.remove("crossing");r()},700)})})}
 
 /* audio guide: recordings by the curators, played softly with the music dipped underneath */
 const Guide=(()=>{let map=null,cur=null;const chip=$("#guideChip");
@@ -640,7 +641,7 @@ FILM.prefetch=key=>{const m=FILM.manifest,con=navigator.connection||{};if(!m||!m
   const N=m.segments[key].frames,dir=`walk/${key}/`+(/(^|-)2g/.test(con.effectiveType||"")?"m/":"d/"),list=[`walk/${key}/hotspots.json`];
   for(let i=0;i<N;i+=6)list.push(dir+String(i+1).padStart(4,"0")+".webp");
   let k=0;const next=()=>{if(k>=list.length)return;fetch(list[k++],{priority:"low"}).then(r=>r.blob()).catch(()=>{}).then(()=>setTimeout(next,40))};next();next()};
-fetch("walk/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.segments){FILM.manifest=m;const h=location.hash;if(h===""||h==="#index"||h.startsWith("#walk-"))render()}}).catch(()=>{});
+fetch("walk/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.segments){FILM.manifest=m;const h=location.hash;if((h===""||h==="#index"||h.startsWith("#walk-"))&&window.__thirdFilm&&window.__thirdFilm())render()}}).catch(()=>{});
 const FILMPOS={};   // where the visitor was standing in each gallery, so leaving a work brings you back to the same spot
 function mountFilm(key,plan){
   const seg=FILM.manifest.segments[key],N=seg.frames,base=`walk/${key}/`;
@@ -961,7 +962,7 @@ function viewAbout(){
 let PREVH="",CURH="";
 function render(){
   if(cleanup){cleanup();cleanup=null}$("#loadbar").classList.add("done");
-  const h=(location.hash||"#index").slice(1)||"index",e=ERAS.find(x=>x.id===h),w=byId(h);let navKey=h;PREVH=CURH;CURH=h;
+  const h=(location.hash||"#index").slice(1)||"index",e=ERAS.find(x=>x.id===h),w=byId(h);let navKey=h;if(h!==CURH){PREVH=CURH;CURH=h}
   if(h==="index")viewWalk("hall");else if(h.startsWith("walk-")&&ERAS.some(x=>"walk-"+x.id===h)){viewWalk(h.slice(5));navKey="index"}
   else if(h.startsWith("baked-")&&ERAS.some(x=>"baked-"+x.id===h)){viewWalk(h.slice(6),{baked:true});navKey="index"}else if(h==="eras"){location.replace("#index");return}else if(h==="about"){location.replace("#index");return}else if(h==="works"){viewWorks();navKey=""}else if(h==="credits"){viewCredits();navKey=""}
   else if(e){viewEra(e);navKey="eras"}else if(w){viewWork(w);navKey="eras"}
@@ -1011,7 +1012,7 @@ const _render=render;render=function(){_render();reveal()};
       moved(m,dt){if(!inWalk||!on||!(dt>0)||!ctx)return;const v=m/dt;if(v<.3){acc=Math.min(acc,.45);return}acc+=m;if(acc>=.8){acc=Math.min(acc-.8,.8);const t=ctx.currentTime;if(t-last>=.34){last=t;step(Math.min(1,.5+v*.35))}}}}})();
   window.Room=Room;
   function ui(){el.classList.toggle("on",on);document.getElementById("plToggle").setAttribute("aria-label",on?"Pause music":"Play music")}
-  function media(){if(!("mediaSession" in navigator)||!cur)return;navigator.mediaSession.metadata=new MediaMetadata({title:`${cur.t.work}${cur.t.movement?`, ${cur.t.movement}`:""}`,artist:`${cur.t.composer} · ${cur.t.performer}`,album:"The Third Era"});
+  function media(){if(!("mediaSession" in navigator)||!cur)return;navigator.mediaSession.metadata=new MediaMetadata({title:`${cur.t.work}${cur.t.movement?`, ${cur.t.movement}`:""}`,artist:[cur.t.composer,cur.t.performer].filter(Boolean).join(" · "),album:"The Third Era"});
     navigator.mediaSession.setActionHandler("play",()=>{setMuted(false);play()});navigator.mediaSession.setActionHandler("pause",()=>{setMuted(true);pause()});}
   document.getElementById("plToggle").onclick=e=>{e.stopPropagation();started=true;if(on){setMuted(true);pause()}else{setMuted(false);play()}};
   const EV=["pointerup","touchend","click","keydown"],stopFirst=()=>{started=true;EV.forEach(t=>removeEventListener(t,first,true))};
@@ -1225,7 +1226,7 @@ function mountBaked(el,o){
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
   const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=renderer.capabilities.getMaxAnisotropy();
   const hitMat=keep(new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  let t=o.startT||0,pt=t,vel=0,auto=!o.startT&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false;const ptrs=new Map(),stage=el.parentElement;
+  let t=o.startT||0,pt=t,vel=0,auto=!o.startT&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0;const ptrs=new Map(),stage=el.parentElement;
   function size(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w<h?72:w<900?62:56;camera.fov=baseFov/zf;camera.updateProjectionMatrix()}
   size();const ro=new ResizeObserver(size);ro.observe(el);
   const worksOfEra=(o.works||[]).filter(w=>w.era===key);
@@ -1273,7 +1274,8 @@ function mountBaked(el,o){
       t+=vel*dt;if(t>=tMax){t=tMax;vel=0;if(auto){auto=false;o.hint("Choose a door")}}if(t<0){t=0;vel=0}}
     yaw+=(yawT-yaw)*Math.min(1,dt*3);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
-      camera.position.set(focus.to.x*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));camera.rotation.set(py*dir,THREE.MathUtils.lerp(yaw,focus.to.ry,dir)+px*dir,0);
+      camera.position.set(focus.to.x*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));{const fc=el.clientWidth<=720&&!focus.back&&zf<1.06?stage.querySelector(".fcard.on"):null,lt=fc?-Math.atan(fc.offsetHeight/el.clientHeight*Math.tan(halfV())):0;lift+=(lt-lift)*Math.min(1,dt*4)}
+      camera.rotation.set((py+lift)*dir,THREE.MathUtils.lerp(yaw,focus.to.ry,dir)+px*dir,0);
       if(focus.back&&focus.p>=1)focus=null}
     else{camera.position.set(0,EYE,-t);camera.rotation.set(0,yaw,0)}
     if(o.label){let best=null,bd=el.clientWidth<el.clientHeight?14:8,bx=0,by=0;
@@ -1283,20 +1285,24 @@ function mountBaked(el,o){
     renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
   loop();
   const stopAuto=()=>{if(auto)auto=false;o.hint("")};
-  const nudge=v=>{stopAuto();vel=0;t=Math.max(0,Math.min(tMax,t+v))};
+  const nudge=v=>{if(leaving)return;stopAuto();vel=0;t=Math.max(0,Math.min(tMax,t+v))};
   // close-up: scroll, pinch or tap to look closer; drag to move around the work
   const halfV=()=>THREE.MathUtils.degToRad(baseFov)/2,halfH=()=>Math.atan(Math.tan(halfV())*camera.aspect);
   const clampPan=()=>{const k=1-1/zfT;pxT=Math.max(-halfH()*k,Math.min(halfH()*k,pxT));pyT=Math.max(-halfV()*k,Math.min(halfV()*k,pyT))};
   const zoomAt=(z,nx,ny)=>{const z0=zfT;z=Math.max(1,Math.min(4,z));pxT=pxT-nx*halfH()/z0+nx*halfH()/z;pyT=pyT+ny*halfV()/z0-ny*halfV()/z;zfT=z;if(z<=1.001){pxT=0;pyT=0;zoomOutAt=performance.now()}clampPan()};
   const ndcOf=(x,y)=>{const r=el.getBoundingClientRect();return[(x-r.left)/r.width*2-1,-((y-r.top)/r.height*2-1)]};
-  const onWheel=e=>{e.preventDefault();if(focus){if(focus.back)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);
-      const now=performance.now();if(now-lastWheel>700)gZoomed=zfT>1.001;lastWheel=now;   // one scroll gesture zooms out to the close-up and stops; a fresh one steps back
-      if(e.deltaY>0&&zfT<=1.001){if(!gZoomed&&now-zoomOutAt>450&&Math.abs(e.deltaY)>4)unfocus();return}
-      zoomAt(zfT*Math.exp(-e.deltaY*.0022),nx,ny);return}nudge((e.deltaY||e.deltaX)*.006)};
+  // one scroll gesture that has zoomed only zooms back out to the close-up and stops; a fresh gesture at the close-up steps back.
+  // a gesture that began while walking (trackpad momentum) never zooms or steps back
+  const onWheel=e=>{e.preventDefault();if(leaving)return;const now=performance.now();if(now-lastWheel>700){gZoomed=false;gStale=false}lastWheel=now;
+    if(!focus){gStale=true;nudge((e.deltaY||e.deltaX)*.006);return}
+    if(focus.back||focus.p<1||gStale){gStale=true;return}
+    if(zfT>1.001)gZoomed=true;const[nx,ny]=ndcOf(e.clientX,e.clientY);
+    if(e.deltaY>0&&zfT<=1.001){if(!gZoomed&&now-zoomOutAt>450&&Math.abs(e.deltaY)>4)unfocus();return}
+    zoomAt(zfT*Math.exp(-e.deltaY*.0022),nx,ny);if(zfT>1.001)gZoomed=true};
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
   const pick=e=>{const r=el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<16?h.object.userData:null};
   const onDown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch(_){}
-    if(ptrs.size===2){const[a,b]=[...ptrs.values()];moved=99;if(focus&&!focus.back)pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zfT};return}
+    if(ptrs.size>=2){const[a,b]=[...ptrs.values()];moved=99;drag=null;if(focus&&!focus.back&&focus.p>=1)pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zfT};return}
     drag={x:e.clientX,y:e.clientY,t,yaw:yawT,axis:null,px:pxT,py:pyT};moved=0};
   const onMove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],[nx,ny]=ndcOf((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,nx,ny);return}
@@ -1304,18 +1310,19 @@ function mountBaked(el,o){
     if(!drag){const u=focus?null:pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null;return}
     if(focus){if(focus.back)return;const ddx=e.clientX-drag.x,ddy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(ddx,ddy));
       if(zfT>1.01&&moved>=6){const k=2*halfV()/el.clientHeight/zf;pxT=drag.px+ddx*k;pyT=drag.py+ddy*k;clampPan()}return}
+    if(leaving||ptrs.size>1)return;
     const dx=e.clientX-drag.x,dy0=e.clientY-drag.y;if(!drag.axis&&Math.hypot(dx,dy0)>10)drag.axis=Math.abs(dx)>Math.abs(dy0)*1.2?"x":"y";
     if(drag.axis==="x"){moved=Math.max(moved,Math.abs(dx));stopAuto();yawT=Math.max(-1.1,Math.min(1.1,drag.yaw+dx*.004));return}
     const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();vel=0;t=Math.max(0,Math.min(tMax,drag.t-dy*.02))};
   const onUp=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
     const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;
-    if(focus){if(focus.back)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
+    if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,fromT:t,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},800)}
-  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;o.card(null);const back=Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:0,back:true};t=back}
+  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=back}
   o.onBack=unfocus;
   function leave(h){if(leaving)return;stopAuto();if(h==="index"||h.startsWith("walk-"))leaving={go:h,from:t,to:L+.6};else{alive=false;o.go(h)}}
   const onKey=e=>{if(focus){if(e.key==="Escape"||e.key==="ArrowDown"||e.key==="Backspace"){e.preventDefault();unfocus()}return}
-    if(e.key==="ArrowUp"||e.key==="w"){e.preventDefault();nudge(.9)}else if(e.key==="ArrowDown"||e.key==="s"){e.preventDefault();nudge(-.9)}
+    if(leaving)return;if(e.key==="ArrowUp"||e.key==="w"){e.preventDefault();nudge(.9)}else if(e.key==="ArrowDown"||e.key==="s"){e.preventDefault();nudge(-.9)}
     else if(e.key==="ArrowLeft"){yawT=Math.min(1.1,yawT+.25)}else if(e.key==="ArrowRight"){yawT=Math.max(-1.1,yawT-.25)}else if(e.key===" "){e.preventDefault();auto=!auto;o.hint("")}};
   const onDocKey=e=>{if(focus&&!focus.back&&e.key==="Escape"){e.preventDefault();unfocus();el.focus({preventScroll:true})}};document.addEventListener("keydown",onDocKey);
   el.addEventListener("wheel",onWheel,{passive:false});el.addEventListener("pointerdown",onDown);el.addEventListener("pointermove",onMove);el.addEventListener("pointerup",onUp);el.addEventListener("pointercancel",onUp);el.addEventListener("keydown",onKey);
