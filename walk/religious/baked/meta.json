@@ -1,0 +1,180 @@
+{
+ "seg": "religious",
+ "W": 5.8,
+ "H": 4.2,
+ "L": 56.2,
+ "EYE": 1.62,
+ "TMAX": 51.6,
+ "arts": [
+  {
+   "id": "art-religious-0",
+   "k": 0,
+   "go": "e1-siddur",
+   "side": -1,
+   "center": [
+    -2.833,
+    1.6,
+    -13.4
+   ],
+   "size": [
+    1.1247,
+    1.45
+   ]
+  },
+  {
+   "id": "art-religious-1",
+   "k": 1,
+   "go": "e1-washington-haggadah",
+   "side": 1,
+   "center": [
+    2.833,
+    1.6,
+    -17.8
+   ],
+   "size": [
+    1.0466,
+    1.45
+   ]
+  },
+  {
+   "id": "art-religious-2",
+   "k": 2,
+   "go": "e1-tegernsee-haggadah",
+   "side": -1,
+   "center": [
+    -2.833,
+    1.6,
+    -22.2
+   ],
+   "size": [
+    1.1409,
+    1.45
+   ]
+  },
+  {
+   "id": "art-religious-3",
+   "k": 3,
+   "go": "e1-goya-aquellos-polbos",
+   "side": 1,
+   "center": [
+    2.833,
+    1.6,
+    -26.6
+   ],
+   "size": [
+    1.0105,
+    1.45
+   ]
+  },
+  {
+   "id": "art-religious-4",
+   "k": 4,
+   "go": "e1-laurent-toledo",
+   "side": -1,
+   "center": [
+    -2.833,
+    1.6,
+    -31.0
+   ],
+   "size": [
+    1.0803,
+    1.45
+   ]
+  },
+  {
+   "id": "art-religious-5",
+   "k": 5,
+   "go": "e1-oppenheim-sabbath-rest",
+   "side": 1,
+   "center": [
+    2.833,
+    1.6,
+    -35.4
+   ],
+   "size": [
+    1.25,
+    1.0641
+   ]
+  },
+  {
+   "id": "art-religious-6",
+   "k": 6,
+   "go": "e1-moyse-inquisition",
+   "side": -1,
+   "center": [
+    -2.833,
+    1.6,
+    -39.8
+   ],
+   "size": [
+    1.25,
+    0.7502
+   ]
+  },
+  {
+   "id": "art-religious-7",
+   "k": 7,
+   "go": "e1-kitaj-eclipse-of-god",
+   "side": 1,
+   "center": [
+    2.833,
+    1.6,
+    -44.2
+   ],
+   "size": [
+    1.25,
+    0.9398
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "id": "door-index",
+   "go": "index",
+   "label": "BACK",
+   "title": "Entrance Hall",
+   "sub": "",
+   "center": [
+    -1.9,
+    1.3,
+    -56.19
+   ],
+   "size": [
+    1.25,
+    2.6
+   ]
+  },
+  {
+   "id": "door-walk-racial",
+   "go": "walk-racial",
+   "label": "ERA 2",
+   "title": "Antisemitism",
+   "sub": "The enemy of race",
+   "center": [
+    0.0,
+    1.3,
+    -56.19
+   ],
+   "size": [
+    1.25,
+    2.6
+   ]
+  },
+  {
+   "id": "door-walk-rights",
+   "go": "walk-rights",
+   "label": "ERA 3",
+   "title": "Antizionism",
+   "sub": "",
+   "center": [
+    1.9,
+    1.3,
+    -56.19
+   ],
+   "size": [
+    1.25,
+    2.6
+   ]
+  }
+ ]
+}
