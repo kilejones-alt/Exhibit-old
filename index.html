@@ -1275,9 +1275,9 @@ function mountBaked(el,o){
     tMax=tm;tT=Math.min(tT,tMax)}
   size();const ro=new ResizeObserver(size);ro.observe(el);
   const worksOfEra=(o.works||[]).filter(w=>w.era===key);
-  Promise.all([fetch(src+"meta.json").then(r=>r.json()),import("three/addons/loaders/GLTFLoader.js")]).then(([m,{GLTFLoader}])=>{
+  Promise.all([fetch(src+"meta.json").then(r=>r.json()),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/libs/meshopt_decoder.module.js")]).then(([m,{GLTFLoader},{MeshoptDecoder}])=>{
     if(!alive)return;meta=m;W=m.W||W;L=m.L||L;tMaxM=tMax=m.TMAX||tMax;fitDoors();
-    new GLTFLoader().load(src+"room.glb",g=>{if(!alive)return;
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(src+"room.glb",g=>{if(!alive)return;
       const blank=keep(new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1));blank.colorSpace=THREE.SRGBColorSpace;blank.needsUpdate=true;
       g.scene.traverse(ob=>{if(!ob.isMesh)return;const name=(ob.name||"")+" "+(ob.parent&&ob.parent.name||""),old=ob.material,tex=old&&old.map;
         if(tex){tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=aniso}
