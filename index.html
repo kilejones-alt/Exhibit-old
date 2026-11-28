@@ -756,7 +756,7 @@ function mountFilm(key,plan){
   cleanup=()=>{dead=true;pending.forEach(im=>{im.onload=im.onerror=null;im.src=""});pending.clear();alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener("keydown",onKey);document.body.classList.remove("looking")};
 }
 
-const BAKED=["rights"],BPOS={};
+const BAKED=["rights","racial"],BPOS={};
 function viewWalk(key,opt){
   const plan=hallPlan(key),pal=PAINT[key],baked=!!(opt&&opt.baked)||BAKED.includes(key);
   if(!baked&&FILM.manifest&&FILM.manifest.segments[key]){mountFilm(key,plan);return}
