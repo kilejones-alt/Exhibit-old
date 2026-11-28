@@ -619,13 +619,17 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
   return TH.p=new Promise(r=>{const min=new Promise(x=>setTimeout(x,1400));const nav0=NAV;Promise.race([Promise.all([min,ready||min]),new Promise(x=>setTimeout(x,8000))]).then(()=>{if(TH.nav!==nav0){r();return}el.classList.remove("on");setTimeout(()=>{document.body.classList.remove("crossing");r()},700)})})}
 
 /* audio guide: recordings by the curators, played softly with the music dipped underneath */
-const Guide=(()=>{let map=null,cur=null;const chip=$("#guideChip");
-  fetch("audio/guide.json").then(r=>r.ok?r.json():null).then(j=>{map=j}).catch(()=>{});
-  function play(file){if(cur&&cur.__f===file)return;stop();if(!file)return;cur=new Audio("audio/"+file);cur.__f=file;cur.preload="auto";cur.play().then(()=>{chip.hidden=false;window.Music&&Music.duck(true)}).catch(()=>{});
-    cur.addEventListener("ended",stop)}
-  function stop(){if(cur){cur.pause();cur=null}chip.hidden=true;window.Music&&Music.duck(false)}
+const Guide=(()=>{let map=null,cur=null,want=null,wantKey=null,lastRoom=null;const chip=$("#guideChip"),heard=new Set();
+  // each room's recording plays once per visit; if the browser blocks sound until the first tap, it starts on that tap
+  const ready=fetch("audio/guide.json").then(r=>r.ok?r.json():null).then(j=>{map=j;if(lastRoom)api.room(lastRoom)}).catch(()=>{});
+  function play(file,key){if(cur&&cur.__f===file)return;stop();if(!file)return;const a=new Audio("audio/"+file);cur=a;a.__f=file;a.preload="auto";
+    a.play().then(()=>{if(cur!==a)return;key&&heard.add(key);chip.hidden=false;window.Music&&Music.duck(true)}).catch(()=>{if(cur===a){cur=null;want=file;wantKey=key}});
+    a.addEventListener("ended",()=>{if(cur===a)stop()})}
+  function stop(){want=null;if(cur){cur.pause();cur=null}chip.hidden=true;window.Music&&Music.duck(false)}
+  const kick=()=>{if(want){const f=want,k=wantKey;want=null;play(f,k)}};["pointerup","keydown"].forEach(t=>addEventListener(t,kick,true));
   chip.addEventListener("click",stop);
-  return{room:k=>{if(map&&map.rooms&&map.rooms[k])play(map.rooms[k]);else stop()},work:id=>{if(map&&map.works&&map.works[id])play(map.works[id])},stop}})();
+  const api={room:k=>{lastRoom=k;if(!map)return;if(map.rooms&&map.rooms[k]){if(!heard.has(k))play(map.rooms[k],k)}else stop()},work:id=>{if(map&&map.works&&map.works[id])play(map.works[id],"w:"+id)},stop};
+  return api})();
 
 /* a museum label for the nearest work, sharp at any screen size; one at a time, under the frame */
 function wallLabel(root){const el=document.createElement("div");el.className="wlabel";el.setAttribute("aria-hidden","true");
