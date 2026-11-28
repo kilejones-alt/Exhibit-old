@@ -233,7 +233,7 @@ footer.site a{text-decoration:underline;text-underline-offset:3px;text-decoratio
 
 /* Walk view */
 .view3d{position:absolute;inset:0;touch-action:none;cursor:grab;background:#0b0c0e}
-.view3d:active{cursor:grabbing}.view3d canvas{display:block;width:100%;height:100%}
+.view3d:active{cursor:grabbing}.view3d~.lens{display:none}.view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(20,22,26,.12) 100%)}.view3d canvas{display:block;width:100%;height:100%}
 .view3d.pointing{cursor:pointer}
 .walk .view{position:absolute;inset:0;perspective:800px;perspective-origin:50% 46%;overflow:hidden;background:#111214;touch-action:none;cursor:grab}
 .walk .view:active{cursor:grabbing}
@@ -347,7 +347,7 @@ body:has(.fcard.on) .player{opacity:0!important;pointer-events:none}
 .loadbar{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:2px;z-index:160;background:rgba(255,255,255,.07);transition:opacity .9s ease;pointer-events:none;overflow:hidden}
 .loadbar b{position:relative;display:block;height:100%;width:0;background:rgba(255,255,255,.72);transition:width .35s ease;overflow:hidden}
 .loadbar b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:translateX(-100%);animation:lbsheen 1.6s ease-in-out infinite}
-@keyframes lbsheen{to{transform:translateX(100%)}}
+@keyframes lbsheen{to{transform:translateX(100%)}}.loadbar.done b::after{animation:none}
 .loadbar.done{opacity:0}
 @media (prefers-reduced-motion:reduce){.loadbar b::after{animation:none}}
 .film .wkhint{color:#f2f3f4;text-shadow:0 1px 6px rgba(0,0,0,.35)}
@@ -480,7 +480,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .guidechip{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;border-radius:999px;
   background:rgba(14,15,17,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3f4f5;border:1px solid rgba(255,255,255,.16);font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
 .guidechip svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none}
-.gc-dot{width:7px;height:7px;border-radius:50%;background:#f3f4f5;animation:beacon 2s ease-out infinite}
+.gc-dot{position:relative;width:7px;height:7px;border-radius:50%;background:#f3f4f5}.gc-dot::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.45);animation:gcring 2s ease-out infinite}@keyframes gcring{0%{transform:scale(.6);opacity:1}70%,100%{transform:scale(2.2);opacity:0}}
 
 @media (max-width:900px){
   .search-btn{width:auto;border:0;padding:0}.search-btn .lbl,.search-btn kbd{display:none}
@@ -1000,7 +1000,8 @@ const _render=render;render=function(){_render();reveal()};
 /* ---------------- background music: quiet piano, fades in on the first touch, crossfades between pieces ---------------- */
 (function music(){
   const el=document.getElementById("player");let list=[],order=[],idx=0,ctx=null,cur=null,on=false,started=false;
-  const VOL=.9,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
+  const VOL=.9,FADE=3.5,muted=()=>{try{return sessionStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{sessionStorage.setItem("te:music",v?"off":"on")}catch(e){}};
+  try{localStorage.removeItem("te:music")}catch(e){}
   fetch("music/playlist.json").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.tracks||!j.tracks.length)return;list=j.tracks;window.MUSIC=list;
     const lead=list.map((t,i)=>t.first?i:-1).filter(i=>i>=0),rest=list.map((_,i)=>i).filter(i=>!list[i].first);
     for(let i=rest.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[rest[i],rest[k]]=[rest[k],rest[i]]}order=[...lead,...rest];
@@ -1037,11 +1038,12 @@ const _render=render;render=function(){_render();reveal()};
   window.Room=Room;
   function ui(){el.classList.toggle("on",on);document.getElementById("plToggle").setAttribute("aria-label",on?"Pause music":"Play music")}
   function media(){if(!("mediaSession" in navigator)||!cur)return;navigator.mediaSession.metadata=new MediaMetadata({title:`${cur.t.work}${cur.t.movement?`, ${cur.t.movement}`:""}`,artist:[cur.t.composer,cur.t.performer].filter(Boolean).join(" · "),album:"The Third Era"});
-    navigator.mediaSession.setActionHandler("play",()=>{setMuted(false);play()});navigator.mediaSession.setActionHandler("pause",()=>{setMuted(true);pause()});}
+    navigator.mediaSession.setActionHandler("play",()=>play());navigator.mediaSession.setActionHandler("pause",()=>pause());}
   document.getElementById("plToggle").onclick=e=>{e.stopPropagation();started=true;if(on){setMuted(true);pause()}else{setMuted(false);play()}};
   const EV=["pointerup","touchend","click","keydown"],stopFirst=()=>{started=true;EV.forEach(t=>removeEventListener(t,first,true))};
   const first=()=>{if(started||!list.length)return;if(muted()){stopFirst();return}play()};
   EV.forEach(t=>addEventListener(t,first,{capture:true,passive:true}));
+  ["pointerup","keydown"].forEach(t=>addEventListener(t,()=>{if(ctx&&on&&ctx.state!=="running")ctx.resume()},{capture:true,passive:true}));
 })();
 window.__thirdRender=render;
 window.__thirdFilm=()=>{const h=location.hash;if(h.startsWith("#baked-"))return false;const k=h.startsWith("#walk-")?h.slice(6):"hall";if(BAKED.includes(k))return false;return!!(FILM.manifest&&FILM.manifest.segments[k])};
@@ -1238,7 +1240,7 @@ void main(){vUv=textureMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mo
 void main(){
 #include <logdepthbuf_fragment>
 vec2 uv=vUv.xy/vUv.w;vec3 acc=vec3(0.0);float ws=0.0;
-for(int i=-7;i<=7;i++){for(int j=-1;j<=1;j++){float w=exp(-float(i*i)/20.0-float(j*j)*.6);acc+=texture2D(tDiffuse,uv+vec2(float(j)*.0035,float(i)*.0075)).rgb*w;ws+=w;}}
+for(int i=-6;i<=6;i+=2){float w=exp(-float(i*i)/20.0);vec2 o=vec2(.0035,float(i)*.0075);acc+=(texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb+texture2D(tDiffuse,uv+o).rgb)*w;ws+=2.0*w;}
 vec3 d=pow(max(acc/ws,0.0),vec3(1.0/2.2));
 gl_FragColor=vec4((d*.18+max(d-.5,0.0)*1.1)*color*amount,1.0);
 }`};
@@ -1248,14 +1250,15 @@ function mountBaked(el,o){
   const touch=matchMedia("(hover: none)").matches,PR=Math.min(devicePixelRatio,touch?1.25:1.5);renderer.setPixelRatio(PR);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color("#0b0c0e");
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
-  const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const hitMat=keep(new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+  const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  const hitMat=keep(new THREE.MeshBasicMaterial({visible:false}));
   let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0,slide=0,push=0,pxB=0,pyB=0,fcm={t:-1e9};const ptrs=new Map(),stage=el.parentElement,texP={};
   // phones and portrait tablets: the card docks at the bottom (matches the CSS)
   const cardLow=()=>el.clientWidth<=720||(el.clientWidth<el.clientHeight&&el.clientWidth<=1100);
   // the room fades up once it has arrived, never a half-built room
   renderer.domElement.style.opacity="0";renderer.domElement.style.transition="opacity .8s ease";
-  function size(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w<h?72:w<900?62:56;camera.fov=baseFov/zf;camera.updateProjectionMatrix();fitDoors()}
+  let RC=el.getBoundingClientRect(),CW=el.clientWidth,CH=el.clientHeight,lastPtr=null,sv=0;
+  function size(){const w=el.clientWidth,h=el.clientHeight;RC=el.getBoundingClientRect();CW=w;CH=h;renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w<h?72:w<900?62:56;camera.fov=baseFov/zf;camera.updateProjectionMatrix();fitDoors()}
   // on a tall screen the walk stops early enough that all three doors and their signs fit across it
   function fitDoors(){if(!meta)return;const w=el.clientWidth,h=el.clientHeight;let tm=tMaxM;
     if(w<h&&meta.doors&&meta.doors.length){const ext=Math.max(...meta.doors.map(d=>Math.abs(d.center[0])+Math.max(d.size[0]/2,.875)))+.15,th=Math.tan(THREE.MathUtils.degToRad(baseFov)/2)*w/h;tm=Math.max(tMaxM-6,Math.min(tMaxM,L-ext/th))}
@@ -1265,22 +1268,23 @@ function mountBaked(el,o){
   Promise.all([fetch(src+"meta.json").then(r=>r.json()),import("three/addons/loaders/GLTFLoader.js")]).then(([m,{GLTFLoader}])=>{
     if(!alive)return;meta=m;W=m.W||W;L=m.L||L;tMaxM=tMax=m.TMAX||tMax;fitDoors();
     new GLTFLoader().load(src+"room.glb",g=>{if(!alive)return;
+      const blank=keep(new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1));blank.colorSpace=THREE.SRGBColorSpace;blank.needsUpdate=true;
       g.scene.traverse(ob=>{if(!ob.isMesh)return;const name=(ob.name||"")+" "+(ob.parent&&ob.parent.name||""),old=ob.material,tex=old&&old.map;
         if(tex){tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=aniso}
         if(/door-/.test(name)){ob.material=hitMat;return}
         const am=name.match(/art-(\w+)-(\d+)/);
         if(am){const w=worksOfEra[+am[2]];const lt=tex;if(lt)lt.channel=0;
-          const mat=keep(new THREE.MeshBasicMaterial({color:"#ffffff",lightMap:lt||null,lightMapIntensity:Math.PI,toneMapped:false}));ob.material=mat;
+          const mat=keep(new THREE.MeshBasicMaterial({color:"#ffffff",map:blank,lightMap:lt||null,lightMapIntensity:Math.PI,toneMapped:false}));ob.material=mat;
           // the picture light as baked, lifted: the works read at their own brightness, still brightest under the lamp
           mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("lightMapTexel.rgb * lightMapIntensity * RECIPROCAL_PI","min(vec3(1.0),lightMapTexel.rgb*1.25+0.18)")};mat.customProgramCacheKey=()=>"art-lm";
-          if(w)texP[w.id]=new Promise(res=>{const put=at=>{if(alive){at.flipY=false;at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=aniso;at.needsUpdate=true;mat.map=keep(at);mat.needsUpdate=true}res()},plain=()=>new THREE.TextureLoader().load(w.src,put,undefined,res);
+          if(w)texP[w.id]=new Promise(res=>{const put=at=>{if(alive){at.flipY=false;at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=aniso;at.needsUpdate=true;mat.map=keep(at);try{renderer.initTexture(at)}catch(e){}}res()},plain=()=>new THREE.TextureLoader().load(w.src,put,undefined,res);
             if(window.createImageBitmap&&THREE.ImageBitmapLoader){try{new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha:"none"}).load(w.src,bmp=>put(new THREE.Texture(bmp)),undefined,plain)}catch(e){plain()}}else plain()});
           return}
         const mat=keep(new THREE.MeshBasicMaterial({map:tex||null,color:tex?"#ffffff":(old&&old.color?old.color:"#222"),toneMapped:false}));
         ob.material=mat;if(old)old.dispose()});
       scene.add(g.scene);
       // a soft glossy reflection laid over the baked floor: the mirror image, blurred and stretched toward the viewer, added on top
-      const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*(touch?.32:.42)),textureHeight:Math.round(el.clientHeight*(touch?.32:.42)),color:0xffffff,shader:GLOSS});
+      const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*(touch?.3:.36)),textureHeight:Math.round(el.clientHeight*(touch?.24:.3)),multisample:0,color:0xffffff,shader:GLOSS});
       refl.material.transparent=true;refl.material.blending=THREE.AdditiveBlending;refl.material.depthWrite=false;
       refl.rotation.x=-Math.PI/2;refl.position.set(0,.003,-L/2+3);scene.add(refl);reflObj=refl;disposables.push(refl.getRenderTarget(),refl.geometry,refl.material);
       // works: generous invisible targets in front of each frame, plus the records the labels and close-ups use
@@ -1306,18 +1310,21 @@ function mountBaked(el,o){
       const fin=()=>{if(fin.d||!alive)return;fin.d=1;renderer.domElement.style.opacity="1";o.loaded&&o.loaded()};
       if(o.startFocus&&texP[o.startFocus])Promise.race([texP[o.startFocus],new Promise(x=>setTimeout(x,3000))]).then(fin);else fin()},
       ev=>{const tot=(meta&&meta.glbBytes)||ev.total;if(tot&&o.progress)o.progress(Math.min(1,ev.loaded/tot))},()=>{renderer.domElement.style.opacity="1";o.failed&&o.failed()})}).catch(()=>{renderer.domElement.style.opacity="1";o.failed&&o.failed()});
-  const clock=new THREE.Clock();
-  function loop(){if(!alive)return;const raw=clock.getDelta(),dt=Math.min(raw,.05);
-    if(ready&&!document.hidden){ft=ft*.94+Math.min(raw,.2)*.06;if(++fc>120&&ft>.026&&qual>0){qual--;fc=0;ft=1/60;if(qual===1)renderer.setPixelRatio(1);else if(reflObj)reflObj.visible=false}}
+  let lastNow=0,seen=0,slow=0,warm=0,qi=0;const QPR=[...new Set([PR,Math.min(PR,1.25),1])];
+  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(lastNow&&now-lastNow<12.5)return;
+    const raw=lastNow?(now-lastNow)/1000:1/60;lastNow=now;const dt=Math.min(raw,.05);
+    if(ready&&!document.hidden&&raw<.25&&++warm>60){seen++;if(raw>.0215)slow++;
+      if(seen>=90){if(slow>=8){if(qi<QPR.length-1){qi++;renderer.setPixelRatio(QPR[qi])}else if(reflObj&&reflObj.visible)reflObj.visible=false}seen=slow=0}}
     if(!focus||focus.back){zfT=1;pxT=0;pyT=0;pxB=0;pyB=0}const ek=Math.min(1,dt*7);zf+=(zfT-zf)*ek;px+=(pxT-px)*ek;py+=(pyT-py)*ek;
     {const f=baseFov/zf;if(Math.abs(camera.fov-f)>.005){camera.fov=f;camera.updateProjectionMatrix()}}stage&&stage.classList.toggle("zoomed",zf>1.06);
     if(window.Room)Room.moved(Math.abs(t-pt),dt);pt=t;
     if(leaving){t+=Math.max(2.2,(leaving.to-t)*2.5)*dt;tT=t;o.fade(Math.min(1,Math.max(0,(t-leaving.from)/(leaving.to-leaving.from))));if(t>=leaving.to-.05){alive=false;o.go(leaving.go);return}}
     else if(focus){tT=t}
     else{const walking=!drag&&ready&&auto&&t<tMax&&!document.body.classList.contains("is-opening")&&!document.body.classList.contains("crossing");
-      if(walking){vel+=(1.15-vel)*Math.min(1,dt*1.6);t+=vel*dt;tT=t}
-      else{vel*=Math.pow(.02,dt);tT=Math.max(0,Math.min(tMax,tT+vel*dt));t+=(tT-t)*Math.min(1,dt*(drag?11:5.5))}
-      if(t>=tMax){t=tMax;tT=Math.min(tT,tMax);vel=0;auto=false}if(t<0){t=0;tT=Math.max(tT,0);vel=0}
+      if(walking){vel+=(1.15-vel)*Math.min(1,dt*1.6);t+=vel*dt;tT=t;sv=vel}
+      else{vel*=Math.pow(.02,dt);tT=Math.max(0,Math.min(tMax,tT+vel*dt));
+        const w=drag?18:8,x=w*dt,ex=1/(1+x+.48*x*x+.235*x*x*x),c=t-tT,tmp=(sv+w*c)*dt;sv=(sv-w*tmp)*ex;t=tT+(c+tmp)*ex}
+      if(t>=tMax){t=tMax;tT=Math.min(tT,tMax);vel=0;sv=0;auto=false}if(t<0){t=0;tT=Math.max(tT,0);vel=0;sv=0}
       {const ae=ready&&t>=tMax-.15;if(ae!==atEnd){atEnd=ae;o.hint(ae?"Choose a door":"")}}}
     yaw+=(yawT-yaw)*Math.min(1,dt*3);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
@@ -1332,12 +1339,14 @@ function mountBaked(el,o){
       camera.rotation.set((py+lift)*dir,THREE.MathUtils.lerp(yaw,focus.to.ry,dir)+(px+slide)*dir,0);
       if(focus.back&&focus.p>=1)focus=null}
     else{camera.position.set(0,EYE,-t);camera.rotation.set(0,yaw,0)}
-    if(o.label){let best=null,bd=el.clientWidth<el.clientHeight?14:8,bx=0,by=0;
+    if(o.label){let best=null,bd=CW<CH?14:8,bx=0,by=0;
       if(!focus&&!leaving)for(const a of arts){const dz=camera.position.z-a.z;if(dz<=1.4||dz>=bd)continue;LV.set(a.x,a.y-a.h/2-.32,a.z).project(camera);
         if(LV.z<1&&Math.abs(LV.x)<.9){bd=dz;best=a;bx=LV.x;by=LV.y}}
-      if(best)o.label(best.info,(bx+1)/2*el.clientWidth,(1-by)/2*el.clientHeight+6,0);else o.label(null)}
-    renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
-  loop();
+      if(best)o.label(best.info,(bx+1)/2*CW,(1-by)/2*CH+6,0);else o.label(null)}
+    // hover test once per frame, not on every mouse event
+    if(lastPtr){const e=lastPtr;lastPtr=null;if(!focus){const u=pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null}}
+    renderer.render(scene,camera)}
+  raf=requestAnimationFrame(loop);
   const stopAuto=()=>{auto=false;if(!atEnd)o.hint("")};
   const nudge=v=>{if(leaving)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,tT+v))};
   // close-up: scroll, pinch or tap to look closer; drag to move around the work
@@ -1347,23 +1356,23 @@ function mountBaked(el,o){
     if(z0<=1.001&&z>1.001){py+=lift;pyT+=lift;pyB=lift;px+=slide;pxT+=slide;pxB=slide;lift=0;slide=0}
     {const hv=q=>halfV()/q,hh=q=>Math.atan(Math.tan(hv(q))*camera.aspect);pxT+=Math.atan(nx*Math.tan(hh(z)))-Math.atan(nx*Math.tan(hh(z0)));pyT+=Math.atan(ny*Math.tan(hv(z0)))-Math.atan(ny*Math.tan(hv(z)))}zfT=z;
     if(z<=1.001){py-=pyB;px-=pxB;lift+=pyB;slide+=pxB;pxT=0;pyT=0;pxB=0;pyB=0;zoomOutAt=performance.now()}clampPan()};
-  const ndcOf=(x,y)=>{const r=el.getBoundingClientRect();return[(x-r.left)/r.width*2-1,-((y-r.top)/r.height*2-1)]};
+  const ndcOf=(x,y)=>{const r=RC;return[(x-r.left)/r.width*2-1,-((y-r.top)/r.height*2-1)]};
   // one scroll gesture that has zoomed only zooms back out to the close-up and stops; a fresh gesture at the close-up steps back.
   // a gesture that began while walking (trackpad momentum) never zooms or steps back
   const onWheel=e=>{e.preventDefault();if(leaving)return;const now=performance.now();if(now-lastWheel>700){gZoomed=false;gStale=false}lastWheel=now;
-    if(!focus){gStale=true;nudge((e.deltaY||e.deltaX)*.006);return}
+    if(!focus){gStale=true;const d=(e.deltaY||e.deltaX)*(e.deltaMode===1?33:e.deltaMode===2?CH:1);nudge(Math.max(-120,Math.min(120,d))*.006);return}
     if(focus.back||focus.p<1||gStale){gStale=true;return}
     if(zfT>1.001)gZoomed=true;const[nx,ny]=ndcOf(e.clientX,e.clientY);
     if(e.deltaY>0&&zfT<=1.001){if(!gZoomed&&now-zoomOutAt>450&&Math.abs(e.deltaY)>4)unfocus();return}
     zoomAt(zfT*Math.exp(-e.deltaY*.0022),nx,ny);if(zfT>1.001)gZoomed=true};
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-  const pick=e=>{const r=el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<16?h.object.userData:null};
+  const pick=e=>{const r=RC;ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<16?h.object.userData:null};
   const onDown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(ptrs.size>=2){const[a,b]=[...ptrs.values()];moved=99;drag=null;if(focus&&!focus.back&&focus.p>=1)pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zfT};return}
     drag={x:e.clientX,y:e.clientY,t:tT,yaw:yawT,axis:null,px:pxT,py:pyT};moved=0};
   const onMove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],[nx,ny]=ndcOf((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,nx,ny);return}
-    if(!drag){const u=focus?null:pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null;return}
+    if(!drag){lastPtr=e;return}
     if(focus){if(focus.back)return;const ddx=e.clientX-drag.x,ddy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(ddx,ddy));
       if(zfT>1.01&&moved>=6){const k=2*halfV()/el.clientHeight/zf;pxT=drag.px+ddx*k;pyT=drag.py+ddy*k;clampPan()}return}
     if(leaving||ptrs.size>1)return;
@@ -1374,7 +1383,7 @@ function mountBaked(el,o){
     const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;
     if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,fromT:t,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},800)}
-  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back}
+  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
   o.onBack=unfocus;
   function leave(h,near){if(leaving)return;stopAuto();if(h==="index"||h.startsWith("walk-"))leaving={go:h,from:t,to:near?t+1.8:L+.6};else{alive=false;o.go(h)}}
   o.leave=(h,near)=>{if(!ready||leaving||!alive)return false;leave(h,near);return true};
@@ -1383,7 +1392,7 @@ function mountBaked(el,o){
     else if(e.key==="ArrowLeft"){yawT=Math.min(1.1,yawT+.25)}else if(e.key==="ArrowRight"){yawT=Math.max(-1.1,yawT-.25)}else if(e.key===" "){e.preventDefault();auto=!auto;o.hint("")}};
   const onDocKey=e=>{if(focus&&!focus.back&&e.key==="Escape"){e.preventDefault();unfocus();el.focus({preventScroll:true})}};document.addEventListener("keydown",onDocKey);
   el.addEventListener("wheel",onWheel,{passive:false});el.addEventListener("pointerdown",onDown);el.addEventListener("pointermove",onMove);el.addEventListener("pointerup",onUp);el.addEventListener("pointercancel",onUp);el.addEventListener("keydown",onKey);
-  el.focus({preventScroll:true});window.Walk3D.last=o;el.__bk={camera,scene,renderer,set:v=>{auto=false;vel=0;t=tT=v},enter:k=>arts[k]&&enter(arts[k])};
+  el.focus({preventScroll:true});window.Walk3D.last=o;el.__bk={camera,scene,renderer,set:v=>{auto=false;vel=0;sv=0;t=tT=v},enter:k=>arts[k]&&enter(arts[k])};
   return()=>{o.remember&&o.remember(leaving?{t:0}:{t:focus?focus.fromT:t,focus:focus&&!focus.back?focus.art.go:null});alive=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onDocKey);ro.disconnect();
     scene.traverse(m=>{if(m.geometry)m.geometry.dispose();const mm=m.material;if(mm){if(mm.map)mm.map.dispose();if(mm.lightMap)mm.lightMap.dispose();mm.dispose&&mm.dispose()}});
     disposables.forEach(d=>d&&d.dispose&&d.dispose());renderer.dispose();renderer.domElement.remove()};
