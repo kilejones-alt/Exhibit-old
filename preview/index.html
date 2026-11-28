@@ -619,10 +619,12 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
   return TH.p=new Promise(r=>{const min=new Promise(x=>setTimeout(x,1400));const nav0=NAV;Promise.race([Promise.all([min,ready||min]),new Promise(x=>setTimeout(x,8000))]).then(()=>{if(TH.nav!==nav0){r();return}el.classList.remove("on");setTimeout(()=>{document.body.classList.remove("crossing");r()},700)})})}
 
 /* audio guide: recordings by the curators, played softly with the music dipped underneath */
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 const Guide=(()=>{let map=null,cur=null,want=null,wantKey=null,lastRoom=null;const chip=$("#guideChip"),heard=new Set();
   // each room's recording plays once per visit; if the browser blocks sound until the first tap, it starts on that tap
-  const ready=fetch("audio/guide.json").then(r=>r.ok?r.json():null).then(j=>{map=j;if(lastRoom)api.room(lastRoom)}).catch(()=>{});
-  function play(file,key){if(cur&&cur.__f===file)return;stop();if(!file)return;const a=new Audio("audio/"+file);cur=a;a.__f=file;a.preload="auto";
+  const pre={},get=f=>{if(!pre[f]){const a=new Audio("audio/"+f);a.preload="auto";pre[f]=a}return pre[f]};
+  const ready=fetch("audio/guide.json").then(r=>r.ok?r.json():null).then(j=>{map=j;if(j&&j.rooms)Object.values(j.rooms).forEach(get);if(lastRoom)api.room(lastRoom)}).catch(()=>{});
+  function play(file,key){if(cur&&cur.__f===file)return;stop();if(!file)return;const a=get(file);try{a.currentTime=0}catch(e){}cur=a;a.__f=file;a.preload="auto";
     a.play().then(()=>{if(cur!==a)return;key&&heard.add(key);chip.hidden=false;window.Music&&Music.duck(true)}).catch(()=>{if(cur===a){cur=null;want=file;wantKey=key}});
     a.addEventListener("ended",()=>{if(cur===a)stop()})}
   function stop(){want=null;if(cur){cur.pause();cur=null}chip.hidden=true;window.Music&&Music.duck(false)}
@@ -768,7 +770,7 @@ function viewWalk(key,opt){
       <aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK" hidden></span><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p>${baked?`<p class="fc-h">${matchMedia("(hover: none)").matches?"Tap or pinch to look closer":"Scroll or click to look closer"}</p>`:""}<i class="fc-rule"></i>
         <div class="fc-act two"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-btn" id="fcBack">Back to the gallery</button></div></aside></section>`;
     let roomReady;const roomP=new Promise(r=>{roomReady=r});
-    if(!WORKS.some(x=>x.id===PREVH&&x.era===key)){const nav=NAV;threshold(key,roomP).then(()=>{if(nav===NAV&&location.hash.slice(1)===(key==="hall"?"index":"walk-"+key))Guide.room(key)})}
+    if(!WORKS.some(x=>x.id===PREVH&&x.era===key)){threshold(key,roomP);Guide.room(key)}
     const WL=wallLabel($(".stage.walk"));
     const mount3=baked&&window.Walk3D.baked?window.Walk3D.baked:window.Walk3D.mount,lb=$("#loadbar");
     if(baked){lb.firstChild.style.width="4%";lb.classList.remove("done")}
@@ -980,7 +982,7 @@ const _render=render;render=function(){_render();reveal()};
 /* ---------------- background music: quiet piano, fades in on the first touch, crossfades between pieces ---------------- */
 (function music(){
   const el=document.getElementById("player");let list=[],order=[],idx=0,ctx=null,cur=null,on=false,started=false;
-  const VOL=.22,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
+  const VOL=.32,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
   fetch("music/playlist.json").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.tracks||!j.tracks.length)return;list=j.tracks;window.MUSIC=list;
     const lead=list.map((t,i)=>t.first?i:-1).filter(i=>i>=0),rest=list.map((_,i)=>i).filter(i=>!list[i].first);
     for(let i=rest.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[rest[i],rest[k]]=[rest[k],rest[i]]}order=[...lead,...rest];
@@ -994,7 +996,7 @@ const _render=render;render=function(){_render();reveal()};
   function pause(){if(!cur)return;on=false;ramp(cur,0,1.2);Room.level();const a=cur.a;setTimeout(()=>{if(!on)a.pause()},1250);ui()}
   function next(){if(!list.length)return;const old=cur;idx=(idx+1)%order.length;if(!ctx){show(list[order[idx]]);return}cur=voice(list[order[idx]]);show(cur.t);
     if(old){ramp(old,0,FADE);setTimeout(()=>{old.a.pause();old.a.src=""},FADE*1000+200)}if(on){cur.a.play().then(()=>ramp(cur,lvl(),FADE)).catch(()=>{})}media()}
-  let ducked=false;const lvl=()=>ducked?VOL*.22:VOL;
+  let ducked=false;const lvl=()=>ducked?VOL*.45:VOL;
   window.Music={duck:d=>{ducked=!!d;if(cur&&ctx&&on)ramp(cur,lvl(),1.2)}};
   /* a quiet room: soft air under the music, and footsteps only while you walk */
   const Room=(()=>{let toneG=null,click=null,inWalk=false,acc=0,foot=0,last=0;
@@ -1225,12 +1227,12 @@ gl_FragColor=vec4((d*.18+max(d-.5,0.0)*1.1)*color*amount,1.0);
 function mountBaked(el,o){
   const {key,src}=o,EYE=1.62;let alive=true,raf=0,meta=null,W=5.8,L=40,tMax=30;
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;el.appendChild(renderer.domElement);
+  const touch=matchMedia("(hover: none)").matches,PR=Math.min(devicePixelRatio,touch?1.25:1.5);renderer.setPixelRatio(PR);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;el.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color("#0b0c0e");
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
-  const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=renderer.capabilities.getMaxAnisotropy();
+  const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const hitMat=keep(new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  let t=o.startT||0,pt=t,vel=0,auto=!o.startT&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0;const ptrs=new Map(),stage=el.parentElement;
+  let t=o.startT||0,pt=t,tT=t,vel=0,auto=!o.startT&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0;const ptrs=new Map(),stage=el.parentElement;
   function size(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w<h?72:w<900?62:56;camera.fov=baseFov/zf;camera.updateProjectionMatrix()}
   size();const ro=new ResizeObserver(size);ro.observe(el);
   const worksOfEra=(o.works||[]).filter(w=>w.era===key);
@@ -1249,16 +1251,16 @@ function mountBaked(el,o){
         ob.material=mat;if(old)old.dispose()});
       scene.add(g.scene);
       // a soft glossy reflection laid over the baked floor: the mirror image, blurred and stretched toward the viewer, added on top
-      const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*.5),textureHeight:Math.round(el.clientHeight*.5),color:0xffffff,shader:GLOSS});
+      const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*(touch?.32:.42)),textureHeight:Math.round(el.clientHeight*(touch?.32:.42)),color:0xffffff,shader:GLOSS});
       refl.material.transparent=true;refl.material.blending=THREE.AdditiveBlending;refl.material.depthWrite=false;
-      refl.rotation.x=-Math.PI/2;refl.position.set(0,.003,-L/2+3);scene.add(refl);disposables.push(refl.getRenderTarget(),refl.geometry,refl.material);
+      refl.rotation.x=-Math.PI/2;refl.position.set(0,.003,-L/2+3);scene.add(refl);reflObj=refl;disposables.push(refl.getRenderTarget(),refl.geometry,refl.material);
       // works: generous invisible targets in front of each frame, plus the records the labels and close-ups use
       for(const a of m.arts||[]){const w=(o.works||[]).find(x=>x.id===a.go)||worksOfEra[a.k];if(!w)continue;
         const hit=new THREE.Mesh(keep(new THREE.PlaneGeometry(a.size[0]+.5,a.size[1]+.5)),hitMat);hit.position.set(a.center[0]-a.side*.06,a.center[1],a.center[2]);hit.rotation.y=a.side<0?Math.PI/2:-Math.PI/2;scene.add(hit);
         const rec={go:a.go,s:a.side,x:a.center[0],y:a.center[1],z:a.center[2],h:a.size[1],info:{kicker:"",title:w.title,artist:w.artist,date:w.date,credit:w.credit||"",href:"#"+w.id}};
         hit.userData.art=rec;clickables.push(hit);arts.push(rec)}
       // back from a work page: stand in front of that work again, close up
-      if(o.startFocus){const a=arts.find(r=>r.go===o.startFocus);if(a){const bt=Math.max(0,Math.min(tMax,-a.z-2.4));t=pt=bt;auto=false;vel=0;focus={art:a,p:1,fromT:bt,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};o.hint("");setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},500)}}
+      if(o.startFocus){const a=arts.find(r=>r.go===o.startFocus);if(a){const bt=Math.max(0,Math.min(tMax,-a.z-2.4));t=pt=tT=bt;auto=false;vel=0;focus={art:a,p:1,fromT:bt,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};o.hint("");setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},500)}}
       // doors: targets in the openings, and signs drawn sharp above them
       FONTS.then(()=>{if(!alive)return;for(const d of m.doors||[]){
         const hit=new THREE.Mesh(keep(new THREE.PlaneGeometry(d.size[0],d.size[1])),hitMat);hit.position.set(d.center[0],d.center[1],d.center[2]+.02);hit.userData.door=d.go;scene.add(hit);clickables.push(hit);
@@ -1268,14 +1270,17 @@ function mountBaked(el,o){
         sign.position.set(d.center[0],d.center[1]+d.size[1]/2+.55,d.center[2]+.03);sign.userData.door=d.go;scene.add(sign);clickables.push(sign)}});
       ready=true;o.loaded&&o.loaded()},ev=>{if(ev.total&&o.progress)o.progress(ev.loaded/ev.total)},()=>{o.failed&&o.failed()})}).catch(()=>{o.failed&&o.failed()});
   const clock=new THREE.Clock();
-  function loop(){if(!alive)return;const dt=Math.min(clock.getDelta(),.05);
+  function loop(){if(!alive)return;const raw=clock.getDelta(),dt=Math.min(raw,.05);
+    if(ready&&!document.hidden){ft=ft*.94+Math.min(raw,.2)*.06;if(++fc>120&&ft>.026&&qual>0){qual--;fc=0;ft=1/60;if(qual===1)renderer.setPixelRatio(1);else if(reflObj)reflObj.visible=false}}
     if(!focus||focus.back){zfT=1;pxT=0;pyT=0}const ek=Math.min(1,dt*7);zf+=(zfT-zf)*ek;px+=(pxT-px)*ek;py+=(pyT-py)*ek;
     {const f=baseFov/zf;if(Math.abs(camera.fov-f)>.005){camera.fov=f;camera.updateProjectionMatrix()}}stage&&stage.classList.toggle("zoomed",zf>1.06);
     if(window.Room)Room.moved(Math.abs(t-pt),dt);pt=t;
-    if(leaving){t+=Math.max(2.2,(leaving.to-t)*2.5)*dt;o.fade(Math.min(1,Math.max(0,(t-leaving.from)/(leaving.to-leaving.from))));if(t>=leaving.to-.05){alive=false;o.go(leaving.go);return}}
-    else if(focus){}
-    else if(!drag){if(ready&&auto&&t<tMax&&!document.body.classList.contains("opening")&&!document.body.classList.contains("crossing")){vel+=(1.15-vel)*Math.min(1,dt*1.6)}else vel*=Math.pow(.02,dt);
-      t+=vel*dt;if(t>=tMax){t=tMax;vel=0;if(auto){auto=false;o.hint("Choose a door")}}if(t<0){t=0;vel=0}}
+    if(leaving){t+=Math.max(2.2,(leaving.to-t)*2.5)*dt;tT=t;o.fade(Math.min(1,Math.max(0,(t-leaving.from)/(leaving.to-leaving.from))));if(t>=leaving.to-.05){alive=false;o.go(leaving.go);return}}
+    else if(focus){tT=t}
+    else{const walking=!drag&&ready&&auto&&t<tMax&&!document.body.classList.contains("opening")&&!document.body.classList.contains("crossing");
+      if(walking){vel+=(1.15-vel)*Math.min(1,dt*1.6);t+=vel*dt;tT=t}
+      else{vel*=Math.pow(.02,dt);tT=Math.max(0,Math.min(tMax,tT+vel*dt));t+=(tT-t)*Math.min(1,dt*(drag?11:5.5))}
+      if(t>=tMax){t=tMax;tT=Math.min(tT,tMax);vel=0;if(auto){auto=false;o.hint("Choose a door")}}if(t<0){t=0;tT=Math.max(tT,0);vel=0}}
     yaw+=(yawT-yaw)*Math.min(1,dt*3);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
       camera.position.set(focus.to.x*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));{const fc=el.clientWidth<=720&&!focus.back&&zf<1.06?stage.querySelector(".fcard.on"):null,lt=fc?-Math.atan(fc.offsetHeight/el.clientHeight*Math.tan(halfV())):0;lift+=(lt-lift)*Math.min(1,dt*4)}
@@ -1289,7 +1294,7 @@ function mountBaked(el,o){
     renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
   loop();
   const stopAuto=()=>{if(auto)auto=false;o.hint("")};
-  const nudge=v=>{if(leaving)return;stopAuto();vel=0;t=Math.max(0,Math.min(tMax,t+v))};
+  const nudge=v=>{if(leaving)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,tT+v))};
   // close-up: scroll, pinch or tap to look closer; drag to move around the work
   const halfV=()=>THREE.MathUtils.degToRad(baseFov)/2,halfH=()=>Math.atan(Math.tan(halfV())*camera.aspect);
   const clampPan=()=>{const k=1-1/zfT;pxT=Math.max(-halfH()*k,Math.min(halfH()*k,pxT));pyT=Math.max(-halfV()*k,Math.min(halfV()*k,pyT))};
@@ -1307,7 +1312,7 @@ function mountBaked(el,o){
   const pick=e=>{const r=el.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<16?h.object.userData:null};
   const onDown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(ptrs.size>=2){const[a,b]=[...ptrs.values()];moved=99;drag=null;if(focus&&!focus.back&&focus.p>=1)pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zfT};return}
-    drag={x:e.clientX,y:e.clientY,t,yaw:yawT,axis:null,px:pxT,py:pyT};moved=0};
+    drag={x:e.clientX,y:e.clientY,t:tT,yaw:yawT,axis:null,px:pxT,py:pyT};moved=0};
   const onMove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],[nx,ny]=ndcOf((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,nx,ny);return}
     const r=el.getBoundingClientRect();if(e.pointerType==="mouse"&&!drag)yawT=-((e.clientX-r.left)/r.width-.5)*.16;
@@ -1317,12 +1322,12 @@ function mountBaked(el,o){
     if(leaving||ptrs.size>1)return;
     const dx=e.clientX-drag.x,dy0=e.clientY-drag.y;if(!drag.axis&&Math.hypot(dx,dy0)>10)drag.axis=Math.abs(dx)>Math.abs(dy0)*1.2?"x":"y";
     if(drag.axis==="x"){moved=Math.max(moved,Math.abs(dx));stopAuto();yawT=Math.max(-1.1,Math.min(1.1,drag.yaw+dx*.004));return}
-    const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();vel=0;t=Math.max(0,Math.min(tMax,drag.t-dy*.02))};
+    const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,drag.t-dy*.02))};
   const onUp=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
     const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;
     if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,fromT:t,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},800)}
-  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=back}
+  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back}
   o.onBack=unfocus;
   function leave(h){if(leaving)return;stopAuto();if(h==="index"||h.startsWith("walk-"))leaving={go:h,from:t,to:L+.6};else{alive=false;o.go(h)}}
   const onKey=e=>{if(focus){if(e.key==="Escape"||e.key==="ArrowDown"||e.key==="Backspace"){e.preventDefault();unfocus()}return}
@@ -1330,7 +1335,7 @@ function mountBaked(el,o){
     else if(e.key==="ArrowLeft"){yawT=Math.min(1.1,yawT+.25)}else if(e.key==="ArrowRight"){yawT=Math.max(-1.1,yawT-.25)}else if(e.key===" "){e.preventDefault();auto=!auto;o.hint("")}};
   const onDocKey=e=>{if(focus&&!focus.back&&e.key==="Escape"){e.preventDefault();unfocus();el.focus({preventScroll:true})}};document.addEventListener("keydown",onDocKey);
   el.addEventListener("wheel",onWheel,{passive:false});el.addEventListener("pointerdown",onDown);el.addEventListener("pointermove",onMove);el.addEventListener("pointerup",onUp);el.addEventListener("pointercancel",onUp);el.addEventListener("keydown",onKey);
-  el.focus({preventScroll:true});window.Walk3D.last=o;el.__bk={camera,scene,renderer,set:v=>{auto=false;vel=0;t=v},enter:k=>arts[k]&&enter(arts[k])};
+  el.focus({preventScroll:true});window.Walk3D.last=o;el.__bk={camera,scene,renderer,set:v=>{auto=false;vel=0;t=tT=v},enter:k=>arts[k]&&enter(arts[k])};
   return()=>{o.remember&&o.remember(leaving?{t:0}:{t:focus?focus.fromT:t,focus:focus&&!focus.back?focus.art.go:null});alive=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onDocKey);ro.disconnect();
     scene.traverse(m=>{if(m.geometry)m.geometry.dispose();const mm=m.material;if(mm){if(mm.map)mm.map.dispose();if(mm.lightMap)mm.lightMap.dispose();mm.dispose&&mm.dispose()}});
     disposables.forEach(d=>d&&d.dispose&&d.dispose());renderer.dispose();renderer.domElement.remove()};
