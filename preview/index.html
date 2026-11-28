@@ -1247,7 +1247,7 @@ void main(){vUv=textureMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mo
 void main(){
 #include <logdepthbuf_fragment>
 vec2 uv=vUv.xy/vUv.w;vec3 acc=vec3(0.0);float ws=0.0;
-for(int i=-6;i<=6;i+=2){float w=exp(-float(i*i)/20.0);vec2 o=vec2(.0035,float(i)*.0075);acc+=(texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb+texture2D(tDiffuse,uv+o).rgb)*w;ws+=2.0*w;}
+for(int i=-5;i<=5;i++){float w=exp(-float(i*i)/14.0);acc+=texture2D(tDiffuse,uv+vec2(0.0,float(i)*.0085),1.9).rgb*w;ws+=w;}
 vec3 d=pow(max(acc/ws,0.0),vec3(1.0/2.2));
 gl_FragColor=vec4((d*.18+max(d-.5,0.0)*1.1)*color*amount,1.0);
 }`};
@@ -1259,7 +1259,7 @@ function mountBaked(el,o){
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
   const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const hitMat=keep(new THREE.MeshBasicMaterial({visible:false}));
-  let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0,slide=0,push=0,pxB=0,pyB=0,fcm={t:-1e9};const ptrs=new Map(),stage=el.parentElement,texP={};
+  let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0,slide=0,push=0,pxB=0,pyB=0,fcm={t:-1e9},reflFade=0;const ptrs=new Map(),stage=el.parentElement,texP={};
   // phones and portrait tablets: the card docks at the bottom (matches the CSS)
   const cardLow=()=>el.clientWidth<=720||(el.clientWidth<el.clientHeight&&el.clientWidth<=1100);
   // the room fades up once it has arrived, never a half-built room
@@ -1292,6 +1292,7 @@ function mountBaked(el,o){
       scene.add(g.scene);
       // a soft glossy reflection laid over the baked floor: the mirror image, blurred and stretched toward the viewer, added on top
       const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*(touch?.3:.36)),textureHeight:Math.round(el.clientHeight*(touch?.24:.3)),multisample:0,color:0xffffff,shader:GLOSS});
+      {const rt=refl.getRenderTarget();rt.texture.generateMipmaps=true;rt.texture.minFilter=THREE.LinearMipmapLinearFilter}   // mip chain = a smooth, stable blur
       refl.material.transparent=true;refl.material.blending=THREE.AdditiveBlending;refl.material.depthWrite=false;
       refl.rotation.x=-Math.PI/2;refl.position.set(0,.003,-L/2+3);scene.add(refl);reflObj=refl;disposables.push(refl.getRenderTarget(),refl.geometry,refl.material);
       // works: generous invisible targets in front of each frame, plus the records the labels and close-ups use
@@ -1320,8 +1321,10 @@ function mountBaked(el,o){
   let lastNow=0,seen=0,slow=0,warm=0,qi=0;const QPR=[...new Set([PR,Math.min(PR,1.25),1])];
   function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(lastNow&&now-lastNow<12.5)return;
     const raw=lastNow?(now-lastNow)/1000:1/60;lastNow=now;const dt=Math.min(raw,.05);
-    if(ready&&!document.hidden&&raw<.25&&++warm>60){seen++;if(raw>.0215)slow++;
-      if(seen>=90){if(slow>=8){if(qi<QPR.length-1){qi++;renderer.setPixelRatio(QPR[qi])}else if(reflObj&&reflObj.visible)reflObj.visible=false}seen=slow=0}}
+    if(ready&&!document.hidden&&raw<.25&&++warm>60&&!window.__fixedQ){seen++;if(raw>.0215)slow++;
+      if(seen>=90){if(slow>=8){if(qi<QPR.length-1){qi++;renderer.setPixelRatio(QPR[qi])}else if(reflObj&&reflObj.visible&&!reflFade)reflFade=1}seen=slow=0}}
+    // a slow machine loses the floor reflection gradually, never with a pop
+    if(reflFade&&reflObj){const u=reflObj.material.uniforms.amount;u.value=Math.max(0,u.value-dt*.6);if(u.value<=0){reflObj.visible=false;reflFade=0}}
     if(!focus||focus.back){zfT=1;pxT=0;pyT=0;pxB=0;pyB=0}const ek=Math.min(1,dt*7);zf+=(zfT-zf)*ek;px+=(pxT-px)*ek;py+=(pyT-py)*ek;
     {const f=baseFov/zf;if(Math.abs(camera.fov-f)>.005){camera.fov=f;camera.updateProjectionMatrix()}}stage&&stage.classList.toggle("zoomed",zf>1.06);
     if(window.Room)Room.moved(Math.abs(t-pt),dt);pt=t;
