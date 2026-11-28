@@ -1083,7 +1083,8 @@ function mount(el,o){
         const aw=fw*.74,ah=fh*.74;let artMat;
         if(wk.ph){artMat=new THREE.MeshStandardMaterial({roughness:.9,map:canvasTex(aw,ah,(g,cw,ch)=>{g.fillStyle="#e4e6e9";g.fillRect(0,0,cw,ch);g.fillStyle="#d7dade";for(let i=0;i<cw;i+=6)g.fillRect(i,0,1,ch);
           g.fillStyle="#6b7075";g.textAlign="center";g.font=`500 ${cw*.05}px "Libre Franklin"`;g.fillText("ARTWORK TO BE CHOSEN",cw/2,ch/2);g.font=`400 ${cw*.045}px "Libre Franklin"`;g.fillText(`${it.e.n} · Frame ${wk.k+1}`,cw/2,ch/2+cw*.08)},renderer)})}
-        else{const tex=new THREE.TextureLoader().load(wk.src,t=>{const r=t.image.width/t.image.height;art.scale.set(r>aw/ah?1:r/(aw/ah),r>aw/ah?(aw/ah)/r:1,1)});tex.colorSpace=THREE.SRGBColorSpace;artMat=new THREE.MeshStandardMaterial({map:tex,roughness:.85})}
+        else{const tex=new THREE.TextureLoader().load(wk.src,t=>{const r=t.image.width/t.image.height,w2=r>=1?1.25:1.45*r,h2=r>=1?1.25/r:1.45,mw=w2+.4,mh=h2+.4;   // frame follows the work's own proportions
+          art.scale.set(w2/aw,h2/ah,1);mat.scale.set(mw/fw,mh/fh,1);fr.scale.set((mw+.12)/(fw+.12),(mh+.12)/(fh+.12),1);lbl.position.z=z+(s<0?1:-1)*(-((mw+.12)/2+.3))});tex.colorSpace=THREE.SRGBColorSpace;artMat=new THREE.MeshStandardMaterial({map:tex,roughness:.85})}
         keep(artMat);const art=new THREE.Mesh(new THREE.PlaneGeometry(aw,ah),artMat);art.position.z=depth/2+.003;grp.add(art);
         const go=wk.ph?it.e.id:wk.id,rec={grp,s,z,go,lift:0,info:{ph:!!wk.ph,kicker:`${it.e.n} · ${it.e.word}`,title:wk.ph?"Artwork to be chosen":wk.title,artist:wk.ph?`Frame ${wk.k+1} of the ${it.e.name}`:wk.artist,date:wk.ph?"":wk.date,credit:wk.credit||"",href:"#"+go}};
         arts.push(rec);[fr,mat,art].forEach(m=>{m.userData.art=rec;clickables.push(m)});
