@@ -311,8 +311,8 @@ body{font-weight:400;font-size:17px}
 .stage.walk.zoomed .fdesc{opacity:0;transition:opacity .4s ease}
 @media (max-width:1180px),(max-height:560px),(orientation:portrait){.fdesc{display:none}}
 /* phones and upright tablets: the paragraph sits in the card under the title, a few lines at a time, scrollable */
-.fc-x{display:none}
-@media (max-width:720px),(orientation:portrait) and (max-width:1100px){.fc-x:not(:empty){display:block;margin:12px 0 0;font-family:var(--display);font-size:14.5px;line-height:1.55;color:#d6d9dc;max-height:6.3em;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}}
+.fc-para{display:none}
+@media (max-width:720px),(orientation:portrait) and (max-width:1100px){.fc-para:not(:empty){display:block;margin:12px 0 0;font-family:var(--display);font-size:14.5px;line-height:1.55;color:#d6d9dc;max-height:6.3em;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;-webkit-mask-image:linear-gradient(180deg,#000 78%,transparent);mask-image:linear-gradient(180deg,#000 78%,transparent)}}
 .fcard>*{opacity:0;transform:translateY(-14px);filter:blur(6px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.16,.84,.24,1),filter .9s ease}
 .fcard.on>*{opacity:1;transform:none;filter:none}
 .fcard.on>*:nth-child(1){transition-delay:.15s}.fcard.on>*:nth-child(2){transition-delay:.35s}.fcard.on>*:nth-child(3){transition-delay:.55s}
@@ -326,7 +326,8 @@ body{font-weight:400;font-size:17px}
 .stage.walk.zoomed .fcard.on,.stage.walk.zoomed .exitpill,.stage.walk.zoomed .wkhint{opacity:0!important;pointer-events:none}
 .fc-act.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 body:has(.fcard.on) .player{opacity:0!important;pointer-events:none}
-@media (max-width:380px){.fc-act.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px) and (max-height:720px){.fcard{padding:16px 18px 14px!important}.fcard h2{font-size:20px!important;margin:6px 0 6px}.fc-d{font-size:14px}.fcard .fc-h{display:none}.fc-rule{margin:12px 0 12px}
+  .fc-para:not(:empty){max-height:4.65em!important;margin-top:8px!important;font-size:14px!important}.fc-act.two .fc-btn{height:40px;font-size:9.5px;letter-spacing:.05em;padding:0 6px}}
 .fc-act.two .fc-btn{width:100%;padding:0 8px;font-size:10.5px;letter-spacing:.08em;white-space:nowrap}
 .fc-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.5);color:#fff;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.12em;text-transform:uppercase;transition:background-color .3s,color .3s}
 .fc-btn.solid{background:#f3f4f5;color:#111214;border-color:#f3f4f5}
@@ -336,6 +337,8 @@ body:has(.fcard.on) .player{opacity:0!important;pointer-events:none}
 @media (max-width:720px),(orientation:portrait) and (max-width:1100px){.fcard{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;left:14px;width:auto;transform:none;padding:22px 22px 18px}.fcard h2{font-size:24px}body:has(.fcard.on) .exitpill,body:has(.fcard.on) .guidechip{opacity:0!important;pointer-events:none}}
 @media (orientation:portrait) and (min-width:721px) and (max-width:1100px){.fcard{left:50%;right:auto;width:min(560px,calc(100% - 28px));transform:translateX(-50%)}}
 .guidechip{transition:opacity .5s ease}
+@media (max-height:560px){body:has(.fcard.on) .guidechip{opacity:0!important;pointer-events:none}}
+@media (hover:none){.fcard :focus-visible{outline:none}}
 /* a visitor who has only scrolled has given the browser no tap yet, so sound waits; one tap here starts it */
 .soundpill{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 15px 0 12px;border-radius:999px;background:rgba(14,15,17,.82);color:#f3f4f5;border:1px solid rgba(255,255,255,.18);font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .soundpill svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none}
@@ -423,6 +426,9 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
 @keyframes wkimg{from{opacity:0}to{opacity:1}}
 .drop{animation:drop 1s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i,0) * 110ms + 120ms)}
 @media (prefers-reduced-motion:reduce){.drop,.work.wk2 .viewer{animation:none}}
+/* wide screens: the work sits in a box one screen tall, pinned under the header, so the whole work is in view on arrival however long the text runs */
+@media (min-width:901px){.work.wk2 .viewer{align-self:start;box-sizing:border-box;height:calc(100svh - var(--hdr) - 68px);min-height:300px;padding:0 0 40px;margin-bottom:0}.work.wk2 .viewer img{max-height:calc(100svh - var(--hdr) - 150px)}}
+@media (max-height:500px) and (orientation:landscape){.work.wk2 .viewer img{max-height:42vh}}
 @media (max-width:900px){.work.wk2{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.work.wk2 .viewer{order:-1;position:relative;top:0;padding-bottom:0;margin-bottom:0}.work.wk2 .wk-txt{position:relative;z-index:1}.work.wk2 .viewer img{max-height:62vh}}
 .wl-a{font-family:var(--mono);font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#aab0b7}
 .wl-t{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.25;text-wrap:balance}
@@ -457,7 +463,7 @@ body.walking main{min-height:0}
 .walkpills .pill{background:rgba(14,15,17,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3f4f5;border-color:rgba(255,255,255,.18)}
 .walkpills .pill:hover{border-color:#fff;color:#fff}
 body.looking .walkpills{opacity:0;pointer-events:none}
-.walk .wkhint{bottom:calc(62px + env(safe-area-inset-bottom,0px));color:#eceef0;background:rgba(14,15,17,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 16px}
+.walk .wkhint{max-width:calc(100% - 32px);white-space:normal;text-align:center;bottom:calc(62px + env(safe-area-inset-bottom,0px));color:#eceef0;background:rgba(14,15,17,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 16px}
 /* over the live 3D view nothing blurs what lies behind it: a backdrop blur is redone every frame and makes walking stutter on laptops. Solid tints instead */
 body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,.walk .wkhint,body.walking .guidechip,.stage.walk .fcard{-webkit-backdrop-filter:none;backdrop-filter:none}
 .stage.walk .wlabel{background:rgba(14,15,17,.84)}.stage.walk .exitpill{background:rgba(14,15,17,.8)}.walkpills .pill{background:rgba(14,15,17,.76)}
@@ -644,7 +650,7 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 const Guide=(()=>{let map=null,cur=null,want=null,wantKey=null,lastRoom=null,tmr=0,unlocked=false;const chip=$("#guideChip"),heard=new Set(),DELAY=3500;
   // each room's recording plays once per visit; if the browser blocks sound until the first tap, it starts on that tap
-  const pre={},get=f=>{if(!pre[f]){const a=new Audio("audio/"+f);a.preload="auto";pre[f]=a}return pre[f]};
+  const pre={},get=f=>{if(!pre[f]){const a=new Audio();a.preload="none";a.src="audio/"+f;pre[f]=a}return pre[f]};
   const ready=fetch("audio/guide.json").then(r=>r.ok?r.json():null).then(j=>{map=j;if(j&&j.rooms)Object.values(j.rooms).forEach(get);if(lastRoom)api.room(lastRoom)}).catch(()=>{});
   function play(file,key){if(cur&&cur.__f===file)return;stop();if(!file)return;if(document.body.classList.contains("is-opening")){want=file;wantKey=key;return}const a=get(file);try{a.currentTime=0}catch(e){}cur=a;a.__f=file;a.preload="auto";
     a.play().then(()=>{if(cur!==a)return;key&&heard.add(key);chip.hidden=false;window.Music&&Music.duck(true)}).catch(()=>{if(cur===a){cur=null;want=file;wantKey=key}});
@@ -656,6 +662,7 @@ const Guide=(()=>{let map=null,cur=null,want=null,wantKey=null,lastRoom=null,tmr
   ["pointerup","keydown"].forEach(t=>addEventListener(t,kick,true));
   chip.addEventListener("click",stop);
   const api={room:k=>{lastRoom=k;if(!map)return;clearTimeout(tmr);const f=map.rooms&&map.rooms[k];if(!f){stop();return}if(heard.has(k)||(cur&&cur.__f===f))return;
+      {const a=get(f);if(a.preload!=="auto"){a.preload="auto";try{a.load()}catch(e){}}}
       if(document.body.classList.contains("is-opening")){want=f;wantKey=k;return}tmr=setTimeout(()=>{if(lastRoom===k)play(f,k)},DELAY)},
     work:id=>{if(map&&map.works&&map.works[id])play(map.works[id],"w:"+id)},stop,kick:()=>kick(null,true)};
   return api})();
@@ -689,7 +696,7 @@ function mountFilm(key,plan){
     <nav class="pills walkpills" aria-label="Exhibition index"><a class="pill" href="#works">Works</a><a class="pill" href="#credits">Credits</a></nav>
     ${key!=="hall"?`<a class="exitpill" href="#index" id="exitPill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Entrance hall</a>`:""}
     <div class="wkhint mono" id="wkHint">${touch?"Swipe up to walk · sideways to look around":"Scroll or drag to walk"}</div>
-    <p class="fdesc" id="fdesc"></p><aside class="fcard" id="fcard" aria-live="polite"><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><p class="fc-x" id="fcX"></p><i class="fc-rule"></i>
+    <p class="fdesc" id="fdesc"></p><aside class="fcard" id="fcard" aria-live="polite"><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><p class="fc-para" id="fcX"></p><i class="fc-rule"></i>
       <div class="fc-act"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-x" id="fcBack" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></aside></section>`;
   const cv=$("#filmcv"),g=cv.getContext("2d"),hots=$("#hots"),imgs=new Array(N),hint=$("#wkHint"),lb=$("#loadbar"),WL=wallLabel($(".stage.film"));lb.firstChild.style.width="0%";lb.classList.remove("done");
   let spots=null;fetch(base+"hotspots.json").then(r=>r.json()).then(j=>{spots=j.spots;lastHot=-1}).catch(()=>{});
@@ -789,12 +796,14 @@ const BAKED=["rights","racial","religious","hall"],BPOS={},SEEN=new Set();
 function viewWalk(key,opt){
   const plan=hallPlan(key),pal=PAINT[key],baked=!!(opt&&opt.baked)||BAKED.includes(key);
   if(!baked&&FILM.manifest&&FILM.manifest.segments[key]){mountFilm(key,plan);return}
+  if(!window.Walk3D&&!window.__no3d){main.innerHTML=`<section class="stage walk" aria-label="${key==="hall"?"Entrance hall":esc(plan.e.name)+" gallery"}"><div class="view3d" id="view3d"></div></section>`;
+    const h0=location.hash;clearTimeout(viewWalk.t);viewWalk.t=setTimeout(()=>{if(!window.Walk3D){window.__no3d=true;if(location.hash===h0)render()}},7000);return}
   if(window.Walk3D&&window.Walk3D.ok){
     main.innerHTML=`<section class="stage walk" aria-label="${key==="hall"?"Entrance hall":esc(plan.e.name)+" gallery"}"><div class="view3d" id="view3d" tabindex="0" aria-label="Walk with scroll, drag or the arrow keys. Doors at the end lead to the eras."></div>
       <nav class="sr" aria-label="Doors">${plan.doors.map(d=>`<a href="#${d.go}">${esc(d.title)}</a>`).join("")}</nav><div class="lens" aria-hidden="true"></div><div class="fade" id="fade"></div><div class="wkhint mono" id="wkHint">${matchMedia("(hover: none)").matches?"Swipe up to walk · sideways to look around":"Scroll or drag to walk"}</div>
       ${key==="hall"?`<nav class="pills walkpills" aria-label="Exhibition index"><a class="pill" href="#works">Works</a><a class="pill" href="#credits">Credits</a></nav>`:""}
       ${key!=="hall"?`<a class="exitpill" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Entrance hall</a>`:""}
-      <p class="fdesc" id="fdesc"></p><aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK" hidden></span><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><p class="fc-x" id="fcX"></p>${baked?`<p class="fc-h">${matchMedia("(hover: none)").matches?"Tap or pinch to look closer":"Scroll or click to look closer"}</p>`:""}<i class="fc-rule"></i>
+      <p class="fdesc" id="fdesc"></p><aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK" hidden></span><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><p class="fc-para" id="fcX"></p>${baked?`<p class="fc-h">${matchMedia("(hover: none)").matches?"Tap or pinch to look closer":"Scroll or click to look closer"}</p>`:""}<i class="fc-rule"></i>
         <div class="fc-act two"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-btn" id="fcBack">Back to the gallery</button></div></aside></section>`;
     let roomReady;const roomP=new Promise(r=>{roomReady=r});
     const fromWork=WORKS.some(x=>x.id===PREVH&&x.era===key),fromIdx=key==="hall"&&(PREVH==="works"||PREVH==="credits");
@@ -803,9 +812,11 @@ function viewWalk(key,opt){
     const mount3=baked&&window.Walk3D.baked?window.Walk3D.baked:window.Walk3D.mount,lb=$("#loadbar");
     if(baked){lb.firstChild.style.width="4%";lb.classList.remove("done")}
     cleanup=mount3($("#view3d"),{key,plan,src:`walk/${key}/baked/`,...(()=>{const b=baked&&(fromWork||fromIdx)&&BPOS[key]||{};return{startT:b.t||0,startFocus:b.focus||null}})(),remember:v=>{BPOS[key]=v},progress:f=>{lb.firstChild.style.width=Math.max(4,f*100)+"%";$("#thBar").firstChild.style.width=Math.round(f*100)+"%"},loaded:()=>{lb.classList.add("done");roomReady()},failed:()=>{lb.classList.add("done");roomReady()},works:WORKS,eras:ERAS,label:(i,x,y,sd)=>{if(i)WL.show(i,x,y,sd);else WL.hide()},go:h=>{location.hash=h},hint:t=>{const el=$("#wkHint");if(t){el.textContent=t;el.classList.remove("gone")}else el.classList.add("gone")},fade:v=>{$("#fade").style.opacity=v},
-      card:info=>{const c=$("#fcard"),fd=$("#fdesc");if(!info){c.classList.remove("on");fd&&fd.classList.remove("on");return}
-        if(fd){fd.innerHTML=(String(info.desc||"").match(/[^.!?]+[.!?]+[”"’]?(\s+|$)/g)||[]).map((x,i)=>`<span style="--i:${i}">${esc(x)}</span>`).join("");requestAnimationFrame(()=>fd.classList.toggle("on",!!info.desc))}$("#fcK").textContent=info.kicker;$("#fcT").textContent=info.title;$("#fcA").textContent=info.artist;$("#fcD").textContent=[info.date,info.credit].filter(Boolean).join(" · ");{const x=$("#fcX");if(x){x.textContent=info.desc||"";x.scrollTop=0}}
-        const l=$("#fcLink");l.href=info.href;l.textContent=info.ph?"Read the era":"View the work";c.classList.add("on");setTimeout(()=>$("#fcBack").focus({preventScroll:true}),450)}});
+      card:(info,prep)=>{const c=$("#fcard"),fd=$("#fdesc");if(!info){c.classList.remove("on");fd&&fd.classList.remove("on");return}
+        if(c.dataset.k!==info.href){c.dataset.k=info.href;if(fd)fd.innerHTML=(String(info.desc||"").match(/[^.!?]+[.!?]+[”"’]?(\s+|$)/g)||[]).map((x,i)=>`<span style="--i:${i}">${esc(x)}</span>`).join("");$("#fcK").textContent=info.kicker;$("#fcT").textContent=info.title;$("#fcA").textContent=info.artist;$("#fcD").textContent=[info.date,info.credit].filter(Boolean).join(" · ");{const x=$("#fcX");if(x){x.textContent=info.desc||"";x.scrollTop=0}}}
+        if(prep)return;   // filled in at the start of the flight so the camera can frame the work around them; shown later
+        if(fd)requestAnimationFrame(()=>fd.classList.toggle("on",!!info.desc));{const x=$("#fcX");if(x)x.scrollTop=0}
+        const l=$("#fcLink");l.href=info.href;l.textContent=info.ph?"Read the era":"View the work";c.classList.add("on");if(!(history.state&&history.state.tc))try{history.pushState({tc:1},"")}catch(e){}setTimeout(()=>$("#fcBack").focus({preventScroll:true}),450)}});
     $("#fcBack").onclick=()=>{const w=window.Walk3D.last;w&&w.onBack&&w.onBack();$("#view3d").focus({preventScroll:true})};
     {const xp=$(".stage.walk .exitpill");if(xp)xp.onclick=e=>{const w=window.Walk3D.last;if(w&&w.leave&&w.leave("index",true))e.preventDefault()}}
     if(mount3!==window.Walk3D.baked)roomReady();
@@ -944,11 +955,12 @@ function viewEra(e){
   <div class="wall-text">${blocks(TEXT[e.id].blocks)}</div>
   <div class="grid">${ws.length?ws.map(card).join(""):Array.from({length:SLOTS_PER_ERA},(_,k)=>`<div class="card"><div class="im"><div class="ph">Frame ${k+1}<br>Artwork to be chosen</div></div></div>`).join("")}</div></section>`}
 function blocks(bs){return bs.map(b=>`<section class="tb">${b.head?`<h2>${esc(b.head)}</h2>`:""}${b.paras.map(p=>`<p>${esc(p)}</p>`).join("")}<p class="byline mono">${esc(b.by)}</p></section>`).join("")}
-function card(w){return `<a class="card" href="#${w.id}"><div class="im"><img src="${esc(w.src)}" alt="${esc(w.title)}, ${esc(w.artist)}" loading="lazy"></div><div class="meta">${esc(w.title)}<span>${esc(w.artist)}, ${esc(w.date)}</span></div></a>`}
+const thumb=w=>String(w.src).replace(/^art\//,"art/thumbs/");
+function card(w){return `<a class="card" href="#${w.id}"><div class="im"><img src="${esc(thumb(w))}" alt="${esc(w.title)}, ${esc(w.artist)}" loading="lazy"></div><div class="meta">${esc(w.title)}<span>${esc(w.artist)}, ${esc(w.date)}</span></div></a>`}
 
 /* ---------------- one artwork ---------------- */
 function viewWork(w){
-  const e=eraOf(w),paras=[w.desc||"",...String(w.caption||"").split(/\n\s*\n/)].map(x=>x.trim()).filter(Boolean).filter((x,i,a)=>!(w.desc&&i>0&&w.desc.includes(x.slice(0,40))));let k=0;const d=()=>`class="drop" style="--i:${k++}"`;
+  const e=eraOf(w),paras=(w.desc?[w.desc]:String(w.caption||"").split(/\n\s*\n/)).map(x=>x.trim()).filter(Boolean);let k=0;const d=()=>`class="drop" style="--i:${k++}"`;
   // text on the left, the work on the right; each line settles into place
   main.innerHTML=`<section class="page gut wkpage"><div class="work wk2"><div class="wk-txt">
     <a class="wk-back drop" style="--i:${k++}" href="#walk-${e.id}" id="wkBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back to the gallery</a>
@@ -1060,6 +1072,7 @@ const _render=render;render=function(){_render();reveal()};
 })();
 window.__thirdRender=render;
 window.__thirdFilm=()=>{const h=location.hash;if(h.startsWith("#baked-"))return false;const k=h.startsWith("#walk-")?h.slice(6):"hall";if(BAKED.includes(k))return false;return!!(FILM.manifest&&FILM.manifest.segments[k])};
+addEventListener("popstate",e=>{const w=window.Walk3D&&window.Walk3D.last;if(w&&w.isFocus&&w.isFocus()&&!(e.state&&e.state.tc))w.onBack()});
 addEventListener("hashchange",()=>{NAV++;Guide.stop();render();if(!["","#index","#eras"].includes(location.hash)&&!location.hash.startsWith("#walk-"))scrollTo(0,0)});
 const op=$("#opening");let entered=false;try{entered=!!sessionStorage.getItem("te:entered")}catch(e){}
 const opKeys=e=>{if(document.body.classList.contains("is-opening")&&e.target!==$("#opEnter"))e.stopImmediatePropagation()};
@@ -1270,13 +1283,15 @@ function mountBaked(el,o){
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
   const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const hitMat=keep(new THREE.MeshBasicMaterial({visible:false}));
-  let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0,slide=0,push=0,pxB=0,pyB=0,fcm={t:-1e9},reflFade=0;const ptrs=new Map(),stage=el.parentElement,texP={};
+  let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,gFly=false,greet=0,lift=0,slide=0,push=0,pxB=0,pyB=0,fcm={t:-1e9},reflFade=0,side=0;const YL=()=>el.clientWidth<el.clientHeight?1.5708:1.1;const ptrs=new Map(),stage=el.parentElement,texP={};
+  if(!o.startT&&!o.startFocus&&o.key&&o.key!=="hall"&&el.clientWidth>el.clientHeight*1.1){greet=window.__greetYaw!=null?window.__greetYaw:.3;yaw=yawT=greet}   // arrive looking a little toward the room title, then straighten on the first step
   // phones and portrait tablets: the card docks at the bottom (matches the CSS)
   const cardLow=()=>el.clientWidth<=720||(el.clientWidth<el.clientHeight&&el.clientWidth<=1100);
   // the room fades up once it has arrived, never a half-built room
   renderer.domElement.style.opacity="0";renderer.domElement.style.transition="opacity .8s ease";
-  let RC=el.getBoundingClientRect(),CW=el.clientWidth,CH=el.clientHeight,lastPtr=null,sv=0;
-  function size(){const w=el.clientWidth,h=el.clientHeight;RC=el.getBoundingClientRect();CW=w;CH=h;renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w<h?72:w<900?62:56;camera.fov=baseFov/zf;camera.updateProjectionMatrix();fitDoors()}
+  let RC=el.getBoundingClientRect(),CW=el.clientWidth,CH=el.clientHeight,lastPtr=null,sv=0,dirty=40;
+  function poke(){dirty=Math.max(dirty,3)}
+  function size(){const w=el.clientWidth,h=el.clientHeight;RC=el.getBoundingClientRect();CW=w;CH=h;poke();renderer.setSize(w,h,false);camera.aspect=w/h;baseFov=w<h?72:w<900?62:56;camera.fov=baseFov/zf;camera.updateProjectionMatrix();fitDoors()}
   // on a tall screen the walk stops early enough that all three doors and their signs fit across it
   function fitDoors(){if(!meta)return;const w=el.clientWidth,h=el.clientHeight;let tm=tMaxM;
     if(w<h&&meta.doors&&meta.doors.length){const ext=Math.max(...meta.doors.map(d=>Math.abs(d.center[0])+Math.max(d.size[0]/2,.875)))+.15,th=Math.tan(THREE.MathUtils.degToRad(baseFov)/2)*w/h;tm=Math.max(tMaxM-6,Math.min(tMaxM,L-ext/th))}
@@ -1286,7 +1301,7 @@ function mountBaked(el,o){
   Promise.all([fetch(src+"meta.json").then(r=>r.json()),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/libs/meshopt_decoder.module.js")]).then(([m,{GLTFLoader},{MeshoptDecoder}])=>{
     if(!alive)return;meta=m;W=m.W||W;L=m.L||L;tMaxM=tMax=m.TMAX||tMax;fitDoors();
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(src+"room.glb",g=>{if(!alive)return;
-      const blank=keep(new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1));blank.colorSpace=THREE.SRGBColorSpace;blank.needsUpdate=true;
+      const blank=keep(new THREE.DataTexture(new Uint8Array([58,59,62,255]),1,1));blank.colorSpace=THREE.SRGBColorSpace;blank.needsUpdate=true;
       g.scene.traverse(ob=>{if(!ob.isMesh)return;const name=(ob.name||"")+" "+(ob.parent&&ob.parent.name||""),old=ob.material,tex=old&&old.map;
         if(tex){tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=aniso}
         if(/door-/.test(name)){ob.material=hitMat;return}
@@ -1295,7 +1310,7 @@ function mountBaked(el,o){
           const mat=keep(new THREE.MeshBasicMaterial({color:"#ffffff",map:blank,lightMap:lt||null,lightMapIntensity:Math.PI,toneMapped:false}));ob.material=mat;
           // the picture light as baked, lifted: the works read at their own brightness, still brightest under the lamp
           mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("lightMapTexel.rgb * lightMapIntensity * RECIPROCAL_PI","min(vec3(1.0),lightMapTexel.rgb*1.25+0.18)")};mat.customProgramCacheKey=()=>"art-lm";
-          if(w)texP[w.id]=new Promise(res=>{const put=at=>{if(alive){at.flipY=false;at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=aniso;at.needsUpdate=true;mat.map=keep(at);try{renderer.initTexture(at)}catch(e){}}res()},plain=()=>new THREE.TextureLoader().load(w.src,put,undefined,res);
+          if(w)texP[w.id]=new Promise(res=>{const put=at=>{if(alive){at.flipY=false;at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=aniso;at.needsUpdate=true;mat.map=keep(at);try{renderer.initTexture(at)}catch(e){}poke()}res()},plain=()=>new THREE.TextureLoader().load(w.src,put,undefined,res);
             if(window.createImageBitmap&&THREE.ImageBitmapLoader){try{new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha:"none"}).load(w.src,bmp=>put(new THREE.Texture(bmp)),undefined,plain)}catch(e){plain()}}else plain()});
           return}
         const mat=keep(new THREE.MeshBasicMaterial({map:tex||null,color:tex?"#ffffff":(old&&old.color?old.color:"#222"),toneMapped:false}));
@@ -1319,21 +1334,26 @@ function mountBaked(el,o){
         const sign=new THREE.Mesh(keep(new THREE.PlaneGeometry(1.75,.75)),keep(new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,map:keep(canvasTex(1.75,.75,(g,cw,ch)=>{g.textAlign="center";
           g.fillStyle="#9aa0a6";g.font=`600 ${ch*.11}px "Libre Franklin"`;const lab=String(d.label||"").toUpperCase(),wsp=ch*.02;let tw=0;for(const c of lab)tw+=g.measureText(c).width+wsp;g.textAlign="left";spaced(g,lab,cw/2-tw/2,ch*.2,wsp);g.textAlign="center";
           g.fillStyle="#eef0f2";g.font=`600 ${ch*.25}px "Source Serif 4"`;g.fillText(d.title||"",cw/2,ch*.5);
-          if(d.sub){g.fillStyle="#b4b9bf";const mx=cw*.92;let fs=ch*.17;const f=()=>{g.font=`600 ${fs}px "Source Serif 4"`};f();while(g.measureText(d.sub).width>mx&&fs>ch*.13){fs*=.95;f()}
+          if(d.sub){g.fillStyle="#c9ccd1";const mx=cw*.92;let fs=ch*.17;const f=()=>{g.font=`600 ${fs}px "Source Serif 4"`};f();while(g.measureText(d.sub).width>mx&&fs>ch*.155){fs*=.97;f()}
             if(g.measureText(d.sub).width<=mx)g.fillText(d.sub,cw/2,ch*.76);
             else{const w=d.sub.split(" ");let cut=1,bd=1e9;for(let i=1;i<w.length;i++){const m=Math.max(g.measureText(w.slice(0,i).join(" ")).width,g.measureText(w.slice(i).join(" ")).width);if(m<bd){bd=m;cut=i}}
               g.fillText(w.slice(0,cut).join(" "),cw/2,ch*.72);g.fillText(w.slice(cut).join(" "),cw/2,ch*.9)}}},renderer))})));
-        sign.position.set(d.center[0],d.center[1]+d.size[1]/2+.55,d.center[2]+.03);sign.userData.door=d.go;scene.add(sign);clickables.push(sign)}});
+        sign.position.set(d.center[0],d.center[1]+d.size[1]/2+.55,d.center[2]+.03);sign.userData.door=d.go;scene.add(sign);clickables.push(sign)}poke()});
       ready=true;
       // back from a work page: hold the reveal until that work's own image is on its wall (never an empty frame)
-      const fin=()=>{if(fin.d||!alive)return;fin.d=1;renderer.domElement.style.opacity="1";o.loaded&&o.loaded()};
-      if(o.startFocus&&texP[o.startFocus])Promise.race([texP[o.startFocus],new Promise(x=>setTimeout(x,3000))]).then(fin);else fin()},
+      const fin=()=>{if(fin.d||!alive)return;fin.d=1;poke();renderer.domElement.style.opacity="1";o.loaded&&o.loaded()};
+      if(o.startFocus&&texP[o.startFocus])Promise.race([texP[o.startFocus],new Promise(x=>setTimeout(x,3000))]).then(fin);
+      else{const near=arts.slice().sort((a,b)=>Math.abs(a.z+t)-Math.abs(b.z+t)).slice(0,3).map(a=>texP[a.go]).filter(Boolean);
+        if(near.length)Promise.race([Promise.all(near),new Promise(x=>setTimeout(x,1500))]).then(fin);else fin()}},
       ev=>{const tot=(meta&&meta.glbBytes)||ev.total;if(tot&&o.progress)o.progress(Math.min(1,ev.loaded/tot))},()=>{renderer.domElement.style.opacity="1";o.failed&&o.failed()})}).catch(()=>{renderer.domElement.style.opacity="1";o.failed&&o.failed()});
-  let lastNow=0,seen=0,slow=0,warm=0,qi=0;const QPR=[...new Set([PR,Math.min(PR,1.25),1])];
-  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(lastNow&&now-lastNow<12.5)return;
-    const raw=lastNow?(now-lastNow)/1000:1/60;lastNow=now;const dt=Math.min(raw,.05);
-    if(ready&&!document.hidden&&raw<.25&&++warm>60&&!window.__fixedQ){seen++;if(raw>.0215)slow++;
-      if(seen>=90){if(slow>=8){if(qi<QPR.length-1){qi++;renderer.setPixelRatio(QPR[qi])}else if(reflObj&&reflObj.visible&&!reflFade)reflFade=1}seen=slow=0}}
+  let lastNow=0,lastRaf=0,seen=0,slow=0,warm=0,qi=0,dispI=0,sig="",drew=false;const rafD=[],QPR=[...new Set([PR,Math.min(PR,1.25),1])];
+  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);
+    // the display's own refresh interval, measured once; only 110 Hz+ screens draw every other refresh (a steady 60/72)
+    if(lastRaf&&rafD.length<40)rafD.push(now-lastRaf);lastRaf=now;if(!dispI&&rafD.length>=40)dispI=[...rafD].sort((a,b)=>a-b)[20];
+    const cap=dispI>0&&dispI<9;if(cap&&lastNow&&now-lastNow<dispI*1.5)return;
+    const raw=lastNow?(now-lastNow)/1000:1/60;lastNow=now;const dt=Math.min(raw,.05),expect=(cap?2*dispI:(dispI||16.7))/1000;
+    if(ready&&drew&&!document.hidden&&raw<.25&&dispI&&++warm>60&&!window.__fixedQ){seen++;if(raw>expect*1.35+.002)slow++;
+      if(seen>=90){if(slow>=8){if(qi<QPR.length-1){qi++;renderer.setPixelRatio(QPR[qi]);poke()}else if(reflObj&&reflObj.visible&&!reflFade)reflFade=1}seen=slow=0}}
     // a slow machine loses the floor reflection gradually, never with a pop
     if(reflFade&&reflObj){const u=reflObj.material.uniforms.amount;u.value=Math.max(0,u.value-dt*.6);if(u.value<=0){reflObj.visible=false;reflFade=0}}
     if(!focus||focus.back){zfT=1;pxT=0;pyT=0;pxB=0;pyB=0}const ek=Math.min(1,dt*7);zf+=(zfT-zf)*ek;px+=(pxT-px)*ek;py+=(pyT-py)*ek;
@@ -1347,26 +1367,32 @@ function mountBaked(el,o){
         const w=drag?18:8,x=w*dt,ex=1/(1+x+.48*x*x+.235*x*x*x),c=t-tT,tmp=(sv+w*c)*dt;sv=(sv-w*tmp)*ex;t=tT+(c+tmp)*ex}
       if(t>=tMax){t=tMax;tT=Math.min(tT,tMax);vel=0;sv=0;auto=false}if(t<0){t=0;tT=Math.max(tT,0);vel=0;sv=0}
       {const ae=ready&&t>=tMax-.15;if(ae!==atEnd){atEnd=ae;o.hint(ae?"Choose a door":"")}}}
+    if(greet&&(t>.35||focus)){if(yawT===greet)yawT=0;greet=0}
     yaw+=(yawT-yaw)*Math.min(1,dt*3);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
-      {const now=performance.now();if(now-fcm.t>300){const c=stage.querySelector(".fcard.on");const fd=stage.querySelector(".fdesc.on");fcm={t:now,on:!!c,low:cardLow(),ch:c?c.offsetHeight:0,cl:c?c.getBoundingClientRect().left-el.getBoundingClientRect().left:0,dl:fd&&fd.offsetWidth?fd.getBoundingClientRect().right-el.getBoundingClientRect().left:0,H:el.clientHeight,Wd:el.clientWidth}}   // card size read a few times a second, not every frame
+      if(!focus.back&&!focus.prep&&alive){focus.prep=1;o.card(focus.art.info,true);fcm.t=-1e9}
+      if(focus.cardDue&&!focus.back&&focus.p>=.57&&alive){focus.cardDue=false;o.card(focus.art.info)}
+      {const now=performance.now();if(now-fcm.t>300){const c=stage.querySelector(".fcard");const fd=focus.art.info&&focus.art.info.desc?stage.querySelector(".fdesc"):null;fcm={t:now,on:!!c,low:cardLow(),ch:c?c.offsetHeight:0,cl:c?c.getBoundingClientRect().left-el.getBoundingClientRect().left:0,dl:fd&&fd.offsetWidth?fd.getBoundingClientRect().right-el.getBoundingClientRect().left:0,H:el.clientHeight,Wd:el.clientWidth}}   // card size read a few times a second, not every frame
         const fc=!focus.back&&zfT<=1.001&&fcm.on,a=focus.art;let lt=0,st=0,pu=focus.back?0:push;
         if(fc){const H=fcm.H,Wd=fcm.Wd,fv=H/2/Math.tan(halfV());
           if(fcm.low){const ch=fcm.ch,band=Math.max(140,H-ch-40);lt=-Math.atan(ch/2/fv);pu=Math.min(1.2,Math.max(0,(a.h+.16)*fv/(band*Math.cos(lt)**2)-2.04))}
           else{const cl=fcm.cl,fh=Wd/2/Math.tan(halfH()),half=(a.w+.3)/2/2.04*fh,need=Wd/2+half+16-cl;
             if(fcm.dl>0){const band=cl-fcm.dl;pu=Math.min(1.2,Math.max(0,(a.w+.56)*fh/Math.max(160,band-48)-2.04));const dx=(fcm.dl+cl)/2-Wd/2;st=Math.atan(dx/fh)}else if(need>0)st=-Math.atan(Math.max(0,Math.min(need,Wd/2-half-16))/fh)}}
-        const k=Math.min(1,dt*4);lift+=(lt-lift)*k;slide+=(st-slide)*k;push+=(pu-push)*k}
-      camera.position.set((focus.to.x-focus.art.s*push)*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));
+        if(!focus.back){const k=Math.min(1,dt*4);lift+=(lt-lift)*k;slide+=(st-slide)*k;push+=(pu-push)*k}}   // on the way back the framing rides out with the flight instead of unwinding first
+      camera.position.set(THREE.MathUtils.lerp(focus.sx||0,focus.to.x-focus.art.s*push,dir),EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));
       camera.rotation.set((py+lift)*dir,THREE.MathUtils.lerp(yaw,focus.to.ry,dir)+(px+slide)*dir,0);
-      if(focus.back&&focus.p>=1)focus=null}
-    else{camera.position.set(0,EYE,-t);camera.rotation.set(0,yaw,0)}
+      if(focus.back&&focus.p>=1){focus=null;lift=slide=push=0}}
+    else{camera.position.set(side,EYE,-t);camera.rotation.set(0,yaw,0)}
+    {const tall=CW<CH,k=tall?Math.min(1,Math.max(0,(Math.abs(yaw)-.55)/.55)):0,sT=focus?side:Math.sign(yaw)*k*1.9;side+=(sT-side)*Math.min(1,dt*3)}
     if(o.label){let best=null,bd=CW<CH?14:8,bx=0,by=0;
       if(!focus&&!leaving)for(const a of arts){const dz=camera.position.z-a.z;if(dz<=1.4||dz>=bd)continue;LV.set(a.x,a.y-a.h/2-.32,a.z).project(camera);
         if(LV.z<1&&Math.abs(LV.x)<.9){bd=dz;best=a;bx=LV.x;by=LV.y}}
       if(best)o.label(best.info,(bx+1)/2*CW,(1-by)/2*CH+6,0);else o.label(null)}
     // hover test once per frame, not on every mouse event
     if(lastPtr){const e=lastPtr;lastPtr=null;if(!focus){const u=pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null}}
-    renderer.render(scene,camera)}
+    // draw only when something on screen can have changed (saves the laptop's GPU, fan and battery while a visitor reads or listens)
+    {const P=camera.position,Rr=camera.rotation,s2=P.x.toFixed(4)+","+P.z.toFixed(4)+","+Rr.x.toFixed(5)+","+Rr.y.toFixed(5)+","+camera.fov.toFixed(3);if(s2!==sig){sig=s2;dirty=Math.max(dirty,2)}}
+    if(reflFade||leaving)dirty=Math.max(dirty,1);drew=dirty>0;if(drew){dirty--;renderer.render(scene,camera)}}
   raf=requestAnimationFrame(loop);
   const stopAuto=()=>{auto=false;if(!atEnd)o.hint("")};
   const nudge=v=>{if(leaving)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,tT+v))};
@@ -1380,12 +1406,13 @@ function mountBaked(el,o){
   const ndcOf=(x,y)=>{const r=RC;return[(x-r.left)/r.width*2-1,-((y-r.top)/r.height*2-1)]};
   // one scroll gesture that has zoomed only zooms back out to the close-up and stops; a fresh gesture at the close-up steps back.
   // a gesture that began while walking (trackpad momentum) never zooms or steps back
-  const onWheel=e=>{e.preventDefault();if(leaving)return;const now=performance.now();if(now-lastWheel>700){gZoomed=false;gStale=false}lastWheel=now;
+  const onWheel=e=>{e.preventDefault();if(leaving)return;const now=e.timeStamp>0?e.timeStamp:performance.now();if(now-lastWheel>700){gZoomed=false;gStale=false;gFly=false}lastWheel=now;
     if(!focus){gStale=true;const d=(e.deltaY||e.deltaX)*(e.deltaMode===1?33:e.deltaMode===2?CH:1);nudge(Math.max(-120,Math.min(120,d))*.006);return}
-    if(focus.back||focus.p<1||gStale){gStale=true;return}
+    if(focus.back||gStale){gStale=true;return}
+    if(focus.p<.85){gFly=true;return}
     if(zfT>1.001)gZoomed=true;const[nx,ny]=ndcOf(e.clientX,e.clientY);
-    if(e.deltaY>0&&zfT<=1.001){if(!gZoomed&&now-zoomOutAt>450&&Math.abs(e.deltaY)>4)unfocus();return}
-    zoomAt(zfT*Math.exp(-e.deltaY*.0022),nx,ny);if(zfT>1.001)gZoomed=true};
+    if(e.deltaY>0&&zfT<=1.001){if(!gZoomed&&!gFly&&now-zoomOutAt>450&&Math.abs(e.deltaY)>4)unfocus();return}
+    zoomAt(zfT*Math.exp(-e.deltaY*.0022),nx,ny);if(zfT>1.001)gZoomed=true;else zoomOutAt=now};
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
   const pick=e=>{const r=RC;ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<16?h.object.userData:null};
   const onDown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch(_){}
@@ -1398,28 +1425,28 @@ function mountBaked(el,o){
       if(zfT>1.01&&moved>=6){const k=2*halfV()/el.clientHeight/zf;pxT=drag.px+ddx*k;pyT=drag.py+ddy*k;clampPan()}return}
     if(leaving||ptrs.size>1)return;
     const dx=e.clientX-drag.x,dy0=e.clientY-drag.y;if(!drag.axis&&Math.hypot(dx,dy0)>10)drag.axis=Math.abs(dx)>Math.abs(dy0)*1.2?"x":"y";
-    if(drag.axis==="x"){moved=Math.max(moved,Math.abs(dx));stopAuto();yawT=Math.max(-1.1,Math.min(1.1,drag.yaw+dx*.004));return}
+    if(drag.axis==="x"){moved=Math.max(moved,Math.abs(dx));stopAuto();yawT=Math.max(-YL(),Math.min(YL(),drag.yaw+dx*.004));return}
     const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,drag.t-dy*.02))};
   const onUp=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
     const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;
     if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
-  function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,fromT:t,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},800)}
-  function unfocus(){if(!focus||focus.back)return;zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
-  o.onBack=unfocus;
+  function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,sx:side,fromT:t,cardDue:true,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}}}
+  function unfocus(){if(!focus||focus.back)return;if(history.state&&history.state.tc)try{history.back()}catch(e){}zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
+  o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);
   function leave(h,near){if(leaving)return;stopAuto();if(h==="index"||h.startsWith("walk-"))leaving={go:h,from:t,to:near?t+1.8:L+.6};else{alive=false;o.go(h)}}
   o.leave=(h,near)=>{if(!ready||leaving||!alive)return false;leave(h,near);return true};
   const onKey=e=>{if(focus){if(e.key==="Escape"||e.key==="ArrowDown"||e.key==="Backspace"){e.preventDefault();unfocus()}return}
     if(leaving)return;if(e.key==="ArrowUp"||e.key==="w"){e.preventDefault();nudge(.9)}else if(e.key==="ArrowDown"||e.key==="s"){e.preventDefault();nudge(-.9)}
-    else if(e.key==="ArrowLeft"){yawT=Math.min(1.1,yawT+.25)}else if(e.key==="ArrowRight"){yawT=Math.max(-1.1,yawT-.25)}else if(e.key===" "){e.preventDefault();auto=!auto;o.hint("")}};
+    else if(e.key==="ArrowLeft"){yawT=Math.min(YL(),yawT+.25)}else if(e.key==="ArrowRight"){yawT=Math.max(-YL(),yawT-.25)}else if(e.key===" "){e.preventDefault();auto=!auto;o.hint("")}};
   const onDocKey=e=>{if(focus&&!focus.back&&e.key==="Escape"){e.preventDefault();unfocus();el.focus({preventScroll:true})}};document.addEventListener("keydown",onDocKey);
   el.addEventListener("wheel",onWheel,{passive:false});el.addEventListener("pointerdown",onDown);el.addEventListener("pointermove",onMove);el.addEventListener("pointerup",onUp);el.addEventListener("pointercancel",onUp);el.addEventListener("keydown",onKey);
-  el.focus({preventScroll:true});window.Walk3D.last=o;el.__bk={camera,scene,renderer,set:v=>{auto=false;vel=0;sv=0;t=tT=v},enter:k=>arts[k]&&enter(arts[k])};
+  el.focus({preventScroll:true});window.Walk3D.last=o;el.__bk={camera,scene,renderer,set:v=>{auto=false;vel=0;sv=0;t=tT=v},enter:k=>arts[k]&&enter(arts[k]),st:()=>({p:focus?focus.p:-1,back:!!(focus&&focus.back),zf:zfT,t})};
   return()=>{o.remember&&o.remember(leaving?{t:0}:{t:focus?focus.fromT:t,focus:focus&&!focus.back?focus.art.go:null});alive=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onDocKey);ro.disconnect();
     scene.traverse(m=>{if(m.geometry)m.geometry.dispose();const mm=m.material;if(mm){if(mm.map)mm.map.dispose();if(mm.lightMap)mm.lightMap.dispose();mm.dispose&&mm.dispose()}});
     disposables.forEach(d=>d&&d.dispose&&d.dispose());renderer.dispose();renderer.domElement.remove()};
 }
 window.Walk3D={ok:hasGL,mount,baked:mountBaked};
-if(hasGL&&(location.hash===""||location.hash==="#index"||location.hash.startsWith("#walk-")||location.hash.startsWith("#baked-"))&&window.__thirdRender&&!(window.__thirdFilm&&window.__thirdFilm()))window.__thirdRender();
+if((location.hash===""||location.hash==="#index"||location.hash.startsWith("#walk-")||location.hash.startsWith("#baked-"))&&window.__thirdRender&&!(window.__thirdFilm&&window.__thirdFilm()))window.__thirdRender();
 </script>
 </body>
 </html>
