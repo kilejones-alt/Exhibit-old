@@ -446,6 +446,11 @@ body.walking main{min-height:0}
 .walkpills .pill:hover{border-color:#fff;color:#fff}
 body.looking .walkpills{opacity:0;pointer-events:none}
 .walk .wkhint{bottom:calc(62px + env(safe-area-inset-bottom,0px));color:#eceef0;background:rgba(14,15,17,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 16px}
+/* over the live 3D view nothing blurs what lies behind it: a backdrop blur is redone every frame and makes walking stutter on laptops. Solid tints instead */
+body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,.walk .wkhint,body.walking .guidechip,.stage.walk .fcard{-webkit-backdrop-filter:none;backdrop-filter:none}
+.stage.walk .wlabel{background:rgba(14,15,17,.84)}.stage.walk .exitpill{background:rgba(14,15,17,.8)}.walkpills .pill{background:rgba(14,15,17,.76)}
+.walk .wkhint{background:rgba(14,15,17,.8)}body.walking .guidechip{background:rgba(14,15,17,.82)}
+.stage.walk .fcard{background:linear-gradient(160deg,rgba(24,25,28,.94),rgba(12,13,15,.97))}body.walking .player{background:color-mix(in srgb,var(--bg) 97%,transparent)}
 
 /* opening */
 .opening{position:fixed;inset:0;z-index:200;background:#060607;display:grid;place-items:center;text-align:center;color:#eceef0;transition:opacity .9s ease;padding:24px}
@@ -954,7 +959,7 @@ function viewCredits(){
     <div><span class="mono muted">Exhibition</span><span>The Third Era: Antizionism and the History of Jew-Hatred</span></div>
     <div><span class="mono muted">Presented by</span><span>STOP AZ</span></div>
     <div><span class="mono muted">Curators</span><span>Dr. Naya Lekht<br>Kile Jones</span></div>
-    <div><span class="mono muted">Works courtesy of</span><span>${cols.map(esc).join("<br>")}</span></div>
+    <div><span class="mono muted">Collections</span><span>${cols.map(esc).join("<br>")}</span></div>
     ${music?`<div><span class="mono muted">Music</span><span class="mlist">${music}</span></div>`:""}
     <div><span class="mono muted">Typefaces</span><span>Source Serif 4 and Libre Franklin</span></div>
   </div>${endPills()}</section>`}
@@ -990,7 +995,7 @@ const _render=render;render=function(){_render();reveal()};
 /* ---------------- background music: quiet piano, fades in on the first touch, crossfades between pieces ---------------- */
 (function music(){
   const el=document.getElementById("player");let list=[],order=[],idx=0,ctx=null,cur=null,on=false,started=false;
-  const VOL=.32,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
+  const VOL=.9,FADE=3.5,muted=()=>{try{return localStorage.getItem("te:music")==="off"}catch(e){return false}},setMuted=v=>{try{localStorage.setItem("te:music",v?"off":"on")}catch(e){}};
   fetch("music/playlist.json").then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.tracks||!j.tracks.length)return;list=j.tracks;window.MUSIC=list;
     const lead=list.map((t,i)=>t.first?i:-1).filter(i=>i>=0),rest=list.map((_,i)=>i).filter(i=>!list[i].first);
     for(let i=rest.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[rest[i],rest[k]]=[rest[k],rest[i]]}order=[...lead,...rest];
@@ -1240,7 +1245,7 @@ function mountBaked(el,o){
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
   const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const hitMat=keep(new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-  let t=o.startT||0,pt=t,tT=t,vel=0,auto=!o.startT&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0,slide=0,push=0,pxB=0,pyB=0;const ptrs=new Map(),stage=el.parentElement,texP={};
+  let t=o.startT||0,pt=t,tT=t,vel=0,auto=!o.startT&&!matchMedia("(prefers-reduced-motion: reduce)").matches,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,lift=0,slide=0,push=0,pxB=0,pyB=0,fcm={t:-1e9};const ptrs=new Map(),stage=el.parentElement,texP={};
   // phones and portrait tablets: the card docks at the bottom (matches the CSS)
   const cardLow=()=>el.clientWidth<=720||(el.clientWidth<el.clientHeight&&el.clientWidth<=1100);
   // the room fades up once it has arrived, never a half-built room
@@ -1263,7 +1268,8 @@ function mountBaked(el,o){
           const mat=keep(new THREE.MeshBasicMaterial({color:"#ffffff",lightMap:lt||null,lightMapIntensity:Math.PI,toneMapped:false}));ob.material=mat;
           // the picture light as baked, lifted: the works read at their own brightness, still brightest under the lamp
           mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("lightMapTexel.rgb * lightMapIntensity * RECIPROCAL_PI","min(vec3(1.0),lightMapTexel.rgb*1.25+0.18)")};mat.customProgramCacheKey=()=>"art-lm";
-          if(w)texP[w.id]=new Promise(res=>new THREE.TextureLoader().load(w.src,at=>{if(alive){at.flipY=false;at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=aniso;mat.map=keep(at);mat.needsUpdate=true}res()},undefined,res));
+          if(w)texP[w.id]=new Promise(res=>{const put=at=>{if(alive){at.flipY=false;at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=aniso;at.needsUpdate=true;mat.map=keep(at);mat.needsUpdate=true}res()},plain=()=>new THREE.TextureLoader().load(w.src,put,undefined,res);
+            if(window.createImageBitmap&&THREE.ImageBitmapLoader){try{new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha:"none"}).load(w.src,bmp=>put(new THREE.Texture(bmp)),undefined,plain)}catch(e){plain()}}else plain()});
           return}
         const mat=keep(new THREE.MeshBasicMaterial({map:tex||null,color:tex?"#ffffff":(old&&old.color?old.color:"#222"),toneMapped:false}));
         ob.material=mat;if(old)old.dispose()});
@@ -1305,10 +1311,11 @@ function mountBaked(el,o){
       if(t>=tMax){t=tMax;tT=Math.min(tT,tMax);vel=0;if(auto){auto=false;o.hint("Choose a door")}}if(t<0){t=0;tT=Math.max(tT,0);vel=0}}
     yaw+=(yawT-yaw)*Math.min(1,dt*3);
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
-      {const fc=!focus.back&&zfT<=1.001?stage.querySelector(".fcard.on"):null,a=focus.art;let lt=0,st=0,pu=focus.back?0:push;
-        if(fc){const H=el.clientHeight,Wd=el.clientWidth,fv=H/2/Math.tan(halfV());
-          if(cardLow()){const ch=fc.offsetHeight,band=Math.max(140,H-ch-40);lt=-Math.atan(ch/2/fv);pu=Math.min(1.2,Math.max(0,(a.h+.16)*fv/(band*Math.cos(lt)**2)-2.04))}
-          else{const cl=fc.getBoundingClientRect().left-el.getBoundingClientRect().left,fh=Wd/2/Math.tan(halfH()),half=(a.w+.3)/2/2.04*fh,need=Wd/2+half+16-cl;
+      {const now=performance.now();if(now-fcm.t>300){const c=stage.querySelector(".fcard.on");fcm={t:now,on:!!c,low:cardLow(),ch:c?c.offsetHeight:0,cl:c?c.getBoundingClientRect().left-el.getBoundingClientRect().left:0,H:el.clientHeight,Wd:el.clientWidth}}   // card size read a few times a second, not every frame
+        const fc=!focus.back&&zfT<=1.001&&fcm.on,a=focus.art;let lt=0,st=0,pu=focus.back?0:push;
+        if(fc){const H=fcm.H,Wd=fcm.Wd,fv=H/2/Math.tan(halfV());
+          if(fcm.low){const ch=fcm.ch,band=Math.max(140,H-ch-40);lt=-Math.atan(ch/2/fv);pu=Math.min(1.2,Math.max(0,(a.h+.16)*fv/(band*Math.cos(lt)**2)-2.04))}
+          else{const cl=fcm.cl,fh=Wd/2/Math.tan(halfH()),half=(a.w+.3)/2/2.04*fh,need=Wd/2+half+16-cl;
             if(need>0)st=-Math.atan(Math.max(0,Math.min(need,Wd/2-half-16))/fh)}}
         const k=Math.min(1,dt*4);lift+=(lt-lift)*k;slide+=(st-slide)*k;push+=(pu-push)*k}
       camera.position.set((focus.to.x-focus.art.s*push)*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));
@@ -1346,7 +1353,6 @@ function mountBaked(el,o){
     drag={x:e.clientX,y:e.clientY,t:tT,yaw:yawT,axis:null,px:pxT,py:pyT};moved=0};
   const onMove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],[nx,ny]=ndcOf((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,nx,ny);return}
-    const r=el.getBoundingClientRect();if(e.pointerType==="mouse"&&!drag)yawT=-((e.clientX-r.left)/r.width-.5)*.16;
     if(!drag){const u=focus?null:pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null;return}
     if(focus){if(focus.back)return;const ddx=e.clientX-drag.x,ddy=e.clientY-drag.y;moved=Math.max(moved,Math.hypot(ddx,ddy));
       if(zfT>1.01&&moved>=6){const k=2*halfV()/el.clientHeight/zf;pxT=drag.px+ddx*k;pyT=drag.py+ddy*k;clampPan()}return}
