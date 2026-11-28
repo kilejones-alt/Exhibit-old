@@ -336,6 +336,9 @@ body:has(.fcard.on) .player{opacity:0!important;pointer-events:none}
 @media (max-width:720px),(orientation:portrait) and (max-width:1100px){.fcard{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));right:14px;left:14px;width:auto;transform:none;padding:22px 22px 18px}.fcard h2{font-size:24px}body:has(.fcard.on) .exitpill,body:has(.fcard.on) .guidechip{opacity:0!important;pointer-events:none}}
 @media (orientation:portrait) and (min-width:721px) and (max-width:1100px){.fcard{left:50%;right:auto;width:min(560px,calc(100% - 28px));transform:translateX(-50%)}}
 .guidechip{transition:opacity .5s ease}
+/* a visitor who has only scrolled has given the browser no tap yet, so sound waits; one tap here starts it */
+.soundpill{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 15px 0 12px;border-radius:999px;background:rgba(14,15,17,.82);color:#f3f4f5;border:1px solid rgba(255,255,255,.18);font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.soundpill svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none}
 
 .lens{position:absolute;inset:0;z-index:2;pointer-events:none;
   background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(20,22,26,.12) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.75;mix-blend-mode:multiply}
@@ -535,7 +538,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 <div class="opening" id="opening" hidden><div class="op-in"><span class="op-k">A STOP AZ Exhibition</span><h1>The Third Era</h1><p>Antizionism and the History of Jew-Hatred</p><button class="op-enter" id="opEnter">Enter</button></div></div>
 <div class="loadbar done" id="loadbar" aria-hidden="true"><b></b></div>
 <div class="threshold" id="threshold" aria-hidden="true"><div class="th-in"><span class="th-k" id="thK"></span><h2 id="thT"></h2><p id="thS"></p><i class="th-bar" id="thBar"><b></b></i></div></div>
-<button class="guidechip" id="guideChip" hidden><span class="gc-dot"></span><span>Audio guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button class="soundpill" id="soundPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Sound on</button><button class="guidechip" id="guideChip" hidden><span class="gc-dot"></span><span>Audio guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
 
 <div class="scrim" id="scrim"></div>
@@ -1064,6 +1067,11 @@ if(!entered&&(location.hash===""||location.hash==="#index")){op.hidden=false;doc
   requestAnimationFrame(()=>requestAnimationFrame(()=>{op.classList.add("show");$("#opEnter").focus({preventScroll:true})}));
   $("#opEnter").addEventListener("click",()=>{try{sessionStorage.setItem("te:entered","1")}catch(e){}op.classList.add("leave");main.inert=false;removeEventListener("keydown",opKeys,true);document.body.classList.remove("is-opening");Guide.kick();const f=main.querySelector("#filmcv,#view3d");f&&f.focus({preventScroll:true});setTimeout(()=>{op.hidden=true},1000)})}
 render();
+// sound needs one tap: if the visitor arrived without one (a direct link to a room, a reload), offer it
+{const sp=$("#soundPill"),ua=navigator.userActivation;
+  const check=()=>{sp.hidden=!(ua&&!ua.hasBeenActive&&!document.body.classList.contains("is-opening")&&document.body.classList.contains("walking"))};
+  if(ua){setTimeout(check,1500);addEventListener("hashchange",()=>setTimeout(check,300));["pointerup","keydown"].forEach(t=>addEventListener(t,()=>{sp.hidden=true},{capture:true,passive:true}))}
+  sp.addEventListener("click",()=>{sp.hidden=true})}
 })();
 </script>
 
