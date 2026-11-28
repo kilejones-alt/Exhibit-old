@@ -389,6 +389,13 @@ figure.epigraph blockquote{margin:0;font-family:var(--display);font-weight:500;f
   opacity:0;pointer-events:none;transition:opacity 1.1s ease;background:radial-gradient(ellipse 80% 90% at 42% 50%,rgba(16,17,19,.78),rgba(10,10,12,.94))}
 .zoomart.on{opacity:1}
 .zoomart.on .zpan{pointer-events:auto}
+.wlabel{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:grid;gap:3px;max-width:min(260px,64vw);padding:10px 13px 11px;
+  background:rgba(14,15,17,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);color:#f3f4f5;opacity:0;transition:opacity .45s ease;will-change:transform}
+.wlabel.on{opacity:1}
+.wl-a{font-family:var(--mono);font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#aab0b7}
+.wl-t{font-family:var(--display);font-weight:600;font-size:15px;line-height:1.25;text-wrap:balance}
+.wl-d{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:#8d9298}
+body.looking .wlabel,body.crossing .wlabel{opacity:0}
 .zframe{max-width:100%;max-height:100%;display:flex;min-height:0;overflow:hidden;box-shadow:0 50px 90px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
 .zframe img{display:block;max-width:100%;max-height:calc(85vh - 60px);width:auto;height:auto;object-fit:contain;transform-origin:50% 45%}
 .zoomart.on .zframe img{animation:drift 7s cubic-bezier(.25,.1,.25,1) forwards}
@@ -602,6 +609,14 @@ const Guide=(()=>{let map=null,cur=null;const chip=$("#guideChip");
   chip.addEventListener("click",stop);
   return{room:k=>{if(map&&map.rooms&&map.rooms[k])play(map.rooms[k]);else stop()},work:id=>{if(map&&map.works&&map.works[id])play(map.works[id])},stop}})();
 
+/* a museum label for the nearest work, sharp at any screen size; one at a time, under the frame */
+function wallLabel(root){const el=document.createElement("div");el.className="wlabel";el.setAttribute("aria-hidden","true");
+  el.innerHTML='<span class="wl-a"></span><b class="wl-t"></b><span class="wl-d"></span>';root.appendChild(el);let cur=null;
+  return{show(w,x,y,side){if(cur!==w){cur=w;el.children[0].textContent=w.artist||"";el.children[1].textContent=w.title||"";el.children[2].textContent=w.date||""}
+      const W=root.clientWidth,H=root.clientHeight,lw=el.offsetWidth,lh=el.offsetHeight;let l=side>0?x-lw:side<0?x:x-lw/2;
+      l=Math.max(12,Math.min(W-lw-12,l));const t=Math.max(12,Math.min(H-lh-92,y));el.style.transform=`translate(${Math.round(l)}px,${Math.round(t)}px)`;el.classList.add("on")},
+    hide(){el.classList.remove("on")}}}
+
 const FILM={manifest:null,pre:{}};
 /* warm the browser cache with the frames a room shows first, so a door opens straight into it */
 FILM.prefetch=key=>{const m=FILM.manifest,con=navigator.connection||{};if(!m||!m.segments[key]||FILM.pre[key]||con.saveData)return;FILM.pre[key]=1;
@@ -625,7 +640,7 @@ function mountFilm(key,plan){
     <div class="wkhint mono" id="wkHint">${touch?"Swipe up to walk · sideways to look around":"Scroll or drag to walk"}</div>
     <aside class="fcard" id="fcard" aria-live="polite"><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><i class="fc-rule"></i>
       <div class="fc-act"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-x" id="fcBack" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></aside></section>`;
-  const cv=$("#filmcv"),g=cv.getContext("2d"),hots=$("#hots"),imgs=new Array(N),hint=$("#wkHint"),lb=$("#loadbar");lb.firstChild.style.width="0%";lb.classList.remove("done");
+  const cv=$("#filmcv"),g=cv.getContext("2d"),hots=$("#hots"),imgs=new Array(N),hint=$("#wkHint"),lb=$("#loadbar"),WL=wallLabel($(".stage.film"));lb.firstChild.style.width="0%";lb.classList.remove("done");
   let spots=null;fetch(base+"hotspots.json").then(r=>r.json()).then(j=>{spots=j.spots;lastHot=-1}).catch(()=>{});
   let loaded=0;const order=[];for(const st of [6,3,1])for(let i=0;i<N;i+=st)if(!order.includes(i))order.push(i);
   let q=0,dead=false;const pending=new Set();
@@ -656,7 +671,12 @@ function mountFilm(key,plan){
       if(!el){const d=DOOR[h.id];el=document.createElement("div");el.className="dsign";el.innerHTML=`<span class="dl">${esc(d.label)}</span><b>${esc(d.title)}</b>${d.sub?`<em>${esc(d.sub)}</em>`:""}`;hots.appendChild(el);signEls.set(h.id,el)}
       el.style.cssText=`left:${l-w*.4}px;top:${top}px;width:${w*1.8}px;height:${zone}px;--u:${w/100}px`}
     signEls.forEach((el,id)=>{if(!seen.has(id)){el.remove();signEls.delete(id)}})}
-  function placeHots(){if(!spots||zoom||leaving){hotEls.forEach(el=>el.remove());hotEls.clear();placeSigns([],0);return}const fr=spots[Math.round(pos)]||[],seen=new Set(),X=ox();placeSigns(fr,X);
+  function placeLabel(fr,X){let best=null,bh=L.h*.22;for(const h of fr){if(h.kind!=="art")continue;const[x0,y0,x1,y1]=h.box,hh=(y1-y0)*L.dh,cx=X+(x0+x1)/2*L.dw;
+      if(hh>bh&&cx>L.w*.06&&cx<L.w*.94){bh=hh;best=h}}
+    const m=best&&best.id.match(/^art-(\w+)-(\d+)$/),era=m&&ERAS.find(x=>x.id===m[1]),w=era&&worksOf(era)[+m[2]];
+    if(!w){WL.hide();return}const[x0,y0,x1,y1]=best.box,l=X+x0*L.dw,r=X+x1*L.dw,left=(l+r)/2<L.w/2;
+    WL.show(w,left?r:l,L.oy+y1*L.dh+12,left?1:-1)}
+  function placeHots(){if(!spots||zoom||leaving){hotEls.forEach(el=>el.remove());hotEls.clear();placeSigns([],0);WL.hide();return}const fr=spots[Math.round(pos)]||[],seen=new Set(),X=ox();placeSigns(fr,X);placeLabel(fr,X);
     for(const h of fr){const[x0,y0,x1,y1]=h.box;let l=X+x0*L.dw,t=L.oy+y0*L.dh,w=(x1-x0)*L.dw,hh=(y1-y0)*L.dh;
       if(l+w<0||l>L.w)continue;seen.add(h.id);
       const p=Math.max(PADT,(48-Math.min(w,hh))/2);l-=p;t-=p;w+=2*p;hh+=2*p;
@@ -725,7 +745,8 @@ function viewWalk(key){
       <aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK"></span><h2 id="fcT"></h2><p id="fcA"></p><p class="muted" id="fcD"></p>
         <div class="fc-act"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-btn" id="fcBack">Back to the gallery</button></div></aside></section>`;
     {const nav=NAV;threshold(key).then(()=>{if(nav===NAV&&location.hash.slice(1)===(key==="hall"?"index":"walk-"+key))Guide.room(key)})}
-    cleanup=window.Walk3D.mount($("#view3d"),{key,plan,works:WORKS,eras:ERAS,go:h=>{location.hash=h},hint:t=>{const el=$("#wkHint");if(t){el.textContent=t;el.classList.remove("gone")}else el.classList.add("gone")},fade:v=>{$("#fade").style.opacity=v},
+    const WL=wallLabel($(".stage.walk"));
+    cleanup=window.Walk3D.mount($("#view3d"),{key,plan,works:WORKS,eras:ERAS,label:(i,x,y,sd)=>{if(i)WL.show(i,x,y,sd);else WL.hide()},go:h=>{location.hash=h},hint:t=>{const el=$("#wkHint");if(t){el.textContent=t;el.classList.remove("gone")}else el.classList.add("gone")},fade:v=>{$("#fade").style.opacity=v},
       card:info=>{const c=$("#fcard");if(!info){c.classList.remove("on");return}$("#fcK").textContent=info.kicker;$("#fcT").textContent=info.title;$("#fcA").textContent=info.artist;$("#fcD").textContent=[info.date,info.credit].filter(Boolean).join(" · ");
         const l=$("#fcLink");l.href=info.href;l.textContent=info.ph?"Read the era":"View the work";c.classList.add("on");setTimeout(()=>$("#fcBack").focus({preventScroll:true}),450)}});
     $("#fcBack").onclick=()=>{const w=window.Walk3D.last;w&&w.onBack&&w.onBack();$("#view3d").focus({preventScroll:true})};
@@ -1044,7 +1065,7 @@ function mount(el,o){
   const hemi=new THREE.HemisphereLight("#ffffff","#3a3c40",.1);scene.add(hemi);
   const amb=new THREE.DirectionalLight("#ffffff",.06);amb.position.set(0,H,0);scene.add(amb);
   const clickables=[];
-  const arts=[];let hovered=null,focus=null;
+  const arts=[],LV=new THREE.Vector3();let hovered=null,focus=null;
   function spot(x,z,tx,ty,shadow){const sp=new THREE.SpotLight({hall:"#ffe9cc",religious:"#ffc887",racial:"#c7dcff",rights:"#f6f8ff"}[key]||"#ffe9cc",30,9,.3,.55,1.6);sp.userData.base=30;sp.position.set(x,H-.12,z);sp.target.position.set(tx,ty,z);scene.add(sp,sp.target);
     if(shadow){sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.bias=-.0004;sp.shadow.radius=4}
     const can=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.18,16),trackMat);can.position.set(x,H-.13,z);can.rotation.z=Math.sign(tx-x)*.7;scene.add(can);return sp}
@@ -1118,6 +1139,8 @@ function mount(el,o){
       camera.position.set(focus.to.x*dir,EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));camera.rotation.set(0,THREE.MathUtils.lerp(yaw,focus.to.ry,dir),0);
       if(focus.back&&focus.p>=1){focus=null}}
     else{camera.position.set(0,EYE,-t);camera.rotation.set(0,yaw,0)}
+    if(o.label){let best=null,bd=7.5;if(!focus&&!leaving)for(const a of arts){const dz=camera.position.z-a.z;if(dz>1.4&&dz<bd&&!a.info.ph){bd=dz;best=a}}
+      if(best){LV.set(best.grp.position.x,.7,best.z).project(camera);if(LV.z<1&&Math.abs(LV.x)<.92)o.label(best.info,(LV.x+1)/2*el.clientWidth,(1-LV.y)/2*el.clientHeight+10,0);else o.label(null)}else o.label(null)}
     renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
   loop();
   const stopAuto=()=>{if(auto){auto=false}o.hint("")};
