@@ -837,7 +837,7 @@ function viewWalk(key,opt){
         if(c.dataset.k!==info.href){c.dataset.k=info.href;if(fd)fd.innerHTML=(String(info.desc||"").match(/[^.!?]+[.!?]+[”"’]?(\s+|$)/g)||[]).map((x,i)=>`<span style="--i:${i}">${esc(x)}</span>`).join("");$("#fcK").textContent=info.kicker;$("#fcT").textContent=info.title;$("#fcA").textContent=info.artist;$("#fcD").textContent=[info.date,info.credit].filter(Boolean).join(" · ");{const x=$("#fcX");if(x){x.textContent=info.desc||"";x.scrollTop=0}}}
         if(prep)return;   // filled in at the start of the flight so the camera can frame the work around them; shown later
         if(fd)requestAnimationFrame(()=>fd.classList.toggle("on",!!info.desc));{const x=$("#fcX");if(x)x.scrollTop=0}
-        const l=$("#fcLink");l.href=info.href;l.textContent=info.ph?"Read the era":"View the work";c.classList.add("on");if(!(history.state&&history.state.tc))try{history.pushState({tc:1,d:DEPTH+1,go:info.href.slice(1)},"");DEPTH++}catch(e){}setTimeout(()=>$("#fcBack").focus({preventScroll:true}),450)}});
+        const l=$("#fcLink");l.href=info.href;l.textContent=info.ph?"Read the era":"View the work";c.classList.add("on");if(!(history.state&&history.state.tc))try{history.pushState({tc:1,d:DEPTH+1,go:info.href.slice(1)},"");DEPTH++}catch(e){}setTimeout(()=>{const b=$("#fcBack");if(b)b.focus({preventScroll:true})},450)}});
     $("#fcBack").onclick=()=>{const w=window.Walk3D.last;w&&w.onBack&&w.onBack();$("#view3d").focus({preventScroll:true})};
     {const xp=$(".stage.walk .exitpill");if(xp)xp.onclick=e=>{const w=window.Walk3D.last;if(w&&w.leave&&(w.busy&&w.busy()||w.leave("index",true)))e.preventDefault()}}   // a second press while already walking out is ignored
     if(mount3!==window.Walk3D.baked)roomReady();
@@ -1108,7 +1108,7 @@ const _render=render;render=function(){_render();reveal()};
 })();
 window.__thirdRender=render;
 window.__thirdFilm=()=>{const h=location.hash;if(h.startsWith("#baked-"))return false;const k=h.startsWith("#walk-")?h.slice(6):"hall";if(BAKED.includes(k))return false;return!!(FILM.manifest&&FILM.manifest.segments[k])};
-addEventListener("popstate",e=>{syncDepth();const w=window.Walk3D&&window.Walk3D.last;if(w&&w.isFocus&&w.isFocus()&&!(e.state&&e.state.tc)&&((location.hash||"#index").slice(1)||"index")===CURH)w.onBack()});   // only a Back within the room closes the close-up; a link out keeps it, so Back returns to it
+addEventListener("popstate",e=>{syncDepth();const w=window.Walk3D&&window.Walk3D.last;if(w&&!(e.state&&e.state.tc)&&((location.hash||"#index").slice(1)||"index")===CURH){if(w.isFocus&&w.isFocus())w.onBack();else if(w.drop)w.drop()}else if(w&&e.state&&e.state.tc&&e.state.go&&((location.hash||"#index").slice(1)||"index")===CURH&&w.reopen)w.reopen(e.state.go)});   // only a Back within the room closes the close-up (one still loading is dropped); a link out keeps it, so Back returns to it; a Forward onto this room's close-up entry opens it again
 addEventListener("hashchange",()=>{NAV++;syncDepth();Guide.stop();render();if(!["","#index","#eras"].includes(location.hash)&&!location.hash.startsWith("#walk-"))scrollTo(0,0)});
 const op=$("#opening");let entered=false;try{entered=!!sessionStorage.getItem("te:entered")}catch(e){}
 const opKeys=e=>{if(document.body.classList.contains("is-opening")&&e.target!==$("#opEnter"))e.stopImmediatePropagation()};
@@ -1363,10 +1363,12 @@ function mountBaked(el,o){
        g.scene.updateMatrixWorld(true);const end=find(/(^| )end( |$)/),flo=find(/(^| )floor( |$)/),ET=end?tris(end):[],FT=flo?tris(flo):[];
        for(const d of (meta&&meta.doors)||[]){const cx=d.center[0],dz=d.center[2],hw=d.size[0]/2;
         if(end&&Math.abs(cx)>.1){const ox=cx+Math.sign(cx)*hw,pos=[],uv=[];   // mirror the outer wall and its reveal about the door's axis
-         for(const t of ET){if(!t.every(v=>Math.abs(v.p.x-ox)<.02))continue;for(const j of [0,2,1]){const v=t[j];pos.push(2*cx-v.p.x,v.p.y,v.p.z);if(v.u)uv.push(v.u[0],v.u[1])}}add(pos,uv,end.material)}
+         let m=2*cx,xo=null,xi=null;for(const t of ET)for(const v of t){if(xo===null&&Math.abs(v.p.x-ox)<.02)xo=v.p.x;if(xi===null&&Math.abs(v.p.x-(2*cx-ox))<.02)xi=v.p.x}if(xo!==null&&xi!==null)m=xo+xi;   // the axis as built (quantized glb), so the wall meets the corridor's floor, ceiling and end face exactly
+         for(const t of ET){if(!t.every(v=>Math.abs(v.p.x-ox)<.02))continue;for(const j of [0,2,1]){const v=t[j];pos.push(m-v.p.x,v.p.y,v.p.z);if(v.u)uv.push(v.u[0],v.u[1])}}add(pos,uv,end.material)}
         if(flo){const vs=[];for(const t of FT)if(t.every(v=>Math.abs(v.p.y)<.01&&Math.abs(v.p.x-cx)<=hw+.03&&v.p.z<dz-.1))vs.push(...t);   // the corridor's own floor: stretch its first row across the threshold
-         if(vs.length){const ze=Math.max(...vs.map(v=>v.p.z)),eg=vs.filter(v=>Math.abs(v.p.z-ze)<.01).sort((a,b)=>a.p.x-b.p.x),a=eg[0],b=eg[eg.length-1];
-          if(a&&b&&b.p.x-a.p.x>.5&&a.u&&b.u){const z0=ze-.02,z1=dz+.04,y=-.001,P=[[a.p.x,z0,a.u],[b.p.x,z0,b.u],[b.p.x,z1,b.u],[a.p.x,z1,a.u]],pos=[],uv=[];
+         if(vs.length){const ze=Math.max(...vs.map(v=>v.p.z)),zf=Math.min(...vs.map(v=>v.p.z)),row=z=>vs.filter(v=>Math.abs(v.p.z-z)<.01).sort((a,b)=>a.p.x-b.p.x),eg=row(ze),fg=row(zf),a=eg[0],b=eg[eg.length-1];
+          if(a&&b&&b.p.x-a.p.x>.5&&a.u&&b.u){const f=Math.min(.5,.15/Math.max(.15,ze-zf)),inn=(e,q)=>q&&q.u?[e.u[0]+(q.u[0]-e.u[0])*f,e.u[1]+(q.u[1]-e.u[1])*f]:e.u,au=inn(a,fg[0]),bu=inn(b,fg[fg.length-1]);   // the entry row is the bake's dark island edge: take the UVs 15 cm into the corridor floor
+           const z0=ze-.02,z1=dz+.04,y=-.001,P=[[a.p.x,z0,au],[b.p.x,z0,bu],[b.p.x,z1,bu],[a.p.x,z1,au]],pos=[],uv=[];
            for(const k of [0,2,1,0,3,2]){const q=P[k];pos.push(q[0],y,q[1]);uv.push(q[2][0],q[2][1])}add(pos,uv,flo.material)}}}}}
       // a soft glossy reflection laid over the baked floor: the mirror image, blurred and stretched toward the viewer, added on top
       const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*(touch?.3:.36)),textureHeight:Math.round(el.clientHeight*(touch?.24:.3)),multisample:0,color:0xffffff,shader:GLOSS});
@@ -1487,7 +1489,7 @@ function mountBaked(el,o){
     if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,sx:side,fromT:t,cardDue:true,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}}}
   function unfocus(){if(!focus||focus.back)return;if(history.state&&history.state.tc)try{history.back()}catch(e){}zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
-  o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);
+  o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);o.drop=()=>{if(!ready)o.startFocus=null};o.reopen=go=>{if(!ready||!alive||leaving)return;const a=arts.find(r=>r.go===go);if(!a)return;if(!focus)enter(a);else if(focus.back&&focus.art===a)focus={...focus,back:false,p:1-focus.p,cardDue:true,prep:0}};   // a Forward while it is still flying out turns the flight round
   // leaving walks out through the door the visitor chose: a gentle curve that turns toward it, then straight through its opening
   function leave(h,near){if(leaving)return;stopAuto();if(!(h==="index"||h.startsWith("walk-"))){alive=false;o.go(h);return}
     if(focus){if(history.state&&history.state.tc)try{history.back()}catch(e){}o.card(null);focus=null;lift=slide=push=0;zfT=1}o.hint("");atEnd=false;
