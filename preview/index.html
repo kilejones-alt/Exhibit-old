@@ -1368,8 +1368,9 @@ function mountBaked(el,o){
         if(flo){const vs=[];for(const t of FT)if(t.every(v=>Math.abs(v.p.y)<.01&&Math.abs(v.p.x-cx)<=hw+.03&&v.p.z<dz-.1))vs.push(...t);   // the corridor's own floor: stretch its first row across the threshold
          if(vs.length){const ze=Math.max(...vs.map(v=>v.p.z)),zf=Math.min(...vs.map(v=>v.p.z)),row=z=>vs.filter(v=>Math.abs(v.p.z-z)<.01).sort((a,b)=>a.p.x-b.p.x),eg=row(ze),fg=row(zf),a=eg[0],b=eg[eg.length-1];
           if(a&&b&&b.p.x-a.p.x>.5&&a.u&&b.u){const f=Math.min(.5,.15/Math.max(.15,ze-zf)),inn=(e,q)=>q&&q.u?[e.u[0]+(q.u[0]-e.u[0])*f,e.u[1]+(q.u[1]-e.u[1])*f]:e.u,au=inn(a,fg[0]),bu=inn(b,fg[fg.length-1]);   // the entry row is the bake's dark island edge: take the UVs 15 cm into the corridor floor
-           const z0=ze-.02,z1=dz+.04,y=-.001,P=[[a.p.x,z0,au],[b.p.x,z0,bu],[b.p.x,z1,bu],[a.p.x,z1,au]],pos=[],uv=[];
-           for(const k of [0,2,1,0,3,2]){const q=P[k];pos.push(q[0],y,q[1]);uv.push(q[2][0],q[2][1])}add(pos,uv,flo.material)}}}}}
+           const z0=ze-.02,z1=dz+.04,pos=[],uv=[],quad=(za,zb,y)=>{const P=[[a.p.x,za,au],[b.p.x,za,bu],[b.p.x,zb,bu],[a.p.x,zb,au]];for(const k of [0,2,1,0,3,2]){const q=P[k];pos.push(q[0],y,q[1]);uv.push(q[2][0],q[2][1])}};
+           quad(z0,z1,-.001);quad(z0,ze+.01,a.p.y+.001);   // and a cap just above the corridor floor's entry row (the bake's dark edge texels), so no dark line is left at the joint
+           add(pos,uv,flo.material)}}}}}
       // a soft glossy reflection laid over the baked floor: the mirror image, blurred and stretched toward the viewer, added on top
       const refl=new Reflector(new THREE.PlaneGeometry(W,L+12),{textureWidth:Math.round(el.clientWidth*(touch?.3:.36)),textureHeight:Math.round(el.clientHeight*(touch?.24:.3)),multisample:0,color:0xffffff,shader:GLOSS});
       {const rt=refl.getRenderTarget();rt.texture.generateMipmaps=true;rt.texture.minFilter=THREE.LinearMipmapLinearFilter}   // mip chain = a smooth, stable blur
@@ -1489,7 +1490,7 @@ function mountBaked(el,o){
     if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,sx:side,fromT:t,cardDue:true,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}}}
   function unfocus(){if(!focus||focus.back)return;if(history.state&&history.state.tc)try{history.back()}catch(e){}zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
-  o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);o.drop=()=>{if(!ready)o.startFocus=null};o.reopen=go=>{if(!ready||!alive||leaving)return;const a=arts.find(r=>r.go===go);if(!a)return;if(!focus)enter(a);else if(focus.back&&focus.art===a)focus={...focus,back:false,p:1-focus.p,cardDue:true,prep:0}};   // a Forward while it is still flying out turns the flight round
+  o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);o.drop=()=>{if(!ready)o.startFocus=null};o.reopen=go=>{if(!alive||leaving)return;if(!ready){o.startFocus=go;return}const a=arts.find(r=>r.go===go);if(!a)return;if(!focus)enter(a);else if(focus.back&&focus.art===a)focus={...focus,back:false,p:1-focus.p,cardDue:true,prep:0}};   // a Forward while it is still flying out turns the flight round; one while the room is loading opens it once loaded
   // leaving walks out through the door the visitor chose: a gentle curve that turns toward it, then straight through its opening
   function leave(h,near){if(leaving)return;stopAuto();if(!(h==="index"||h.startsWith("walk-"))){alive=false;o.go(h);return}
     if(focus){if(history.state&&history.state.tc)try{history.back()}catch(e){}o.card(null);focus=null;lift=slide=push=0;zfT=1}o.hint("");atEnd=false;
