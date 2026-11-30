@@ -519,6 +519,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .guidechip{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;border-radius:999px;
   background:rgba(14,15,17,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3f4f5;border:1px solid rgba(255,255,255,.16);font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
 .guidechip svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none}
+.guidechip .gc-face{width:24px;height:24px;border-radius:50%;object-fit:cover;margin-left:-6px;filter:grayscale(1)}
 .gc-dot{position:relative;width:7px;height:7px;border-radius:50%;background:#f3f4f5}.gc-dot::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.45);animation:gcring 2s ease-out infinite}@keyframes gcring{0%{transform:scale(.6);opacity:1}70%,100%{transform:scale(2.2);opacity:0}}
 
 @media (max-width:900px){
@@ -561,7 +562,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 <div class="opening" id="opening" hidden><div class="op-in"><span class="op-k">A STOP AZ Exhibition</span><h1>The Third Era</h1><p>Antizionism and the History of Jew-Hatred</p><button class="op-enter" id="opEnter">Enter</button></div></div>
 <div class="loadbar done" id="loadbar" aria-hidden="true"><b></b></div>
 <div class="threshold" id="threshold" aria-hidden="true"><div class="th-in"><span class="th-k" id="thK"></span><h2 id="thT"></h2><p id="thS"></p><i class="th-bar" id="thBar"><b></b></i></div></div>
-<button class="soundpill" id="soundPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Sound on</button><button class="guidechip" id="guideChip" hidden><span class="gc-dot"></span><span>Audio guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button class="soundpill" id="soundPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Sound on</button><button class="guidechip" id="guideChip" hidden><span class="gc-dot"></span><img class="gc-face" alt="" hidden><span class="gc-name">Audio guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
 
 <div class="scrim" id="scrim"></div>
@@ -668,14 +669,16 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
 
 /* audio guide: recordings by the curators, played softly with the music dipped underneath */
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
-const Guide=(()=>{let map=null,cur=null,want=null,wantKey=null,lastRoom=null,tmr=0,unlocked=false;const chip=$("#guideChip"),heard=new Set(),DELAY=3500;
+window.CURATORS={kile:{name:"Kile Jones",role:"Curator",img:"curators/kile-jones.jpg"},natasha:{name:"Natasha H. Pein",role:"Executive Director, Stop Antizionism",img:"curators/natasha-pein.jpg"},naya:{name:"Dr. Naya Lekht",role:"Curator",img:"curators/naya-lekht.jpg"}};
+window.ROOMHOST={hall:"kile",religious:"natasha",racial:"kile",rights:"naya"};   // whose portrait welcomes you into each room
+const Guide=(()=>{let map=null,cur=null,curKey=null,want=null,wantKey=null,lastRoom=null,tmr=0,unlocked=false;const chip=$("#guideChip"),heard=new Set(),DELAY=3500;
   // each room's recording plays once per visit; if the browser blocks sound until the first tap, it starts on that tap
   const pre={},get=f=>{if(!pre[f]){const a=new Audio();a.preload="none";a.src="audio/"+f;pre[f]=a}return pre[f]};
   const ready=fetch("audio/guide.json").then(r=>r.ok?r.json():null).then(j=>{map=j;if(j&&j.rooms)Object.values(j.rooms).forEach(get);if(lastRoom)api.room(lastRoom)}).catch(()=>{});
-  function play(file,key){if(cur&&cur.__f===file)return;stop();if(!file)return;if(document.body.classList.contains("is-opening")){want=file;wantKey=key;return}const a=get(file);try{a.currentTime=0}catch(e){}cur=a;a.__f=file;a.preload="auto";
-    a.play().then(()=>{if(cur!==a)return;key&&heard.add(key);window.__soundOK=true;{const sp=document.getElementById("soundPill");if(sp)sp.hidden=true}chip.hidden=false;window.Music&&Music.duck(true)}).catch(()=>{if(cur===a){cur=null;want=file;wantKey=key}});
+  function play(file,key){if(cur&&cur.__f===file)return;stop();if(!file)return;if(document.body.classList.contains("is-opening")){want=file;wantKey=key;return}const a=get(file);try{a.currentTime=0}catch(e){}cur=a;curKey=key;a.__f=file;a.preload="auto";
+    a.play().then(()=>{if(cur!==a)return;key&&heard.add(key);window.__soundOK=true;{const sp=document.getElementById("soundPill");if(sp)sp.hidden=true}{const sp=map&&map.speakers&&window.CURATORS&&CURATORS[map.speakers[key]],f=chip.querySelector(".gc-face"),n=chip.querySelector(".gc-name");if(f&&n){f.hidden=!sp;if(sp)f.src=sp.img;n.textContent=sp?sp.name:"Audio guide";chip.querySelector(".gc-dot").hidden=!!sp}}chip.hidden=false;window.Music&&Music.duck(true)}).catch(()=>{if(cur===a){cur=null;want=file;wantKey=key}});
     a.addEventListener("ended",()=>{if(cur===a)stop()})}
-  function stop(){clearTimeout(tmr);want=null;if(cur){cur.pause();cur=null}chip.hidden=true;window.Music&&Music.duck(false)}
+  function stop(){clearTimeout(tmr);want=null;if(cur){cur.pause();cur=null}curKey=null;chip.hidden=true;window.Music&&Music.duck(false)}
   // the voice starts a few seconds after you arrive. The first tap or key unlocks every recording, so the later start is allowed
   const unlock=()=>{if(unlocked||!Object.keys(pre).length)return;unlocked=true;Object.values(pre).forEach(a=>{if(a===cur)return;try{const p=a.play();a.pause();if(p&&p.catch)p.catch(()=>{});a.currentTime=0}catch(e){}})};
   const kick=(e,late)=>{unlock();if(want&&!document.body.classList.contains("is-opening")){const f=want,k=wantKey;want=null;if(late){clearTimeout(tmr);want=f;wantKey=k;tmr=setTimeout(()=>{if(want===f){want=null;play(f,k)}},DELAY)}else play(f,k)}};
@@ -684,7 +687,10 @@ const Guide=(()=>{let map=null,cur=null,want=null,wantKey=null,lastRoom=null,tmr
   const api={room:k=>{lastRoom=k;if(!map)return;clearTimeout(tmr);const f=map.rooms&&map.rooms[k];if(!f){stop();return}if(heard.has(k)||(cur&&cur.__f===f))return;
       {const a=get(f);if(a.preload!=="auto"){a.preload="auto";try{a.load()}catch(e){}}}
       if(document.body.classList.contains("is-opening")){want=f;wantKey=k;return}tmr=setTimeout(()=>{if(lastRoom===k)play(f,k)},DELAY)},
-    work:id=>{if(map&&map.works&&map.works[id])play(map.works[id],"w:"+id)},stop,kick:()=>kick(null,true)};
+    work:id=>{if(map&&map.works&&map.works[id])play(map.works[id],"w:"+id)},stop,kick:()=>kick(null,true),
+    speaking:()=>cur&&!cur.paused?curKey:null,
+    replay:k=>{const f=map&&map.rooms&&map.rooms[k];if(!f)return;if(cur&&cur.__f===f){stop();return}clearTimeout(tmr);heard.delete(k);play(f,k)}};
+  window.Guide=api;
   return api})();
 
 /* a museum label for the nearest work, sharp at any screen size; one at a time, under the frame */
@@ -1391,6 +1397,32 @@ function mountBaked(el,o){
           g.fillStyle="#eef0f2";g.font=`600 ${ch*.25}px "Source Serif 4"`;g.fillText(d.title||"",cw/2,ch*.5);
           if(d.sub){g.fillStyle="#c9ccd1";signSub(g,cw,ch,d.sub)}},renderer))})));
         sign.position.set(d.center[0],d.center[1]+d.size[1]/2+.55,d.center[2]+.03);sign.userData.door=d.go;scene.add(sign);clickables.push(sign)}poke()});
+      // the guide of this room, on the first stretch of wall to the right: the light comes up as you arrive, and the portrait moves while they speak
+      {const host=window.CURATORS&&window.ROOMHOST&&CURATORS[ROOMHOST[key]];if(host){const im=new Image();im.decoding="async";im.src=host.img;
+        Promise.all([FONTS,im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j})]).then(()=>{if(!alive)return;
+          const grp=new THREE.Group();grp.position.set(W/2-.012,1.52,-4.6);grp.rotation.y=-Math.PI/2;scene.add(grp);
+          const glow=(w,h,draw)=>{const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);const t=keep(new THREE.CanvasTexture(c));t.colorSpace=THREE.SRGBColorSpace;return t};
+          // a pool of light on the wall, and a soft shadow under the print
+          const wm=keep(new THREE.MeshBasicMaterial({map:glow(512,384,(g,w,h)=>{g.globalCompositeOperation="lighter";for(const cx of [.38,.62]){const r=g.createRadialGradient(w*cx,h*.47,0,w*cx,h*.47,h*.42);r.addColorStop(0,"rgba(236,238,240,.56)");r.addColorStop(.55,"rgba(236,238,240,.26)");r.addColorStop(1,"rgba(236,238,240,0)");g.fillStyle=r;g.fillRect(0,0,w,h)}}),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+          const wash=new THREE.Mesh(keep(new THREE.PlaneGeometry(3.4,2.55)),wm);wash.position.set(-.18,.1,.002);wash.renderOrder=1;grp.add(wash);
+          const sm=keep(new THREE.MeshBasicMaterial({map:glow(128,160,(g,w,h)=>{g.filter="blur(9px)";g.fillStyle="rgba(0,0,0,.55)";g.fillRect(22,26,w-44,h-44)}),transparent:true,depthWrite:false,toneMapped:false}));
+          const shadow=new THREE.Mesh(keep(new THREE.PlaneGeometry(1.08,1.33)),sm);shadow.position.set(-.6,-.035,.003);shadow.renderOrder=2;grp.add(shadow);
+          // the portrait
+          const pt=keep(new THREE.Texture(im));pt.colorSpace=THREE.SRGBColorSpace;pt.anisotropy=aniso;pt.needsUpdate=true;
+          const pm=keep(new THREE.MeshBasicMaterial({map:pt,toneMapped:false,color:new THREE.Color(.42,.42,.42)}));
+          const por=new THREE.Mesh(keep(new THREE.PlaneGeometry(.78,.975)),pm);por.position.set(-.62,0,.008);grp.add(por);
+          // name and role, lettered on the wall beside it
+          const D=640,TW=1.3,TH=.975,tc=document.createElement("canvas");tc.width=TW*D;tc.height=TH*D;{const g=tc.getContext("2d");g.textBaseline="alphabetic";
+            g.fillStyle="#5a5f65";g.font=`500 ${.03*D}px "Libre Franklin"`;spaced(g,"AUDIO GUIDE",.06*D,.36*D,.006*D);
+            g.fillStyle=INK;g.font=`600 ${.1*D}px "Source Serif 4"`;g.fillText(host.name,.055*D,.49*D);
+            g.fillStyle="#3e4349";g.font=`400 ${.038*D}px "Libre Franklin"`;g.fillText(host.role,.06*D,.565*D)}
+          const tt=keep(new THREE.CanvasTexture(tc));tt.colorSpace=THREE.SRGBColorSpace;tt.anisotropy=aniso;
+          const txt=new THREE.Mesh(keep(new THREE.PlaneGeometry(TW,TH)),keep(new THREE.MeshBasicMaterial({map:tt,transparent:true,depthWrite:false,toneMapped:false})));txt.position.set(.48,0,.006);txt.renderOrder=3;grp.add(txt);
+          // a small level meter under the name while the voice plays
+          const bm=keep(new THREE.MeshBasicMaterial({color:INK,transparent:true,opacity:0,depthWrite:false,toneMapped:false})),bg=keep(new THREE.PlaneGeometry(.012,1)),bars=[];
+          for(let i=0;i<5;i++){const b=new THREE.Mesh(bg,bm);b.position.set(-.08+i*.024,-.16,.007);b.scale.y=.006;b.renderOrder=4;grp.add(b);bars.push(b)}
+          por.userData.guide=key;txt.userData.guide=key;clickables.push(por,txt);
+          curator={wm,pm,pt,bm,bars,lit:0,zoom:1,ph:0,sp:0};poke()}).catch(()=>{})}}
       ready=true;
       // back from a work page: hold the reveal until that work's own image is on its wall (never an empty frame)
       const fin=()=>{if(fin.d||!alive)return;fin.d=1;poke();renderer.domElement.style.opacity="1";o.loaded&&o.loaded()};
@@ -1398,7 +1430,7 @@ function mountBaked(el,o){
       else{const near=arts.slice().sort((a,b)=>Math.abs(a.z+t)-Math.abs(b.z+t)).slice(0,3).map(a=>texP[a.go]).filter(Boolean);
         if(near.length)Promise.race([Promise.all(near),new Promise(x=>setTimeout(x,1500))]).then(fin);else fin()}},
       ev=>{const tot=(meta&&meta.glbBytes)||ev.total;if(tot&&o.progress)o.progress(Math.min(1,ev.loaded/tot))},()=>{renderer.domElement.style.opacity="1";o.failed&&o.failed()})}).catch(()=>{renderer.domElement.style.opacity="1";o.failed&&o.failed()});
-  let lastNow=0,lastRaf=0,seen=0,slow=0,warm=0,qi=0,dispI=0,sig="",drew=false;const rafD=[],QPR=[...new Set([PR,Math.min(PR,1.25),1])];
+  let curator=null,lastNow=0,lastRaf=0,seen=0,slow=0,warm=0,qi=0,dispI=0,sig="",drew=false;const rafD=[],QPR=[...new Set([PR,Math.min(PR,1.25),1])];
   function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);
     // the display's own refresh interval, measured once; only 110 Hz+ screens draw every other refresh (a steady 60/72)
     if(lastRaf&&rafD.length<40)rafD.push(now-lastRaf);lastRaf=now;if(!dispI&&rafD.length>=40)dispI=[...rafD].sort((a,b)=>a-b)[20];
@@ -1450,6 +1482,11 @@ function mountBaked(el,o){
     if(lastPtr){const e=lastPtr;lastPtr=null;if(!focus){const u=pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null}}
     // draw only when something on screen can have changed (saves the laptop's GPU, fan and battery while a visitor reads or listens)
     {const P=camera.position,Rr=camera.rotation,s2=P.x.toFixed(4)+","+P.z.toFixed(4)+","+Rr.x.toFixed(5)+","+Rr.y.toFixed(5)+","+camera.fov.toFixed(3);if(s2!==sig){sig=s2;dirty=Math.max(dirty,2)}}
+    if(curator){const C=curator,sp=window.Guide&&Guide.speaking()===key,lT=!ready?0:(sp||t<9.5?1:.45),zT=sp?1.07:1;
+      C.lit+=(lT-C.lit)*Math.min(1,dt*(lT>C.lit?1.4:.8));C.zoom+=(zT-C.zoom)*Math.min(1,dt*(sp?.09:.6));C.sp+=((sp?1:0)-C.sp)*Math.min(1,dt*4);
+      C.wm.opacity=C.lit;C.pm.color.setScalar(.42+.58*C.lit);const z=1/C.zoom;C.pt.repeat.set(z,z);C.pt.offset.set((1-z)/2,(1-z)/2);
+      C.bm.opacity=C.sp;if(C.sp>.01){C.ph+=dt;C.bars.forEach((b,i)=>{b.scale.y=.008+.046*C.sp*Math.abs(Math.sin(C.ph*(5.1+i*1.7)+i*1.3)*Math.sin(C.ph*(2.3+i*.9)+i))})}
+      const k=C.lit.toFixed(3)+C.zoom.toFixed(4)+C.sp.toFixed(3);if(k!==C.k||C.sp>.01){C.k=k;dirty=Math.max(dirty,1)}}
     if(reflFade||leaving)dirty=Math.max(dirty,1);drew=dirty>0;if(drew){dirty--;renderer.render(scene,camera)}}
   raf=requestAnimationFrame(loop);
   const stopAuto=()=>{auto=false;if(!atEnd)o.hint("")};
@@ -1487,7 +1524,7 @@ function mountBaked(el,o){
     const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,drag.t-dy*.02))};
   const onUp=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
     const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;
-    if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art)};
+    if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving)return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art);else if(u.guide&&window.Guide)Guide.replay(u.guide)};
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,sx:side,fromT:t,cardDue:true,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}}}
   function unfocus(){if(!focus||focus.back)return;if(history.state&&history.state.tc)try{history.back()}catch(e){}zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
   o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);o.drop=()=>{if(!ready)o.startFocus=null};o.reopen=go=>{if(!alive||leaving)return;if(!ready){o.startFocus=go;return}const a=arts.find(r=>r.go===go);if(!a)return;if(!focus)enter(a);else if(focus.back&&focus.art===a)focus={...focus,back:false,p:1-focus.p,cardDue:true,prep:0}};   // a Forward while it is still flying out turns the flight round; one while the room is loading opens it once loaded
