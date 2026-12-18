@@ -521,6 +521,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .guidechip{position:fixed;z-index:70;top:calc(14px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;border-radius:999px;
   background:rgba(14,15,17,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3f4f5;border:1px solid rgba(255,255,255,.16);font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
 .guidechip svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.8;fill:none}
+.guidechip .gc-skip{padding-left:8px;margin-left:2px;border-left:1px solid rgba(255,255,255,.28);opacity:.85}
 .gc-dot{position:relative;width:7px;height:7px;border-radius:50%;background:#f3f4f5}.gc-dot::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 5px rgba(255,255,255,.45);animation:gcring 2s ease-out infinite}@keyframes gcring{0%{transform:scale(.6);opacity:1}70%,100%{transform:scale(2.2);opacity:0}}
 
 @media (max-width:900px){
@@ -603,6 +604,10 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .pres-c h3{font-weight:400;font-size:1.6em;line-height:1.12;letter-spacing:-.01em}
 .pres-c h3.caps{font-size:.98em;line-height:1.55;letter-spacing:.17em;max-width:21em}
 .pres-c .lead{margin-bottom:.95em}
+.pres-c .pp+.pp,.pres-c h3+.pp{margin-top:.62em}
+.pres-c .ln{display:block;white-space:nowrap}
+.pres-c .w{white-space:nowrap}
+.pres-c .st.ln{transition:opacity .7s ease,transform .9s cubic-bezier(.2,.65,.25,1),filter .6s ease}
 .pres-c ul{margin:0;padding:0;list-style:none;text-align:left;font-size:.86em;max-width:25em}
 .pres-c li{position:relative;padding-left:1.15em;margin:.36em 0;text-wrap:pretty}
 .pres-c li::before{content:"";position:absolute;left:.18em;top:.66em;width:.25em;height:.25em;border-radius:50%;background:currentColor;opacity:.55}
@@ -739,6 +744,7 @@ body.walking.still .exitpill,body.walking.still .walkpills,body.walking.still .p
 .fvl-go:hover,.fvl-go:focus-visible{border-color:#fff;outline:none}
 .fvl-go svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.8;fill:none}
 .stage.walk .fcard.fv{width:clamp(270px,23vw,380px)}
+@media (min-width:721px) and (min-height:431px) and (orientation:landscape){.stage.walk .fcard.fv{top:76px;bottom:auto;transform:none;max-height:calc(100% - 124px)}}
 .fv .fv-p{font-size:clamp(14px,1vw,16px);line-height:1.52;margin:0 0 .8em;max-width:38em}
 .fv .fv-lh{font-size:9.5px;margin:22px 0 10px}
 .fv .fv-p:first-child,.fv .fv-lh:first-child{margin-top:0}
@@ -774,7 +780,7 @@ body.walking.still .exitpill,body.walking.still .walkpills,body.walking.still .p
 <div class="opening" id="opening" hidden><div class="op-in"><span class="op-k">A STOP AZ Exhibition</span><h1>The Third Era</h1><p>Antizionism and the History of Jew-Hatred</p><button class="op-enter" id="opEnter">Enter</button></div></div>
 <div class="loadbar done" id="loadbar" aria-hidden="true"><b></b></div>
 <div class="threshold" id="threshold" aria-hidden="true"><div class="th-in"><span class="th-k" id="thK"></span><h2 id="thT"></h2><p id="thS"></p><i class="th-bar" id="thBar"><b></b></i></div></div>
-<button class="soundpill" id="soundPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Sound on</button><button class="guidechip" id="guideChip" hidden><span class="gc-dot"></span><span class="gc-name">Audio guide</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button class="soundpill" id="soundPill" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Sound on</button><button class="guidechip" id="guideChip" hidden><span class="gc-dot"></span><span class="gc-name">Audio guide</span><span class="gc-skip">Skip</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 
 
 <div class="scrim" id="scrim"></div>
@@ -1261,12 +1267,12 @@ const FV={play(S,o){this.stop(S);const pre=o&&o.pre||null,U=[...(pre?pre.querySe
     const next=()=>{const f=S.__fv;if(!f)return;if(!S.isConnected){FV.stop(S);return}if(i>=U.length){if(f.looking)setLook(null);f.tm=0;S.classList.add("fv-done");f.done&&f.done();return}
       const u=U[i++];let wait;
       if(u.classList.contains("fv-s")){const nn=u.dataset.n,r=look&&nn!=null?look[nn]:null;if(r)setLook(r);else if(f.looking)setLook(null);
-        wait=Math.max(1.2,.7+u.textContent.length/25)+(r?1.8:0)}
-      else if(u.tagName==="DIV")wait=U[i]&&U[i].tagName==="DIV"?.26:.6;
-      else if(u.classList.contains("fv-lh")){if(f.looking)setLook(null);wait=.7}
-      else wait=.5;
+        wait=Math.max(.85,.4+u.textContent.length/34)+(r?1.2:0)}
+      else if(u.tagName==="DIV")wait=U[i]&&U[i].tagName==="DIV"?.18:.45;
+      else if(u.classList.contains("fv-lh")){if(f.looking)setLook(null);wait=.5}
+      else wait=.4;
       u.classList.add("in");keep(u);f.tm=setTimeout(next,wait*1000/(window.__fvT||1))};
-    S.__fv.tm=setTimeout(next,280/(window.__fvT||1))},
+    S.__fv.tm=setTimeout(next,200/(window.__fvT||1))},
   stop(S){const f=S&&S.__fv;if(!f)return;clearTimeout(f.tm);f.off&&f.off();f.pre&&f.pre.classList.remove("dim");if(f.looking){const w=window.Walk3D&&window.Walk3D.last;if(w&&w.look)w.look(null)}S.__fv=null},
   all(S){const f=S&&S.__fv;if(!f)return;const d=f.done,pre=f.pre;this.stop(S);[...(pre?pre.querySelectorAll(".fv-u"):[]),...S.querySelectorAll(".fv-u")].forEach(u=>u.classList.add("in"));S.classList.add("fv-done");d&&d()}};
 function viewWork(w){
@@ -1849,7 +1855,7 @@ function mountBaked(el,o){
 
   // ---- the room's presentation: on arrival, and again before the doors out. The camera turns to the left wall, a screen rolls down,
   //      the room goes dark and the camera moves in until the screen fills the window; the document's words then come one sentence at a time ----
-  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=27,DROP=3.4,TURN=1.3,PIN=2,ROLL=5,PFIELD="#121315",PGLOW=.3,THEATRE=1.55;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2,ROLL=5,PFIELD="#121315",PGLOW=.3,THEATRE=1.55;
   // an even roll: a short soft start, a steady speed, a short soft stop
   const even=x=>{const a=.14;x=cl(x);return x<a?x*x/(2*a*(1-a)):x>1-a?1-(1-x)*(1-x)/(2*a*(1-a)):(x-a/2)/(1-a)};
   const lerpP=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e});
@@ -1932,7 +1938,7 @@ function mountBaked(el,o){
   function presNav(d){const P=pres;if(!P||P.ph!=="show"||!P.cards)return;ctlShow();if(P.sw){P.sw.k=P.sw.wait;return}const cs=P.cs;
     if(P.vo){const cu=P.vo.cues,i=Math.max(0,Math.min(cu.length-1,(P.cur||0)+d));if(d>0&&(P.cur||0)>=P.cards.length-1){presGo("end");return}P.vo.a.currentTime=cu[i]+.01;return}
     if(d>0){if(cs&&cs.n<cs.parts.length){let rest=0;for(let j=cs.n;j<cs.parts.length;j++){cs.parts[j].classList.add("in");rest+=+cs.parts[j].dataset.r||0}cs.n=cs.parts.length;cs.end=cs.k+Math.max(2.4,Math.min(rest,6));return}
-      if(P.cur<P.cards.length-1)cardGo(P.cur+1,true);else presGo("end")}
+      if(P.cur<P.pages.length-1)cardGo(P.cur+1,true);else presGo("end")}
     else if(P.cur>0)cardGo(P.cur-1,true)}
   // the screen as it falls on the visitor's window from the reading place (the whole window, once the screen fills it)
   function presRect(){const P=pres,sc=PSC[P.id],S=sc.S,R=P.read;TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.updateProjectionMatrix();TC.rotation.order="YXZ";
@@ -1944,7 +1950,7 @@ function mountBaked(el,o){
       fs=Math.max(16,Math.min(56,(ph?Math.min(cw/13.5,ch/22):Math.min(cw/29,ch/15))*k));P.bw=cw;P.bh=ch;P.fs=fs;P.fsig=fontSig();
     for(const b of [u.box,u.meas])Object.assign(b.style,{left:Math.round(R.l+px)+"px",top:Math.round(R.t+py)+"px",width:Math.round(cw)+"px",height:Math.round(ch)+"px",fontSize:fs.toFixed(2)+"px"});
     Object.assign(u.bg.style,{left:Math.round(R.l)+"px",top:Math.round(R.t)+"px",width:Math.round(R.w)+"px",height:Math.round(R.h)+"px"});
-    P.cards=cardsOf(P.data)}
+    P.cards=cardsOf(P.data);P.pages=pagesOf(P.cards)}
   function presResize(){const P=pres;if(!P||!P.lock)return;const sc=PSC[P.id];if(!sc)return;if(sc.key!==shape().key){const u=Math.max(0,sc.u);buildScreen(sc);setDrop(sc,u)}
     P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");if(P.ph==="show"){P.cam=P.read;const rem=P.cs?Math.max(2,P.cs.end-P.cs.k):3;presLayout();if(P.cur!=null&&!P.sw){cardShow(P.cur,true);if(P.cs&&!P.vo)P.cs.end=rem}}}
   // the cards: the document's own words in the document's order. A heading; each sentence of a paragraph on its own; a list with the sentence that leads into it;
@@ -1954,30 +1960,49 @@ function mountBaked(el,o){
     const bgAt=i=>{let s=null;for(const b of bgs)if(i>=(b.from||0))s=b.src;return s},push=c=>{c.si=si;c.bg=c.k==="img"?null:(bgAt(n)||own);n++;C.push(c)};
     const ps=(sl.paras||[]).map(sents),hasL=!!(sl.list&&sl.list.length);
     if(sl.head)push({k:"h",t:sl.head});
-    ps.forEach((ss,pi)=>ss.forEach((s,j)=>{if(hasL&&pi===ps.length-1&&j===ss.length-1)return;push({k:"s",t:s})}));
+    ps.forEach((ss,pi)=>ss.forEach((s,j)=>{if(hasL&&pi===ps.length-1&&j===ss.length-1)return;push({k:"s",t:s,pi})}));
     if(hasL){const lp=ps.length?ps[ps.length-1]:[];push({k:"ul",lead:lp.length?lp[lp.length-1]:"",items:sl.list.slice()})}
-    if(sl.quote)push({k:"q",t:sl.quote,cite:sl.cite||"",by:sl.by||""});else if(sl.by)push({k:"s",t:sl.by});
+    if(sl.quote)push({k:"q",t:sl.quote,cite:sl.cite||"",by:sl.by||""});else if(sl.by)push({k:"s",t:sl.by,pi:"by"});
     if(sl.img&&sl.img.src)push({k:"img",img:sl.img})});return C}
   const escH=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
   // a date, a verse or a figure and its unit never part across two lines
   const NW=/\b\d{1,4}(?:[–-]\d{1,4})?\s(?:CE|BCE)\b|\b\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?|\b[1-3]\s[A-Z][a-z]+|\bc\.\s\d|\b\d{3,4}[–-]\d{2,4}\b/g;
   const nb=s=>{s=String(s).replace(/\s+/g," ").trim();return escH(s.replace(NW,m=>m.replace(/ /g,"\u00a0")))};
   const rd=s=>String(s).length/RCPS;
-  function cardHTML(c){const st=(tag,cls,html,r)=>`<${tag} class="st${cls?" "+cls:""}" data-r="${r.toFixed(2)}">${html}</${tag}>`;
-    if(c.k==="h"){const caps=!/[a-z]/.test(c.t);return st("h3",caps?"caps":"",nb(c.t),caps?3.2:2.6)}
+  function cardHTML(c,i){const st=(tag,cls,html,r)=>`<${tag} class="st${cls?" "+cls:""}" data-r="${r.toFixed(2)}">${html}</${tag}>`;
+    if(c.k==="h"){const caps=!/[a-z]/.test(c.t);return st("h3",caps?"caps":"",nb(c.t),caps?2.4:1.9)}
     if(c.k==="s")return st("p","",nb(c.t),1.15+rd(c.t));
-    if(c.k==="ul")return (c.lead?st("p","lead",nb(c.lead),.8+rd(c.lead)):"")+`<ul>${c.items.map((x,i)=>st("li","",nb(x),.55+rd(x)+(i===c.items.length-1?1.6:0))).join("")}</ul>`;
-    if(c.k==="q")return st("blockquote","",nb(c.t),1.1+rd(c.t))+(c.cite?st("p","pcite",nb(c.cite),.9+rd(c.cite)):"")+(c.by?st("p","pby",nb(c.by),2.2):"");
-    if(c.k==="img")return st("figure","",`<img src="${escH(c.img.src)}" alt="" decoding="async">`,6);return ""}
+    if(c.k==="ul")return (c.lead?st("p","lead",nb(c.lead),.6+rd(c.lead)):"")+`<ul>${c.items.map((x,i)=>st("li","",nb(x),.4+rd(x))).join("")}</ul>`;
+    if(c.k==="q")return `<blockquote>${words(c.t,i)}</blockquote>`+(c.cite?st("p","pcite",nb(c.cite),.7+rd(c.cite)):"")+(c.by?st("p","pby",nb(c.by),.9):"");
+    if(c.k==="img")return st("figure","",`<img src="${escH(c.img.src)}" alt="" decoding="async">`,4.6);return ""}
+  // a word as spans the browser can break between: after a space, or after a hyphen or dash inside the word
+  const words=(t,i)=>nb(t).split(" ").map(w=>`<span class="w" data-c="${i}">${w}</span>`).join(" ");
+  function pageHTML(pg){const C=pres.cards;let h="",pi=null,open=false;
+    for(const i of pg.items){const c=C[i];
+      if(c.k==="s"){if(open&&c.pi===pi)h+=" "+words(c.t,i);else{if(open)h+="</p>";h+=`<p class="pp">${words(c.t,i)}`;open=true;pi=c.pi}continue}
+      if(open){h+="</p>";open=false;pi=null}h+=cardHTML(c,i)}
+    if(open)h+="</p>";return h}
+  // the lines as the browser set them, each made one piece that rises on its own; the words and their order are untouched
+  function lineify(B){for(const el of B.querySelectorAll("p.pp,blockquote")){const T=[];let sep="";
+      for(const n of [...el.childNodes]){if(n.nodeType===3){sep+=n.textContent;continue}if(n.classList&&n.classList.contains("w")){T.push({s:sep,h:n.innerHTML,y:n.offsetTop,c:n.dataset.c});sep=""}}
+      if(!T.length)continue;const L=[];for(const t of T){const l=L[L.length-1];if(l&&Math.abs(t.y-l.y)<3){l.h+=t.s+t.h;l.n+=t.s.length+t.h.length}else L.push({y:t.y,h:t.h,n:t.h.length,c:t.c})}
+      el.innerHTML=L.map(l=>`<span class="st ln" data-c="${l.c}" data-r="${(.26+l.n/RCPS).toFixed(2)}">${l.h}</span>`).join("")}}
+  function pagesOf(C){const P=pres,m=PUI.meas,F=P.fs,G=[];let cur=null;
+    const fits=pg=>{m.className="pres-c pres-m k-pg";m.style.fontSize=F.toFixed(2)+"px";m.innerHTML=pageHTML(pg);let n=0;
+      m.querySelectorAll("p,h3,blockquote").forEach(e=>{const ws=e.querySelectorAll(".w");if(ws.length){n+=new Set([...ws].map(w=>Math.round(w.offsetTop/4))).size;return}const lh=parseFloat(getComputedStyle(e).lineHeight)||F*1.36;n+=Math.max(1,Math.round(e.getBoundingClientRect().height/lh))});
+      const ok=n<=MAXL&&m.scrollHeight<=m.clientHeight+1;m.innerHTML="";return ok};
+    C.forEach((c,i)=>{if(c.k==="s"&&cur&&cur.open&&cur.si===c.si){cur.items.push(i);if(fits(cur))return;cur.items.pop()}
+      cur={si:c.si,items:[i],open:c.k==="s"||c.k==="h"};G.push(cur)});
+    G.forEach(pg=>{pg.fs=pg.items.length>1?F:fitCard(C[pg.items[0]],pg)});m.style.fontSize=F.toFixed(2)+"px";return G}
   // the largest size, up to the column's own, at which the whole card fits the screen
-  function fitCard(c){const P=pres,m=PUI.meas,F=P.fs;if(c.k==="img")return F;m.className="pres-c pres-m k-"+c.k;m.innerHTML=cardHTML(c);let z=1;
+  function fitCard(c,pg){const P=pres,m=PUI.meas,F=P.fs;if(c.k==="img")return F;m.className="pres-c pres-m k-"+c.k;m.innerHTML=pg?pageHTML(pg):cardHTML(c);let z=1;
     for(const zz of [1,.93,.86,.8,.74,.68,.62,.56]){z=zz;if(F*zz<15&&zz<1){z=Math.max(15/F,.5);m.style.fontSize=(F*z).toFixed(2)+"px";break}m.style.fontSize=(F*zz).toFixed(2)+"px";if(m.scrollHeight<=m.clientHeight+1)break}
     m.innerHTML="";m.style.fontSize=F.toFixed(2)+"px";return F*z}
-  function cardGo(i,quick){const P=pres;if(!P.cards||i<0||i>=P.cards.length)return;P.sw={to:i,k:0,wait:P.cur==null?.05:quick?.38:.6};PUI.box.classList.toggle("q",!!quick);PUI.box.classList.remove("on");P.cs=null}
-  function cardShow(i,again){const P=pres,c=P.cards[i],B=PUI.box;P.cur=i;B.className="pres-c k-"+c.k;B.innerHTML=cardHTML(c);B.style.fontSize=fitCard(c).toFixed(2)+"px";bgSet(c.bg);
+  function cardGo(i,quick){const P=pres;if(!P.pages||i<0||i>=P.pages.length)return;P.sw={to:i,k:0,wait:P.cur==null?.05:quick?.3:.45};PUI.box.classList.toggle("q",!!quick);PUI.box.classList.remove("on");P.cs=null}
+  function cardShow(i,again){const P=pres;i=Math.max(0,Math.min(i,P.pages.length-1));const pg=P.pages[i],c=P.cards[pg.items[0]],B=PUI.box;P.cur=i;B.className="pres-c k-"+(pg.items.length>1?"pg":c.k);B.innerHTML=pageHTML(pg);B.style.fontSize=pg.fs.toFixed(2)+"px";lineify(B);bgSet(c.bg);
     const parts=[...B.querySelectorAll(".st")],T=[];let tt=again?0:.08;for(const p of parts){T.push(tt);tt+=again?0:+p.dataset.r||0}
     if(again){parts.forEach(p=>p.classList.add("in"));tt=3}
-    P.cs={k:0,parts,T,n:again?parts.length:0,end:P.vo?1e9:tt+.35};requestAnimationFrame(()=>{if(pres===P&&P.ph==="show"&&P.cur===i&&!P.sw)B.classList.add("on")})}
+    P.cs={k:0,parts,T,n:again?parts.length:0,end:P.vo?1e9:tt+(again?0:c.k==="img"?.2:1.2)};requestAnimationFrame(()=>{if(pres===P&&P.ph==="show"&&P.cur===i&&!P.sw)B.classList.add("on")})}
   // the room's own pictures, dimmed behind the words and slowly drifting, change with what the words are about
   function bgSet(src){if(!PUI||PUI.bgSrc===src)return;PUI.bgSrc=src;PUI.bg.classList.toggle("has",!!src);const L=PUI.bgl,old=L[PUI.bgi];old.classList.remove("on");if(!src)return;
     PUI.bgi^=1;const n=L[PUI.bgi];n.classList.remove("on","kb1","kb2");n.style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;void n.offsetWidth;n.classList.add("on",(PUI.kb=!PUI.kb)?"kb1":"kb2")}
@@ -1986,11 +2011,11 @@ function mountBaked(el,o){
   function voiceStart(P){const V=P.data&&P.data.voice;if(!V||!V.src||!V.cues||!window.Snd||!Snd.on())return;const a=Snd.voice(V.src);if(!a)return;P.vo={a,cues:V.cues};a.addEventListener("ended",()=>{if(pres===P&&P.ph==="show")P.vend=1})}
   function voiceStop(P){if(P&&P.vo){try{window.Snd&&Snd.voiceStop(P.vo.a)}catch(e){}P.vo=null}}
   function presTick(dt){const P=pres;ctlIdle(dt);const sp=dt*(window.__presT||1);
-    if(P.vo&&!P.sw){const tm=P.vo.a.currentTime,cu=P.vo.cues;let i=0;while(i+1<cu.length&&cu[i+1]<=tm)i++;if(P.cur!=null&&i!==P.cur&&i<P.cards.length){cardGo(i);return}if(P.vend&&P.cs&&P.cs.k>4){presGo("end");return}}
+    if(P.vo&&!P.sw){const tm=P.vo.a.currentTime,cu=P.vo.cues;let i=0;while(i+1<cu.length&&cu[i+1]<=tm)i++;if(P.cur!=null&&i!==P.cur&&i<P.pages.length){cardGo(i);return}if(P.vend&&P.cs&&P.cs.k>4){presGo("end");return}}
     if(P.sw){P.sw.k+=sp;if(P.sw.k<P.sw.wait)return;const i=P.sw.to;P.sw=null;cardShow(i);return}
     const cs=P.cs;if(!cs)return;if(!P.paused)cs.k+=sp;
-    while(cs.n<cs.parts.length&&cs.k>=cs.T[cs.n]){cs.parts[cs.n].classList.add("in");cs.n++}
-    if(cs.k>=cs.end){if(P.cur<P.cards.length-1)cardGo(P.cur+1,false);else presGo("end")}}
+    while(cs.n<cs.parts.length&&cs.k>=cs.T[cs.n]){const q=cs.parts[cs.n];q.classList.add("in");if(q.dataset.c!=null){const cc=P.cards[+q.dataset.c];if(cc&&cc.bg)bgSet(cc.bg)}cs.n++}
+    if(cs.k>=cs.end){if(P.cur<P.pages.length-1)cardGo(P.cur+1,false);else presGo("end")}}
   // a work with a second image: a small switch under the frame changes the image in it and the details beside it
   const FALT=(()=>{if(!(o.works||[]).some(w=>w.era===key&&w.alt))return null;const d=document.createElement("div");d.className="falt";
     d.innerHTML=`<button type="button" class="fa-p" aria-label="Previous image">${SV.prev}</button><span class="fn"></span><button type="button" class="fa-n" aria-label="Next image">${SV.next}</button>`;stage.appendChild(d);
