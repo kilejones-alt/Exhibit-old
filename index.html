@@ -508,6 +508,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .threshold.on{opacity:1;transition:none}
 .th-in>*{opacity:0;transform:translateY(-8px);transition:opacity 1s ease .35s,transform 1.2s cubic-bezier(.16,.84,.24,1) .35s}
 .threshold.on .th-in>*{opacity:1;transform:none}.threshold.on h2{transition-delay:.6s}.threshold.on p{transition-delay:.9s}
+.threshold .th-k,.threshold h2,.threshold p{display:none}   /* rooms join like a film cut: black, then the room; no title card */
 .th-k{display:block;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8d9298}
 .threshold h2{font-family:var(--display);font-weight:600;font-size:clamp(40px,7vw,88px);letter-spacing:-.03em;margin:14px 0 8px;line-height:1}
 .threshold p{font-family:var(--display);font-size:clamp(17px,2vw,22px);color:#aab0b7;margin:0}
@@ -579,33 +580,36 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 @media (max-width:720px) and (orientation:landscape){.fcard{padding-top:26px!important}}
 @media (max-width:420px) and (max-height:720px){.fcard{padding:34px 18px calc(12px + env(safe-area-inset-bottom,0px))!important}}
 /* the room's presentation: projected onto a screen lowered from the ceiling; the document's words roll out a line at a time, with nothing added around them */
-.pres{position:absolute;inset:0;z-index:6;pointer-events:none;--pf:"EB Garamond",Garamond,Georgia,serif;--pfs:1.1;--pbw:400;--phw:400;--pfg:#e6e7e9;--pfg2:#989ea5;--plh:1.46;--ptr:0em;--pcap:.075em}
-.pres-s{position:absolute;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;color:var(--pfg);font-family:var(--pf);font-weight:var(--pbw);font-size:18px;line-height:var(--plh);letter-spacing:var(--ptr);font-kerning:normal;font-variant-ligatures:common-ligatures;font-variant-numeric:oldstyle-nums proportional-nums;opacity:0;transition:opacity 1.1s ease;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-.pres-s.on{opacity:1}
-.pres-s.pres-m{visibility:hidden;opacity:1;transition:none}
-.pres-s::before{content:"";flex:2 1 0}.pres-s::after{content:"";flex:3 1 0}
-.pres-s.hasimg{justify-content:center}.pres-s.hasimg::before,.pres-s.hasimg::after{flex:0 0 0}
-.pres-s.title,.pres-s.qp{text-align:center;align-items:center}
-.pres-s .w{white-space:nowrap;opacity:0;position:relative;top:.3em;filter:blur(2.5px);transition:opacity 1s ease,top 1.3s cubic-bezier(.2,.65,.25,1),filter 1.1s ease}
-.pres-s .w.in{opacity:1;top:0;filter:blur(0)}
-.pres-s.pres-m .w{opacity:1;top:0;filter:none;transition:none}
-.pres-s h3{margin:0 0 .85em;font-weight:var(--phw);font-size:2.15em;line-height:1.1;letter-spacing:-.012em;text-wrap:balance}
-.pres-s h3.caps{font-size:1.45em;line-height:1.4;letter-spacing:var(--pcap)}
-.pres-s.title h3{margin:0}
-.pres-s p{margin:0 0 .85em;text-wrap:pretty}
-.pres-s>:last-child{margin-bottom:0}
-.pres-s blockquote{margin:0;font-weight:var(--phw);font-size:1.5em;line-height:1.34;letter-spacing:-.005em;text-wrap:balance}
-.pres-s .pcite{display:block;margin-top:.55em;font-size:.6em;line-height:1.4;letter-spacing:0;color:var(--pfg2)}
-.pres-s .pby{margin:.5em 0 0;font-size:.9em;color:var(--pfg2)}
-.pres-s ul{margin:0 0 .85em;padding:0;list-style:none}
-.pres-s li{position:relative;margin:.38em 0;padding-left:1.3em;text-wrap:pretty}
-.pres-s li::before{content:"";position:absolute;left:.25em;top:.66em;width:.3em;height:.3em;border-radius:50%;background:currentColor;opacity:0;transition:opacity 1s ease}
-.pres-s li.in::before,.pres-s.pres-m li::before{opacity:.7}
-.pres-s .pimg{position:relative;overflow:hidden;flex:1 1 0;width:100%;min-height:0;margin:1.1em auto 0;align-self:center;opacity:0;transition:opacity 2.2s ease}
-.pres-s .pimg:first-child{margin-top:0}
-.pres-s .pimg.in,.pres-s.pres-m .pimg{opacity:1}
-.pres-s .pimg img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.035);transition:transform 14s cubic-bezier(.25,.6,.3,1)}
-.pres-s .pimg.in img,.pres-s.pres-m .pimg img{transform:none}
+.pres{position:absolute;inset:0;z-index:6;pointer-events:none;--pf:"EB Garamond",Garamond,Georgia,serif;--pfs:1.1;--pfg:#dcdfe2;--pfg2:#8e959c;--plh:1.36}
+.pres-bg{position:absolute;overflow:hidden;opacity:0;transition:opacity 1.1s ease}
+.pres.show .pres-bg{opacity:1}
+.pres-bg i{position:absolute;inset:-7%;background:center/cover no-repeat;opacity:0;transition:opacity 2.8s ease;will-change:transform,opacity}
+.pres-bg i.on{opacity:.2}
+.pres-bg i.kb1{animation:pkb1 32s linear forwards}.pres-bg i.kb2{animation:pkb2 32s linear forwards}
+@keyframes pkb1{from{transform:scale(1.02) translate3d(-1.4%,.7%,0)}to{transform:scale(1.13) translate3d(1.5%,-.9%,0)}}
+@keyframes pkb2{from{transform:scale(1.13) translate3d(1.3%,-.7%,0)}to{transform:scale(1.02) translate3d(-1.3%,.9%,0)}}
+.pres-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 56% at 50% 48%,rgba(17,18,20,.66),rgba(17,18,20,.3) 72%,rgba(17,18,20,.55));opacity:0;transition:opacity 2.8s ease}
+.pres-bg.has::after{opacity:1}
+.pres-c{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:var(--pfg);font-family:var(--pf);font-weight:400;font-size:18px;line-height:var(--plh);font-kerning:normal;font-variant-ligatures:common-ligatures;font-variant-numeric:oldstyle-nums proportional-nums;opacity:0;transition:opacity 1s ease;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.pres-c.on{opacity:1}
+.pres-c.q{transition-duration:.42s}
+.pres-c.pres-m{visibility:hidden;opacity:1;transition:none}
+.pres-c .st{opacity:0;transform:translateY(.16em);filter:blur(3px);transition:opacity 1.3s ease,transform 1.7s cubic-bezier(.2,.65,.25,1),filter 1.2s ease}
+.pres-c .st.in{opacity:1;transform:none;filter:none}
+.pres-c.pres-m .st{opacity:1;transform:none;filter:none;transition:none}
+.pres-c p,.pres-c h3,.pres-c blockquote{margin:0;max-width:22em;text-wrap:balance}
+.pres-c h3{font-weight:400;font-size:1.6em;line-height:1.12;letter-spacing:-.01em}
+.pres-c h3.caps{font-size:.98em;line-height:1.55;letter-spacing:.17em;max-width:21em}
+.pres-c .lead{margin-bottom:.95em}
+.pres-c ul{margin:0;padding:0;list-style:none;text-align:left;font-size:.86em;max-width:25em}
+.pres-c li{position:relative;padding-left:1.15em;margin:.36em 0;text-wrap:pretty}
+.pres-c li::before{content:"";position:absolute;left:.18em;top:.66em;width:.25em;height:.25em;border-radius:50%;background:currentColor;opacity:.55}
+.pres-c blockquote{font-size:1.14em;line-height:1.3;max-width:19em}
+.pres-c .pcite{margin-top:1.2em;font-size:.56em;line-height:1.4;color:var(--pfg2);letter-spacing:.01em}
+.pres-c .pby{margin-top:.5em;font-size:.68em;color:var(--pfg2)}
+.pres-c.k-img figure{position:absolute;inset:0;margin:0;overflow:hidden}
+.pres-c.k-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1);transition:transform 16s cubic-bezier(.25,.6,.3,1)}
+.pres-c.k-img .st.in img{transform:scale(1.04)}
 .pres-bar{position:absolute;z-index:7;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:6px;pointer-events:auto;opacity:0;transition:opacity .9s ease;white-space:nowrap}
 .pres-bar.on{opacity:1}
 .pres-bar.on.idle{opacity:0;pointer-events:none;transition:opacity 1.6s ease}
@@ -649,6 +653,64 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 @media (max-width:720px) and (orientation:landscape){.fcard,.stage.walk .fcard{max-height:calc(100% - 24px - env(safe-area-inset-bottom,0px))}}
 @media (max-height:560px) and (min-width:721px){.fcard{max-height:calc(100% - 134px)}}
 .stage.walk.presenting .exitpill{opacity:0!important;pointer-events:none}
+/* the hall's closing words */
+.stage.walk .closing{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));background:rgba(6,6,7,0);transition:background 1.6s ease;cursor:pointer}
+.stage.walk .closing.on{background:rgba(6,6,7,.8)}
+.closing .cl-g{display:grid;grid-template-columns:auto auto auto;column-gap:.38em;row-gap:.5em;align-items:baseline;font-family:var(--display);font-weight:400;font-size:clamp(20px,3.3vw,50px);line-height:1.15;color:#eceef0}
+.closing .cl-s{text-align:right;color:#bfc4ca}
+.closing .cl-v{color:#f6f7f8}
+.closing .cl-o{text-align:left}
+.closing .cl-g>span{opacity:0;filter:blur(4px);transition:opacity 1.4s ease,filter 1.4s ease;transition-delay:calc(var(--i)*1.5s + .6s)}
+.closing.on .cl-g>span{opacity:1;filter:none}
+.closing.off .cl-g>span{opacity:0;transition-delay:0s;transition-duration:1.2s}
+.stage.walk .closing.off{background:rgba(6,6,7,0)}
+/* a still visitor: the buttons step back */
+body.walking.still .exitpill,body.walking.still .walkpills,body.walking.still .player:not(:focus-within),body.walking.still .guidechip{opacity:0!important;pointer-events:none!important;transition:opacity 1.4s ease!important}
+/* one small sound switch: on, the speaker with its waves; off, the speaker crossed out. Nothing else */
+.player{padding:0!important;gap:0;width:38px;height:38px;max-width:none;justify-content:center;border-radius:50%;opacity:.8}
+.player .pl-meta,.player .pl-vol{display:none!important}
+.pl-btn.snd{width:38px;height:38px;background:transparent;color:var(--fg)}
+.pl-btn.snd svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pl-btn.snd .i-spk{fill:currentColor;stroke:none}
+.pl-btn.snd .i-w{display:none}.player.on .pl-btn.snd .i-w{display:inline}.player.on .pl-btn.snd .i-x{display:none}
+.pl-btn.snd:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+/* close-up: one column of words to the left of the work, no box and no rules; the label stays small on the wall beside the work */
+.stage.walk .fcard.fv{left:16px;right:auto;top:50%;bottom:auto;transform:translateY(-50%);width:clamp(300px,25vw,420px);max-height:84%;padding:0;background:none;border:0;border-radius:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 22px rgba(0,0,0,.4);transition:opacity .7s ease}
+.fcard.fv>.fc-scroll{cursor:default}
+.fv .fv-t{font-family:var(--display);font-weight:400;font-size:clamp(27px,2.3vw,38px);line-height:1.12;letter-spacing:-.005em;margin:0 0 30px;text-wrap:balance;color:#f4f5f6}
+.fv .fv-dl{display:block;margin:0 0 34px;padding:0}
+.fv .fv-dl div{margin:0 0 17px}
+.fv .fv-dl div:last-child{margin-bottom:0}
+.fv .fv-dl dt{font-family:var(--mono);font-weight:600;font-size:10.5px;line-height:1.3;letter-spacing:.21em;text-transform:uppercase;color:#a2a8ae;margin:0 0 6px;padding:0}
+.fv .fv-dl dd{margin:0;font-family:var(--display);font-size:clamp(15.5px,1.12vw,18px);line-height:1.42;color:#e6e8eb}
+.fv .fv-p{font-family:var(--display);font-size:clamp(16px,1.18vw,19px);line-height:1.64;color:#eceef0;margin:0 0 1.05em;max-width:34em}
+.fv .fv-note{color:#f3f4f5}
+.fv .fv-lh{font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.21em;text-transform:uppercase;color:#a2a8ae;margin:38px 0 14px}
+.fv .fv-u{opacity:0;filter:blur(3px);transition:opacity 1.15s cubic-bezier(.33,0,.2,1),filter 1.15s cubic-bezier(.33,0,.2,1)}
+.fv .fv-u.in{opacity:1;filter:none}
+.fcard.fv .fc-act{margin-top:26px;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.fcard.fv.act .fc-act,.fcard.fv.done .fc-act{opacity:1;pointer-events:auto}
+.fcard.fv .fc-scroll.ovf{-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent);mask-image:linear-gradient(180deg,#000 86%,transparent)}
+@media (max-height:560px) and (min-width:721px){.stage.walk .fcard.fv{max-height:calc(100% - 96px)}.fv .fv-t{margin-bottom:18px}.fv .fv-dl{margin-bottom:20px}.fv .fv-dl div{margin-bottom:10px}}
+/* phones and upright tablets: the same words rest at the foot of the screen, which darkens toward the bottom */
+@media (max-width:720px),(orientation:portrait) and (max-width:1100px){
+  .stage.walk .fcard.fv{left:0!important;right:0!important;top:auto;bottom:0;transform:none;width:auto!important;max-height:calc(100% - 300px - env(safe-area-inset-top,0px));
+    padding:44px max(20px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));text-shadow:none;
+    background:linear-gradient(180deg,rgba(10,11,13,0) 0,rgba(10,11,13,.9) 40px,rgba(10,11,13,.96) 100%)}
+  .fv .fv-t{font-size:25px;margin-bottom:18px}
+  .fv .fv-dl{margin-bottom:24px}
+  .fv .fv-dl div{margin:0 0 12px}
+  .fv .fv-dl dt{font-size:10px;margin:0 0 3px}.fv .fv-dl dd{font-size:15.5px}
+  .fv .fv-p{font-size:16px;line-height:1.58}
+  .fv .fv-lh{margin-top:26px}
+  .fcard.fv .fc-act{margin-top:14px}}
+@media (max-width:720px) and (orientation:landscape){.stage.walk .fcard.fv{max-height:calc(100% - 24px - env(safe-area-inset-bottom,0px))}}
+/* the work's own page: the same column, the same order, the same quiet reveal */
+.wkpage .wk-txt.fv .fv-t{font-size:clamp(30px,2.7vw,44px);margin:0 0 32px;text-align:left}
+.wkpage .wk-txt.fv .fv-p{font-size:clamp(16.5px,1.2vw,19.5px)}
+.wkpage .wk-txt.fv{cursor:default}
+@media (min-width:901px){.work.wk2:has(.wk-txt.fv){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.work.wk2:has(.wk-txt.fv) .viewer img{max-height:calc(100svh - var(--hdr) - 120px)}}
 </style>
 </head>
 <body>
@@ -665,7 +727,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="player" id="player" hidden>
-  <button class="pl-btn" id="plToggle" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><g class="i-pause"><rect x="7" y="5.5" width="3.4" height="13" rx=".6"/><rect x="13.6" y="5.5" width="3.4" height="13" rx=".6"/></g></svg></button>
+  <button class="pl-btn snd" id="plToggle" aria-label="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-spk" d="M4.5 9.6v4.8h3.4l4.4 3.7V5.9L7.9 9.6z"/><path class="i-w" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="i-x" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg></button>
   <div class="pl-meta" id="plMeta" aria-live="polite"><span class="pl-t" id="plTitle"></span><span class="pl-p" id="plPerf"></span></div>
   <input class="pl-vol" id="plVol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Music volume">
 </div>
@@ -677,7 +739,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
    from their source documents (texts.json). Do not edit the wording.
    WORKS holds the approved artworks (works.json; image files in art/).
    ===================================================================== */
-const TEXT={"intro": {"blocks": [{"by": "Kile Jones", "paras": ["For two thousand years, hatred of Jews has changed its language, its accusations, and its justifications, but not its target. How does this ancient hatred persist while continually taking new forms?", "This first-of-its-kind digital exhibition traces Jew-hatred across three distinct eras to reveal antizionism as the successor to antisemitism. In the first era, antijudaism, the Jew was condemned as the enemy of God. In the second, antisemitism, the Jew was cast as the enemy of race. And today, in the era of antizionism, Jews, through the Jewish state, are cast as violators of human rights."]}, {"by": "Dr. Naya Lekht", "paras": ["Central to understanding this continuity is a recurring pattern: before society can vilify the Jew, it must first establish what it considers virtuous. The Jew is then accused of violating that virtue. When faith represented the highest moral good, the Jew was portrayed as the enemy of God. When race and nation became organizing ideals, the Jew was portrayed as their corrupting enemy. Today, as human rights have become a dominant moral ideal, the Jewish state is accused of committing humanity’s gravest crimes."]}], "framework": "Framework: Lekht, 2017.", "epigraph": {"text": "The history of Jew-hatred can be understood as the systematic perpetuation of defamatory rumors strategically deployed to demonize Jews.", "by": "Dr. Naya Lekht"}, "closing": {"by": "Kile Jones", "paras": ["These are the three eras of antijudaism, antisemitism, and antizionism: theological, racial, and human rights-coded expressions of an enduring hatred of Jews."]}}, "religious": {"sub": "Jews violate religion", "quote": {"text": "Jews were cast as evil through accusations of deicide (Christ-killers) and blood libel.", "by": "Dr. Naya Lekht"}, "across": {"text": "Christian Europe placed the Jew within a sacred drama of betrayal and malevolence. Jews were blamed for the death of Christ, said to desecrate the Eucharist, poison wells, spread pestilence, murder Christian children, and consume their blood in secret rites. The blood libel endured for centuries because it made the Jew more than a theological dissenter. The Jew inhabited the medieval imagination as concealed, sacrilegious, and bloodthirsty. Unexplained death, disease, religious anxiety, and civic disorder could all be assigned to a Jewish conspiracy.", "by": "Kile Jones"}, "blocks": [{"by": "Kile Jones", "paras": ["Christian Europe placed the Jew within a sacred drama of betrayal and malevolence. Jews were blamed for the death of Christ, said to desecrate the Eucharist, poison wells, spread pestilence, murder Christian children, and consume their blood in secret rites. The blood libel endured for centuries because it made the Jew more than a theological dissenter. The Jew inhabited the medieval imagination as concealed, sacrilegious, and bloodthirsty. Unexplained death, disease, religious anxiety, and civic disorder could all be assigned to a Jewish conspiracy."]}, {"by": "Natasha H. Pein", "paras": ["The moral vocabulary had changed, but the practice of constructing Jews as a collective threat continued.", "In the first era, Jews were accused of violating religious truth. In the second, they would be accused of threatening racial purity."]}], "end": {"text": "The moral vocabulary had changed, but the practice of constructing Jews as a collective threat continued. In the first era, Jews were accused of violating religious truth. In the second, they would be accused of threatening racial purity.", "by": "Natasha H. Pein"}, "present": {"slides": [{"head": "What is antijudaism?", "paras": ["In the era of anti-Judaism, the Jews were constructed as the villains because they opposed Christianity. And while Jews never actively or passively remonstrated against Christianity, by virtue of simply existing as Jews and not accepting Jesus Christ as savior, Christian theologians worked hard to construct Jews as villains: quite literally demons."]}, {"paras": ["In this era, the Jew was constructed as a demon, a Christ-killer, a well-poisoner, and a baby-killer. Indeed, the era of antijudaism produces one of the most deadly libels: the blood libel, the accusation that Jews kidnap non-Jewish children for their blood. The blood libel produces the thinking that Jews take pleasure in killing the innocent, babies and children. This accusation persists as in the case of Israel or the IDF being “baby killers.” Critically, no other country embroiled in conflict and war has ever been accused of killing babies. Indeed, between 2011 and 2024, former Syrian dictator, Bashar al-Assad’s regime killed over 202,000 civilians—including 23,058 children. Likewise, Russian president Vladimir Putin who led the invasion of Ukraine, leading to up to 1,000 Ukrainian child deaths has never been depicted as “eating babies” or accused of being a “baby-killer.”"]}, {"paras": ["The antijudaism era cast Jews as violating the virtue of Christianity. As such, a core antijudaist libel is the Christ-killer libel.  The earliest surviving written accusation that Jews were responsible for the death of Jesus appears in the first century CE, in the New Testament. However, the first explicit accusation of deicide—the murder of God himself—is generally attributed to Melito of Sardis, a Christian bishop writing around 160–170 CE. Perhaps the earliest recorded Christ-killer accusation appears in 1 Thessalonians 2:14–15, where Paul refers to: “The Jews: Who both killed the Lord Jesus, and their own prophets.” In Matthew 27:24–25, Pontius Pilate absolves himself of responsibility for Jesus's death, while the assembled crowd declares: “His blood be on us, and on our children.”"]}, {"paras": ["John Chrysostom (c. 347–407 CE) was one of the most influential Church Fathers and one of the most consequential figures in the development of antijudaism. His name, Chrysostom, means “golden-mouthed,” a reference to his extraordinary rhetorical abilities. In 386–387 CE, while serving as a priest in Antioch, he delivered a series of eight homilies commonly known as Adversus Judaeos (Against the Jews). These homilies are particularly important because they demonstrate how theological disagreement with Judaism could be transformed into the systematic demonization of Jews, Jewish institutions, and Jewish religious practices."]}, {"quote": "“The synagogue is worse than a brothel… it is a den of scoundrels and the repair shop of demons… a meeting place for the assassins of Christ”", "cite": "(excerpt from “Against the Jews”)", "by": "– John Chrysostom"}, {"img": {"src": "art/pres/chrysostom.jpg", "w": 468, "h": 546}}, {"paras": ["Chrysostom advanced several interconnected accusations that would become enduring features of Christian antijudaism:"], "list": ["Jews were collectively responsible for murdering God.", "Jews and their institutions were associated with supernatural evil.", "God had rejected the Jewish people.", "Jewish religious practices endangered Christian souls.", "Jews were portrayed as inherently immoral.", "Jewish exile and suffering were interpreted as punishment for rejecting Christ."]}]}, "exit": {"slides": [{"head": "THE VISUAL CONSTRUCTION OF THE JEW IN MEDIEVAL EUROPE"}, {"paras": ["Ecclesia and Synagoga: the triumphant Church contrasted with a defeated, blindfolded Synagogue (see below). Ecclesia and Synagoga, or Ecclesia et Synagoga in Latin meaning \"Church and Synagogue\"  are a pair of figures personifying the Church and the Synagogue, that is to say Judaism, found in medieval Christian art. Synagoga is depicted as blind, thus unable to see the truth–that Jesus is the son of G-d. Ecclesia is depicted as regal, with a crown, fully capable of seeing."], "img": {"src": "art/pres/exit-ecclesia-synagoga.jpg", "w": 518, "h": 734}}, {"paras": ["The Judensau: Obscene medieval depictions associating Jews with pigs (see below)"], "img": {"src": "art/pres/exit-judensau.jpg", "w": 1616, "h": 1304}}, {"paras": ["The Judenhut: Distinctive headwear used to identify and, in some contexts, stigmatize Jews (see below)"], "img": {"src": "art/pres/exit-judenhut.jpg", "w": 1248, "h": 952}}, {"paras": ["The demonic Jew: Visual associations between Jews and supernatural evil."], "img": {"src": "art/pres/exit-demonic.jpg", "w": 1536, "h": 1284}}]}}, "racial": {"sub": "Jews violate purity of race", "quote": {"text": "Jews were cast as evil through race-pollution, dual loyalty, and conspiracy libels.", "by": "Dr. Naya Lekht"}, "blocks": [{"by": "Kile Jones", "paras": ["The nineteenth century secularized this inheritance. Race, heredity, nationalism, economics, revolution, and pseudoscience supplied a modern explanation for Jewish evil. Jewishness became ineradicable. Baptism no longer offered escape, because the danger lay not in belief but in blood.", "The Jew could be financier and Bolshevik, cosmopolitan and separatist, revolutionary and reactionary, decadent and fanatical. The contradictions posed no difficulty. Antisemitism was capacious enough to make Jews responsible for whatever threatened order.", "The Protocols of the Elders of Zion gave this era its most enduring literary form. Forged in the Russian Empire, the text imagined modern history as the work of a hidden Jewish directorate manipulating finance, journalism, war, and government.", "Nazism carried racial antisemitism to its terminal conclusion. If Jewish existence constituted the danger, exclusion could never suffice. The Holocaust destroyed millions of Jews and rendered the explicit racial idiom of European antisemitism morally toxic."]}, {"by": "Kile Jones", "paras": ["Antijudaism had imagined the Jew as the enemy of Christian truth. Modern antisemitism recast him as the enemy of nation, race, social order, and civilization. Collective guilt, hidden agency, contamination, divided loyalty, ritualized accusation, and conspiracy provided fodder for a seemingly endless amount of hatred.", "The Jew would eventually be joined by another figure:", "the Zionist."]}], "end": {"text": "Nazism carried racial antisemitism to its terminal conclusion. If Jewish existence constituted the danger, exclusion could never suffice. The Holocaust destroyed millions of Jews and rendered the explicit racial idiom of European antisemitism morally toxic.", "by": "Kile Jones"}, "quote2": {"text": "Forged in the age of pseudo-science and racial theory, antisemitism cast Jews as racial pollutants and biologically inferior—a framing that culminated in Nazi genocide.", "by": "Natasha H. Pein"}}, "rights": {"sub": "Jews (Israel) violates human rights", "quote": {"text": "Anti-Zionism is a structural form of Jew-hatred, one that reproduces the Jew as villain through the delivery mechanism of antizionist libels.", "by": "Dr. Naya Lekht"}, "blocks": [{"by": "Dr. Naya Lekht", "paras": ["Antizionism demonizes the Jew through the Jewish nation-state. Like antijudaism and antisemitism before it, antizionism portrays its Jewish target, Israel, as the embodiment of evil. Today, that evil is defined through the language of human rights. Israel is therefore accused of the era’s worst moral crimes: racism, colonialism, apartheid, genocide, and Nazism.", "Although antizionism emerged as a full-scale ideological campaign in the Soviet Union after 1967, its roots appeared much earlier. Antizionist ideas can already be found in Lenin’s writings in 1903 and later in the 1952 show trial of Rudolf Slánský, the Jewish General Secretary of the Communist Party of Czechoslovakia, who was accused of participating in a “Zionist conspiracy” against the state and subsequently executed. Slogans such as “Zionism is racism” and “Israel is committing a genocide” come from the Soviet Union. Few know the history of antizionism."]}, {"by": "Kile Jones", "paras": ["The postwar world supplied another language. The empire was collapsing. National liberation movements were overturning colonial rule. Racism had become one of the defining evils of the postwar order. Apartheid stood for legalized racial domination. Genocide named humanity's ultimate crime.", "Within this, the Jew was recast as the Zionist.", "Jewish power became Zionist influence. Jewish conspiracy became the Zionist lobby. Jewish bloodlust became the deliberate killing of children. Jewish racial corruption became supremacy. Jewish national life became settler-colonialism. Jewish collective criminality became genocide.", "The older imagery no longer needed to announce itself as antisemitic. It could return under the language of anti-racism, decolonization, and human rights. The medieval Jew murdered the Christian child. The racial Jew corrupted the nation. The Zionist colonizes, segregates, and exterminates."]}, {"by": "Dr. Naya Lekht", "head": "Colonialism", "paras": ["The colonizer libel developed gradually, beginning with the denial of Jewish peoplehood. Before Jews could be portrayed as foreign colonizers in their ancestral homeland, they first had to be stripped of their identity as a nation. This process can be traced to early Soviet Marxism. In 1903, Lenin attacked the idea of Jewish nationhood as “reactionary,” and in 1913 Stalin explicitly argued that Jews did not constitute a nation. The next step was to recast Zionism as colonialism. In the 1920s, the Soviet Yevsektsiya and its newspaper Der Emes portrayed Zionism as an instrument of British imperialism and Western capitalism. The formula was taking shape: deny Jewish nationhood, then redefine the Jewish national movement as a colonial project.", "During the era of decolonization, this accusation became more explicit. Fayez Sayegh’s Zionist Colonialism in Palestine (1965) and Maxime Rodinson’s “Israel: A Colonial-Settler State?” (1967) helped establish the colonial framework. After 1967, the Soviet Union amplified it internationally. In Beware: Zionism! (1969), Soviet propagandist Yuri Ivanov portrayed Zionism as a “colonial ideology” and a form of “aggressive colonial expansion in the Middle East.” His book placed Zionism within a larger system of Western imperialism and presented Israel as an instrument of foreign capitalist power. This framing was subsequently repeated and disseminated internationally through the Soviet antizionist propaganda apparatus.", "However, Jews as invaders of Arab lands and colonizers existed not only well before Sayegh but more critically, before the re-establishment of Israel. Jews as invaders and occupiers in the context of the Levant first appeared in 1940/1941 when the Grand Mufti of Jerusalem, Haj Amin al-Husseini, traveled to Germany to meet with Hitler and high-ranking Nazi officials. Inspired by Nazi anti-Jewish propaganda, al-Husseini played a pivotal role in helping to translate into Arabic Nazi propaganda. By 1941, Arab broadcast radio spread the “invader” and “colonizer” libels, accusing Jews of wanting to take over Arab Lands and “colonize Palestine.” By 1971, the Soviets ran a sophisticated campaign against Israel, deploying the Zionism is racism and imperialism libels.", "The Nakba would become a central engine of the colonizer libel. The hundreds of thousands of Palestinian Arabs who fled during the 1948 war supplied the narrative with its defining image: the Palestinian refugee dispossessed by the Jewish settlers. Detached from the larger history of the war, competing national movements, Jewish displacement, and Jewish historical connection to the land, the Nakba could be organized into a simple moral structure: indigenous Palestinian → foreign Jewish settler → dispossession. In this formulation, the Nakba functions not merely as a Palestinian account of catastrophe and displacement but as the foundational evidence for interpreting Zionism itself as a project of settler conquest.", "The power of the settler-colonialism libel lies in its ability to recast Jews as foreign interlopers, severing them from their historical connection to the land and erasing Jewish peoplehood from the story. It therefore accomplishes two things at once: it inverts history by denying Jewish nationhood while demonizing Jews through the dominant moral language of the postwar world—colonialism, racism, and oppression."]}, {"by": "Dr. Naya Lekht", "head": "Apartheid and Racism Libels", "paras": ["The equation “Zionism = Racism” was crucial to the emerging apartheid charge. Apartheid South Africa had become the postwar world’s most recognizable symbol of institutionalized racism. By defining Zionism itself as a racist ideology, Soviet propaganda could place Israel within the same moral and political category as South Africa: colonialism became racial domination; racial domination became apartheid.", "Israel was then publicly opposing South African apartheid at the United Nations. In 1961 Verwoerd attacked Israel for doing so and compared Israel's creation to South Africa's own situation. The episode is important because during the early 1960s Israel was actually cultivating relationships with newly independent African states and taking an increasingly vocal anti-apartheid position. The apartheid libel gained particular traction with Fayez Sayegh’s Zionist Colonialism in Palestine, an instrumental in introducing the apartheid analogy into Palestinian advocacy and international institutions. Historian Nina Fischer's research concludes that Sayegh was “almost singlehandedly responsible for introducing the apartheid analogy at the United Nations.” In his 1965 Zionist Colonialism in Palestine, Sayegh already characterized Zionism in racial terms. His argument centered on what he called racial self-segregation, exclusiveness and supremacy. Importantly, this was before Israel occupied the West Bank and Gaza in 1967.", "By the mid-1970s this comparison was explicit. One particularly important Soviet-bloc publication was Valery Skurlatov's Zionism and Apartheid (Сионизм и апартеид). Soviet propaganda literature used supposed parallels between Jewish “chosenness” and white supremacy to claim that Israel and South Africa were governed by analogous doctrines of racial separation. In August 1977, Soviet writer N. Oleynikov wrote through the official TASS news agency: “Tel Aviv and Pretoria are akin.”"]}, {"by": "Dr. Naya Lekht", "head": "Genocide", "paras": ["After the 1967 Six-Day War, Soviet antizionist propaganda increasingly compared Israelis and Zionism with Nazi Germany. This matters enormously for the genocide genealogy because it supplied the necessary moral analogy: if Israelis could be represented as the ideological heirs or imitators of Nazis, Palestinian Arabs could correspondingly be represented as their victims. Soviet cartoons depicted Israeli soldiers with swastikas, SS imagery, jackboots, blood, executions, and concentration-camp associations. Scholarship on Soviet posters identifies the Israel–Nazi comparison as a recurring feature of the campaign."]}], "end": {"text": "Soviet antizionism, which began with erasing Jews from Holocaust memory, paved the way for one of the most pernicious lies: that Zionists are Nazis.", "by": "Dr. Naya Lekht"}}, "hall": {"quote": {"text": "The history of Jew-hatred can be understood as the systematic perpetuation of defamatory rumors strategically deployed to demonize Jews.", "by": "Dr. Naya Lekht"}, "p1": {"text": "I understand antizionism to be a modern form of Jew-hatred, which aims at the Jewish people and their ancestral home. It views Jews as white European colonizers who enact apartheid and genocide to exterminate the native inhabitants of the Levant. It is a movement of demonization and social exclusion, expressed through libels and the othering of Jews and the Jewish state.", "by": "Kile Jones"}, "p2": {"text": "Antijudaism, antisemitism, and antizionism are distinct ideological formations. All arise from a single “mother”—Jew-hatred—but each has a different “father,” shaped by the dominant intellectual and political paradigms of its time. Jew-hatred reinvented itself repeatedly by attaching itself to new ideological systems that maximized its cultural reach and relevance.", "by": "Natasha H. Pein"}}};
+const TEXT={"intro": {"blocks": [{"by": "Kile Jones", "paras": ["For two thousand years, hatred of Jews has changed its language, its accusations, and its justifications, but not its target. How does this ancient hatred persist while continually taking new forms?", "This first-of-its-kind digital exhibition traces Jew-hatred across three distinct eras to reveal antizionism as the successor to antisemitism. In the first era, antijudaism, the Jew was condemned as the enemy of God. In the second, antisemitism, the Jew was cast as the enemy of race. And today, in the era of antizionism, Jews, through the Jewish state, are cast as violators of human rights."]}, {"by": "Dr. Naya Lekht", "paras": ["Central to understanding this continuity is a recurring pattern: before society can vilify the Jew, it must first establish what it considers virtuous. The Jew is then accused of violating that virtue. When faith represented the highest moral good, the Jew was portrayed as the enemy of God. When race and nation became organizing ideals, the Jew was portrayed as their corrupting enemy. Today, as human rights have become a dominant moral ideal, the Jewish state is accused of committing humanity’s gravest crimes."]}], "framework": "Framework: Lekht, 2017.", "epigraph": {"text": "The history of Jew-hatred can be understood as the systematic perpetuation of defamatory rumors strategically deployed to demonize Jews.", "by": "Dr. Naya Lekht"}, "closing": {"by": "Kile Jones", "paras": ["These are the three eras of antijudaism, antisemitism, and antizionism: theological, racial, and human rights-coded expressions of an enduring hatred of Jews."]}}, "religious": {"sub": "Jews violate religion", "quote": {"text": "Jews were cast as evil through accusations of deicide (Christ-killers) and blood libel.", "by": "Dr. Naya Lekht"}, "across": {"text": "Christian Europe placed the Jew within a sacred drama of betrayal and malevolence. Jews were blamed for the death of Christ, said to desecrate the Eucharist, poison wells, spread pestilence, murder Christian children, and consume their blood in secret rites. The blood libel endured for centuries because it made the Jew more than a theological dissenter. The Jew inhabited the medieval imagination as concealed, sacrilegious, and bloodthirsty. Unexplained death, disease, religious anxiety, and civic disorder could all be assigned to a Jewish conspiracy.", "by": "Kile Jones"}, "blocks": [{"by": "Kile Jones", "paras": ["Christian Europe placed the Jew within a sacred drama of betrayal and malevolence. Jews were blamed for the death of Christ, said to desecrate the Eucharist, poison wells, spread pestilence, murder Christian children, and consume their blood in secret rites. The blood libel endured for centuries because it made the Jew more than a theological dissenter. The Jew inhabited the medieval imagination as concealed, sacrilegious, and bloodthirsty. Unexplained death, disease, religious anxiety, and civic disorder could all be assigned to a Jewish conspiracy."]}, {"by": "Natasha H. Pein", "paras": ["The moral vocabulary had changed, but the practice of constructing Jews as a collective threat continued.", "In the first era, Jews were accused of violating religious truth. In the second, they would be accused of threatening racial purity."]}], "end": {"text": "The moral vocabulary had changed, but the practice of constructing Jews as a collective threat continued. In the first era, Jews were accused of violating religious truth. In the second, they would be accused of threatening racial purity.", "by": "Natasha H. Pein"}, "present": {"slides": [{"head": "What is antijudaism?", "paras": ["In the era of anti-Judaism, the Jews were constructed as the villains because they opposed Christianity. And while Jews never actively or passively remonstrated against Christianity, by virtue of simply existing as Jews and not accepting Jesus Christ as savior, Christian theologians worked hard to construct Jews as villains: quite literally demons."]}, {"paras": ["In this era, the Jew was constructed as a demon, a Christ-killer, a well-poisoner, and a baby-killer. Indeed, the era of antijudaism produces one of the most deadly libels: the blood libel, the accusation that Jews kidnap non-Jewish children for their blood. The blood libel produces the thinking that Jews take pleasure in killing the innocent, babies and children. This accusation persists as in the case of Israel or the IDF being “baby killers.” Critically, no other country embroiled in conflict and war has ever been accused of killing babies. Indeed, between 2011 and 2024, former Syrian dictator, Bashar al-Assad’s regime killed over 202,000 civilians—including 23,058 children. Likewise, Russian president Vladimir Putin who led the invasion of Ukraine, leading to up to 1,000 Ukrainian child deaths has never been depicted as “eating babies” or accused of being a “baby-killer.”"], "bg": [{"from": 1, "src": "art/e1-simon-trent.jpg"}, {"from": 3, "src": "art/e1-william-loddon.jpg"}]}, {"paras": ["The antijudaism era cast Jews as violating the virtue of Christianity. As such, a core antijudaist libel is the Christ-killer libel.  The earliest surviving written accusation that Jews were responsible for the death of Jesus appears in the first century CE, in the New Testament. However, the first explicit accusation of deicide—the murder of God himself—is generally attributed to Melito of Sardis, a Christian bishop writing around 160–170 CE. Perhaps the earliest recorded Christ-killer accusation appears in 1 Thessalonians 2:14–15, where Paul refers to: “The Jews: Who both killed the Lord Jesus, and their own prophets.” In Matthew 27:24–25, Pontius Pilate absolves himself of responsibility for Jesus's death, while the assembled crowd declares: “His blood be on us, and on our children.”"], "bg": [{"from": 1, "src": "art/e1-brazen-serpent.jpg"}, {"from": 4, "src": "art/e1-nailed-to-cross.jpg"}]}, {"paras": ["John Chrysostom (c. 347–407 CE) was one of the most influential Church Fathers and one of the most consequential figures in the development of antijudaism. His name, Chrysostom, means “golden-mouthed,” a reference to his extraordinary rhetorical abilities. In 386–387 CE, while serving as a priest in Antioch, he delivered a series of eight homilies commonly known as Adversus Judaeos (Against the Jews). These homilies are particularly important because they demonstrate how theological disagreement with Judaism could be transformed into the systematic demonization of Jews, Jewish institutions, and Jewish religious practices."]}, {"quote": "“The synagogue is worse than a brothel… it is a den of scoundrels and the repair shop of demons… a meeting place for the assassins of Christ”", "cite": "(excerpt from “Against the Jews”)", "by": "– John Chrysostom"}, {"img": {"src": "art/pres/chrysostom.jpg", "w": 468, "h": 546}}, {"paras": ["Chrysostom advanced several interconnected accusations that would become enduring features of Christian antijudaism:"], "list": ["Jews were collectively responsible for murdering God.", "Jews and their institutions were associated with supernatural evil.", "God had rejected the Jewish people.", "Jewish religious practices endangered Christian souls.", "Jews were portrayed as inherently immoral.", "Jewish exile and suffering were interpreted as punishment for rejecting Christ."]}]}, "exit": {"slides": [{"head": "THE VISUAL CONSTRUCTION OF THE JEW IN MEDIEVAL EUROPE"}, {"paras": ["Ecclesia and Synagoga: the triumphant Church contrasted with a defeated, blindfolded Synagogue (see below). Ecclesia and Synagoga, or Ecclesia et Synagoga in Latin meaning \"Church and Synagogue\"  are a pair of figures personifying the Church and the Synagogue, that is to say Judaism, found in medieval Christian art. Synagoga is depicted as blind, thus unable to see the truth–that Jesus is the son of G-d. Ecclesia is depicted as regal, with a crown, fully capable of seeing."], "img": {"src": "art/pres/exit-ecclesia-synagoga.jpg", "w": 518, "h": 734}}, {"paras": ["The Judensau: Obscene medieval depictions associating Jews with pigs (see below)"], "img": {"src": "art/pres/exit-judensau.jpg", "w": 1616, "h": 1304}}, {"paras": ["The Judenhut: Distinctive headwear used to identify and, in some contexts, stigmatize Jews (see below)"], "img": {"src": "art/pres/exit-judenhut.jpg", "w": 1248, "h": 952}}, {"paras": ["The demonic Jew: Visual associations between Jews and supernatural evil."], "img": {"src": "art/pres/exit-demonic.jpg", "w": 1536, "h": 1284}}]}}, "racial": {"sub": "Jews violate purity of race", "quote": {"text": "Jews were cast as evil through race-pollution, dual loyalty, and conspiracy libels.", "by": "Dr. Naya Lekht"}, "blocks": [{"by": "Kile Jones", "paras": ["The nineteenth century secularized this inheritance. Race, heredity, nationalism, economics, revolution, and pseudoscience supplied a modern explanation for Jewish evil. Jewishness became ineradicable. Baptism no longer offered escape, because the danger lay not in belief but in blood.", "The Jew could be financier and Bolshevik, cosmopolitan and separatist, revolutionary and reactionary, decadent and fanatical. The contradictions posed no difficulty. Antisemitism was capacious enough to make Jews responsible for whatever threatened order.", "The Protocols of the Elders of Zion gave this era its most enduring literary form. Forged in the Russian Empire, the text imagined modern history as the work of a hidden Jewish directorate manipulating finance, journalism, war, and government.", "Nazism carried racial antisemitism to its terminal conclusion. If Jewish existence constituted the danger, exclusion could never suffice. The Holocaust destroyed millions of Jews and rendered the explicit racial idiom of European antisemitism morally toxic."]}, {"by": "Kile Jones", "paras": ["Antijudaism had imagined the Jew as the enemy of Christian truth. Modern antisemitism recast him as the enemy of nation, race, social order, and civilization. Collective guilt, hidden agency, contamination, divided loyalty, ritualized accusation, and conspiracy provided fodder for a seemingly endless amount of hatred.", "The Jew would eventually be joined by another figure:", "the Zionist."]}], "end": {"text": "Nazism carried racial antisemitism to its terminal conclusion. If Jewish existence constituted the danger, exclusion could never suffice. The Holocaust destroyed millions of Jews and rendered the explicit racial idiom of European antisemitism morally toxic.", "by": "Kile Jones"}, "quote2": {"text": "Forged in the age of pseudo-science and racial theory, antisemitism cast Jews as racial pollutants and biologically inferior—a framing that culminated in Nazi genocide.", "by": "Natasha H. Pein"}}, "rights": {"sub": "Jews (Israel) violates human rights", "quote": {"text": "Anti-Zionism is a structural form of Jew-hatred, one that reproduces the Jew as villain through the delivery mechanism of antizionist libels.", "by": "Dr. Naya Lekht"}, "blocks": [{"by": "Dr. Naya Lekht", "paras": ["Antizionism demonizes the Jew through the Jewish nation-state. Like antijudaism and antisemitism before it, antizionism portrays its Jewish target, Israel, as the embodiment of evil. Today, that evil is defined through the language of human rights. Israel is therefore accused of the era’s worst moral crimes: racism, colonialism, apartheid, genocide, and Nazism.", "Although antizionism emerged as a full-scale ideological campaign in the Soviet Union after 1967, its roots appeared much earlier. Antizionist ideas can already be found in Lenin’s writings in 1903 and later in the 1952 show trial of Rudolf Slánský, the Jewish General Secretary of the Communist Party of Czechoslovakia, who was accused of participating in a “Zionist conspiracy” against the state and subsequently executed. Slogans such as “Zionism is racism” and “Israel is committing a genocide” come from the Soviet Union. Few know the history of antizionism."]}, {"by": "Kile Jones", "paras": ["The postwar world supplied another language. The empire was collapsing. National liberation movements were overturning colonial rule. Racism had become one of the defining evils of the postwar order. Apartheid stood for legalized racial domination. Genocide named humanity's ultimate crime.", "Within this, the Jew was recast as the Zionist.", "Jewish power became Zionist influence. Jewish conspiracy became the Zionist lobby. Jewish bloodlust became the deliberate killing of children. Jewish racial corruption became supremacy. Jewish national life became settler-colonialism. Jewish collective criminality became genocide.", "The older imagery no longer needed to announce itself as antisemitic. It could return under the language of anti-racism, decolonization, and human rights. The medieval Jew murdered the Christian child. The racial Jew corrupted the nation. The Zionist colonizes, segregates, and exterminates."]}, {"by": "Dr. Naya Lekht", "head": "Colonialism", "paras": ["The colonizer libel developed gradually, beginning with the denial of Jewish peoplehood. Before Jews could be portrayed as foreign colonizers in their ancestral homeland, they first had to be stripped of their identity as a nation. This process can be traced to early Soviet Marxism. In 1903, Lenin attacked the idea of Jewish nationhood as “reactionary,” and in 1913 Stalin explicitly argued that Jews did not constitute a nation. The next step was to recast Zionism as colonialism. In the 1920s, the Soviet Yevsektsiya and its newspaper Der Emes portrayed Zionism as an instrument of British imperialism and Western capitalism. The formula was taking shape: deny Jewish nationhood, then redefine the Jewish national movement as a colonial project.", "During the era of decolonization, this accusation became more explicit. Fayez Sayegh’s Zionist Colonialism in Palestine (1965) and Maxime Rodinson’s “Israel: A Colonial-Settler State?” (1967) helped establish the colonial framework. After 1967, the Soviet Union amplified it internationally. In Beware: Zionism! (1969), Soviet propagandist Yuri Ivanov portrayed Zionism as a “colonial ideology” and a form of “aggressive colonial expansion in the Middle East.” His book placed Zionism within a larger system of Western imperialism and presented Israel as an instrument of foreign capitalist power. This framing was subsequently repeated and disseminated internationally through the Soviet antizionist propaganda apparatus.", "However, Jews as invaders of Arab lands and colonizers existed not only well before Sayegh but more critically, before the re-establishment of Israel. Jews as invaders and occupiers in the context of the Levant first appeared in 1940/1941 when the Grand Mufti of Jerusalem, Haj Amin al-Husseini, traveled to Germany to meet with Hitler and high-ranking Nazi officials. Inspired by Nazi anti-Jewish propaganda, al-Husseini played a pivotal role in helping to translate into Arabic Nazi propaganda. By 1941, Arab broadcast radio spread the “invader” and “colonizer” libels, accusing Jews of wanting to take over Arab Lands and “colonize Palestine.” By 1971, the Soviets ran a sophisticated campaign against Israel, deploying the Zionism is racism and imperialism libels.", "The Nakba would become a central engine of the colonizer libel. The hundreds of thousands of Palestinian Arabs who fled during the 1948 war supplied the narrative with its defining image: the Palestinian refugee dispossessed by the Jewish settlers. Detached from the larger history of the war, competing national movements, Jewish displacement, and Jewish historical connection to the land, the Nakba could be organized into a simple moral structure: indigenous Palestinian → foreign Jewish settler → dispossession. In this formulation, the Nakba functions not merely as a Palestinian account of catastrophe and displacement but as the foundational evidence for interpreting Zionism itself as a project of settler conquest.", "The power of the settler-colonialism libel lies in its ability to recast Jews as foreign interlopers, severing them from their historical connection to the land and erasing Jewish peoplehood from the story. It therefore accomplishes two things at once: it inverts history by denying Jewish nationhood while demonizing Jews through the dominant moral language of the postwar world—colonialism, racism, and oppression."]}, {"by": "Dr. Naya Lekht", "head": "Apartheid and Racism Libels", "paras": ["The equation “Zionism = Racism” was crucial to the emerging apartheid charge. Apartheid South Africa had become the postwar world’s most recognizable symbol of institutionalized racism. By defining Zionism itself as a racist ideology, Soviet propaganda could place Israel within the same moral and political category as South Africa: colonialism became racial domination; racial domination became apartheid.", "Israel was then publicly opposing South African apartheid at the United Nations. In 1961 Verwoerd attacked Israel for doing so and compared Israel's creation to South Africa's own situation. The episode is important because during the early 1960s Israel was actually cultivating relationships with newly independent African states and taking an increasingly vocal anti-apartheid position. The apartheid libel gained particular traction with Fayez Sayegh’s Zionist Colonialism in Palestine, an instrumental in introducing the apartheid analogy into Palestinian advocacy and international institutions. Historian Nina Fischer's research concludes that Sayegh was “almost singlehandedly responsible for introducing the apartheid analogy at the United Nations.” In his 1965 Zionist Colonialism in Palestine, Sayegh already characterized Zionism in racial terms. His argument centered on what he called racial self-segregation, exclusiveness and supremacy. Importantly, this was before Israel occupied the West Bank and Gaza in 1967.", "By the mid-1970s this comparison was explicit. One particularly important Soviet-bloc publication was Valery Skurlatov's Zionism and Apartheid (Сионизм и апартеид). Soviet propaganda literature used supposed parallels between Jewish “chosenness” and white supremacy to claim that Israel and South Africa were governed by analogous doctrines of racial separation. In August 1977, Soviet writer N. Oleynikov wrote through the official TASS news agency: “Tel Aviv and Pretoria are akin.”"]}, {"by": "Dr. Naya Lekht", "head": "Genocide", "paras": ["After the 1967 Six-Day War, Soviet antizionist propaganda increasingly compared Israelis and Zionism with Nazi Germany. This matters enormously for the genocide genealogy because it supplied the necessary moral analogy: if Israelis could be represented as the ideological heirs or imitators of Nazis, Palestinian Arabs could correspondingly be represented as their victims. Soviet cartoons depicted Israeli soldiers with swastikas, SS imagery, jackboots, blood, executions, and concentration-camp associations. Scholarship on Soviet posters identifies the Israel–Nazi comparison as a recurring feature of the campaign."]}], "end": {"text": "Soviet antizionism, which began with erasing Jews from Holocaust memory, paved the way for one of the most pernicious lies: that Zionists are Nazis.", "by": "Dr. Naya Lekht"}}, "hall": {"quote": {"text": "The history of Jew-hatred can be understood as the systematic perpetuation of defamatory rumors strategically deployed to demonize Jews.", "by": "Dr. Naya Lekht"}, "p1": {"text": "I understand antizionism to be a modern form of Jew-hatred, which aims at the Jewish people and their ancestral home. It views Jews as white European colonizers who enact apartheid and genocide to exterminate the native inhabitants of the Levant. It is a movement of demonization and social exclusion, expressed through libels and the othering of Jews and the Jewish state.", "by": "Kile Jones"}, "p2": {"text": "Antijudaism, antisemitism, and antizionism are distinct ideological formations. All arise from a single “mother”—Jew-hatred—but each has a different “father,” shaped by the dominant intellectual and political paradigms of its time. Jew-hatred reinvented itself repeatedly by attaching itself to new ideological systems that maximized its cultural reach and relevance.", "by": "Natasha H. Pein"}}};
 const ERAS=[
   {id:"religious",n:"Era 1",name:"Antijudaism",word:TEXT.religious.sub},
   {id:"racial",n:"Era 2",name:"Antisemitism",word:TEXT.racial.sub},
@@ -761,7 +823,7 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
   const e=ERAS.find(x=>x.id===key);$("#thK").textContent=e.n;$("#thT").textContent=e.name;$("#thS").textContent=e.word;
   document.body.classList.add("crossing");el.classList.remove("slow");$("#thBar").firstChild.style.width="0";el.classList.add("on");
   // the card stays until the room has arrived (a slow line shows a quiet progress bar); never an empty room behind it
-  return TH.p=new Promise(r=>{let done=false;const min=new Promise(x=>setTimeout(x,1400));const nav0=NAV;min.then(()=>{if(!done&&TH.nav===nav0)el.classList.add("slow")});
+  return TH.p=new Promise(r=>{let done=false;const min=new Promise(x=>setTimeout(x,850));const nav0=NAV;min.then(()=>{if(!done&&TH.nav===nav0)el.classList.add("slow")});
     Promise.race([Promise.all([min,(ready||min).then(()=>{done=true})]),new Promise(x=>setTimeout(x,60000))]).then(()=>{if(TH.nav!==nav0){r();return}el.classList.remove("on","slow");setTimeout(()=>{document.body.classList.remove("crossing");r()},700)})})}
 
 /* audio guide: recordings by the curators, played softly with the music dipped underneath */
@@ -782,7 +844,9 @@ const Guide=(()=>{let map=null,cur=null,curKey=null,want=null,wantKey=null,lastR
   chip.addEventListener("click",stop);
   const api={room:k=>{lastRoom=k;if(!map)return;clearTimeout(tmr);const f=map.rooms&&map.rooms[k];if(!f){stop();return}if(heard.has(k)||(cur&&cur.__f===f))return;
       {const a=get(f);if(a.preload!=="auto"){a.preload="auto";try{a.load()}catch(e){}}}
-      if(document.body.classList.contains("is-opening")){want=f;wantKey=k;return}tmr=setTimeout(()=>{if(lastRoom===k)play(f,k)},DELAY)},
+      if(document.body.classList.contains("is-opening")){want=f;wantKey=k;return}
+      // the recording waits for the room to arrive and for the room's screen to finish, so it never talks over the presentation
+      const go=()=>{if(lastRoom!==k)return;const w=window.Walk3D&&Walk3D.last;if(document.body.classList.contains("crossing")||(w&&w.presPending&&w.presPending())){tmr=setTimeout(go,1200);return}play(f,k)};tmr=setTimeout(go,DELAY)},
     work:id=>{if(map&&map.works&&map.works[id])play(map.works[id],"w:"+id)},stop,kick:()=>kick(null,true),
     speaking:()=>cur&&!cur.paused?curKey:null,
     replay:k=>{const f=map&&map.rooms&&map.rooms[k];if(!f)return;if(cur&&cur.__f===f){stop();return}clearTimeout(tmr);heard.delete(k);play(f,k)}};
@@ -914,8 +978,17 @@ function mountFilm(key,plan){
   cleanup=()=>{dead=true;pending.forEach(im=>{im.onload=im.onerror=null;im.src=""});pending.clear();alive=false;cancelAnimationFrame(raf);ro.disconnect();document.removeEventListener("keydown",onKey);document.body.classList.remove("looking")};
 }
 
-const BAKED=["rights","racial","religious","hall"],BPOS={},SEEN=new Set();
+const BAKED=["rights","racial","religious","hall"],BPOS={},SEEN=new Set((()=>{try{return(sessionStorage.getItem("te:seen")||"").split(",").filter(Boolean)}catch(e){return[]}})());
 const SIGNLINES=window.SIGNLINES={"Jews violate purity of race":["Jews violate purity","of race"]};   // door signs: this one always breaks before "of race"
+/* back in the hall after all three rooms: the three rooms' own lines, one above the other, with "violate" in one column */
+function closingWords(force){let seen=false;try{seen=!!sessionStorage.getItem("te:closing")}catch(e){}if(seen&&!force)return;const st=$(".stage.walk");if(!st||st.querySelector(".closing"))return;
+  try{sessionStorage.setItem("te:closing","1")}catch(e){}
+  const rows=["religious","racial","rights"].map(k=>String(TEXT[k]&&TEXT[k].sub||"")).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s(violates?)\s(.*)$/);return m?[m[1],m[2],m[3]]:["",x,""]});
+  const el=document.createElement("div");el.className="closing";el.setAttribute("role","note");
+  el.innerHTML=`<div class="cl-g">${rows.map((r,i)=>`<span class="cl-s" style="--i:${i}">${esc(r[0])}</span><span class="cl-v" style="--i:${i}">${esc(r[1])}</span><span class="cl-o" style="--i:${i}">${esc(r[2])}</span>`).join("")}</div>`;
+  st.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));
+  const end=()=>{if(el.__e)return;el.__e=1;el.classList.remove("on");el.classList.add("off");setTimeout(()=>el.remove(),1800)};el.addEventListener("click",end);setTimeout(end,13000)}
+window.__closing=()=>closingWords(true);
 function viewWalk(key,opt){
   const plan=hallPlan(key),pal=PAINT[key],baked=!!(opt&&opt.baked)||BAKED.includes(key);
   if(!baked&&FILM.manifest&&FILM.manifest.segments[key]){mountFilm(key,plan);return}
@@ -926,26 +999,22 @@ function viewWalk(key,opt){
       <nav class="sr" aria-label="Doors">${plan.doors.map(d=>`<a href="#${d.go}">${esc(d.title)}</a>`).join("")}</nav><div class="lens" aria-hidden="true"></div><div class="fade" id="fade"></div><div class="wkhint mono" id="wkHint">${matchMedia("(hover: none)").matches?"Swipe up to walk · sideways to look around":"Scroll or drag to walk"}</div>
       ${key==="hall"?`<nav class="pills walkpills" aria-label="Exhibition index"><a class="pill" href="#works">Works</a><a class="pill" href="#credits">Credits</a></nav>`:""}
       ${key!=="hall"?`<a class="exitpill" href="#index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Entrance hall</a>`:""}
-      <p class="fdesc" id="fdesc"></p><aside class="fcard" id="fcard" aria-live="polite"><span class="mono" id="fcK" hidden></span><p class="fc-a" id="fcA"></p><h2 id="fcT"></h2><p class="fc-d" id="fcD"></p><div class="fc-scroll" id="fcS"><dl class="fc-dl" id="fcL"></dl><p class="fc-n" id="fcN"></p><p class="fc-para" id="fcX"></p></div>${baked?`<p class="fc-h">${matchMedia("(hover: none)").matches?"Tap or pinch to look closer":"Scroll or click to look closer"}</p>`:""}<i class="fc-rule"></i>
+      <aside class="fcard fv" id="fcard" aria-live="polite"><div class="fc-scroll" id="fcS"></div>
         <div class="fc-act two"><a class="fc-btn solid" id="fcLink" href="#">View the work</a><button class="fc-btn fc-back" id="fcBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Back</button></div></aside></section>`;
     let roomReady;const roomP=new Promise(r=>{roomReady=r});
     const fromWork=WORKS.some(x=>x.id===PREVH&&x.era===key),fromIdx=key==="hall"&&(PREVH==="works"||PREVH==="credits");
-    if(!(fromWork&&SEEN.has(key)))threshold(key,roomP);Guide.room(key);SEEN.add(key);
+    if(!(fromWork&&SEEN.has(key)))threshold(key,roomP);Guide.room(key);SEEN.add(key);try{sessionStorage.setItem("te:seen",[...SEEN].join(","))}catch(e){}
+    if(key==="hall"&&["religious","racial","rights"].every(k=>SEEN.has(k)))roomP.then(()=>setTimeout(()=>closingWords(),1600));
     const WL=wallLabel($(".stage.walk"));
     const mount3=baked&&window.Walk3D.baked?window.Walk3D.baked:window.Walk3D.mount,lb=$("#loadbar");
     if(baked){lb.firstChild.style.width="4%";lb.classList.remove("done")}
     cleanup=mount3($("#view3d"),{key,plan,src:`walk/${key}/baked/`,present:TEXT[key]&&(TEXT[key].present||TEXT[key].exit)?{enter:TEXT[key].present||null,exit:TEXT[key].exit||null}:null,...(()=>{const b=baked&&(fromWork||fromIdx)&&BPOS[key]||{},hs=history.state;return{startT:b.t||0,startFocus:b.focus||(baked&&hs&&hs.tc&&hs.go)||null}})(),remember:v=>{BPOS[key]=v},progress:f=>{lb.firstChild.style.width=Math.max(4,f*100)+"%";$("#thBar").firstChild.style.width=Math.round(f*100)+"%"},loaded:()=>{lb.classList.add("done");roomReady()},failed:()=>{lb.classList.add("done");roomReady()},works:WORKS,eras:ERAS,label:(i,x,y,sd)=>{if(i)WL.show(i,x,y,sd);else WL.hide()},go:h=>{location.hash=h},hint:t=>{const el=$("#wkHint");if(t){el.textContent=t;el.classList.remove("gone")}else el.classList.add("gone")},fade:v=>{$("#fade").style.opacity=v},
-      card:(info,prep)=>{const c=$("#fcard"),fd=$("#fdesc");if(!info){c.classList.remove("on");fd&&fd.classList.remove("on");return}
-        const lib=!!(info.libel&&info.libel.length);
-        if(c.dataset.k!==info.href){c.dataset.k=info.href;
-          if(fd){const fk=lib?"L:"+info.key:info.href;if(fd.dataset.k!==fk){fd.dataset.k=fk;let n=0;const sp=x=>(String(x).match(/[^.!?]+(?:[.!?]+[”"’)]*\s*|$)/g)||[String(x)]).map(y=>`<span style="--i:${n++}">${esc(y)}</span>`).join("");
-            fd.innerHTML=lib?(info.lhead?`<span class="lh" style="--i:${n++}">${esc(info.lhead)}</span>`:"")+info.libel.map(sp).join('<i class="pb"></i>'):sp(info.desc||"");fd.classList.toggle("lib",lib)}}
-          $("#fcK").textContent=info.kicker;$("#fcT").textContent=info.title;$("#fcA").textContent=info.artist;$("#fcD").textContent=info.details?"":[info.date,info.credit].filter(Boolean).join(" · ");
-          $("#fcL").innerHTML=(info.details||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");$("#fcN").textContent=info.note||"";
-          {const x=$("#fcX");if(x){x.innerHTML=lib?(info.lhead?`<span class="lh">${esc(info.lhead)}</span>`:"")+esc(info.libel.join("\n\n")):esc(info.desc||"");x.scrollTop=0}const sc=$("#fcS");if(sc){sc.scrollTop=0;fcOvf()}}}
-        if(prep)return;   // filled in at the start of the flight so the camera can frame the work around them; shown later
-        if(fd)requestAnimationFrame(()=>fd.classList.toggle("on",!!(info.desc||lib)));{const x=$("#fcX");if(x)x.scrollTop=0;const sc=$("#fcS");if(sc){sc.scrollTop=0;setTimeout(fcOvf,750)}}
+      card:(info,prep)=>{const c=$("#fcard"),S=$("#fcS");if(!info){c.classList.remove("on");FV.stop(S);return}
+        if(c.dataset.k!==info.href){c.dataset.k=info.href;S.innerHTML=fvHTML(info);S.scrollTop=0;c.classList.remove("done")}
+        if(prep)return;   // filled in at the start of the flight so the camera can frame the work around it; played later
+        S.scrollTop=0;c.classList.remove("done","act");clearTimeout(c.__at);c.__at=setTimeout(()=>c.classList.add("act"),2200);FV.play(S,{look:LOOK[info.href.slice(1)]||null,key:info.href,done:()=>c.classList.add("done")});setTimeout(fcOvf,750);
         const l=$("#fcLink");l.href=info.href;l.textContent=info.ph?"Read the era":"View the work";c.classList.add("on");if(!(history.state&&history.state.tc))try{history.pushState({tc:1,d:DEPTH+1,go:info.href.slice(1)},"");DEPTH++}catch(e){}setTimeout(()=>{const b=$("#fcBack");if(b)b.focus({preventScroll:true})},450)}});
+    $("#fcS").onclick=()=>FV.all($("#fcS"));
     $("#fcBack").onclick=()=>{const w=window.Walk3D.last;w&&w.onBack&&w.onBack();$("#view3d").focus({preventScroll:true})};
     {const xp=$(".stage.walk .exitpill");if(xp)xp.onclick=e=>{const w=window.Walk3D.last;if(w&&w.leave&&(w.busy&&w.busy()||w.leave("index",true)))e.preventDefault()}}   // a second press while already walking out is ignored
     if(mount3!==window.Walk3D.baked)roomReady();
@@ -1098,17 +1167,47 @@ document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="fcS")fcOvf()}
 const hasArtistRow=w=>(w.details||[]).some(r=>r[0]==="Artist");
 // the label the doc gives a work's credit line (Publication, Medium, Location...), Collection when it gives none
 const credLab=w=>{const c=String(w.credit||"").trim().replace(/\.$/,""),r=(w.details||[]).find(r=>String(r[1]).trim().replace(/\.$/,"")===c);return r?r[0]:"Collection"};
+/* ---------------- a work's words: title, then its details, then the curators' text, one sentence at a time ---------------- */
+const splitS=p=>{const r=[],w=String(p).split(/(\s+)/);let cur="";for(let i=0;i<w.length;i++){cur+=w[i];if(i%2===0&&/[.!?][”"’)]*$/.test(w[i])){const nx=w[i+2];if(!nx||/^[A-Z“"‘(]/.test(nx)){r.push(cur.trim());cur="";i++}}}if(cur.trim())r.push(cur.trim());return r};
+// the label's order: what it is, who made it, when, where, where it is now
+const DRANK=k=>{const x=String(k).toLowerCase();return /^(manuscript|publication)$/.test(x)?0:/^(artist|author)$/.test(x)?1:/translator/.test(x)?2:/date/.test(x)?3:/origin|^location$|^place/.test(x)?4:/^medium$/.test(x)?5:/^collection$/.test(x)?6:/reference/.test(x)?7:8};
+// the parts of the label a curator described closely: [left, top, right, bottom] of the picture, by the number of the sentence that describes them
+const LOOK={"e1-nailed-to-cross":{0:[.02,.40,.25,.76],1:[.075,.43,.17,.585]},"e1-corpus-christi":{0:[.71,.60,.835,.93]},"e1-worship-devil":{1:[.60,.36,.95,.86]}};
+function fvBody(o){const H=o.tag||"h2";let n=0,h=`<${H} class="fv-t fv-u">${esc(o.title)}</${H}>`;
+  const det=(o.details&&o.details.length?o.details:[["Date",o.date],[o.credLab||"Collection",o.credit]].filter(r=>r[1])).map((r,i)=>[r,i]).sort((a,b)=>DRANK(a[0][0])-DRANK(b[0][0])||a[1]-b[1]).map(x=>x[0]);
+  if(o.artist&&!det.some(r=>/^artist$/i.test(r[0])))det.unshift(["Artist",o.artist]);
+  if(det.length)h+=`<dl class="fv-dl">${det.map(([k,v])=>`<div class="fv-u"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  const P=(t,cls,numbered)=>`<p class="fv-p${cls?" "+cls:""}">${splitS(t).map(s=>`<span class="fv-u fv-s"${numbered?` data-n="${n++}"`:""}>${esc(s)}</span>`).join(" ")}</p>`;
+  if(o.note)h+=String(o.note).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>P(x,"fv-note",true)).join("");
+  if(o.libel&&o.libel.length){if(o.lhead)h+=`<p class="fv-lh fv-u">${esc(o.lhead)}</p>`;h+=o.libel.map(x=>P(x)).join("")}
+  else if(o.desc)h+=String(o.desc).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>P(x)).join("");
+  return h}
+const fvHTML=info=>fvBody(info);
+// each part fades in whole and in its turn; a sentence that describes a detail sends the camera to that detail while it is read
+const FV={play(S,o){this.stop(S);const U=[...S.querySelectorAll(".fv-u")],cam=()=>window.Walk3D&&window.Walk3D.last,look=o&&o.look,sc=o&&o.scroller||S;let i=0,looking=false;
+    U.forEach(u=>u.classList.remove("in"));S.classList.remove("fv-done");S.__fv={tm:0,user:0,auto:0,looking:false,done:o&&o.done};
+    const onS=()=>{const f=S.__fv;if(f&&performance.now()-f.auto>900)f.user=performance.now()};sc.addEventListener("scroll",onS,{passive:true});S.__fv.off=()=>sc.removeEventListener("scroll",onS);
+    const keep=u=>{if(sc!==S)return;const f=S.__fv,b=u.offsetTop+u.offsetHeight-S.clientHeight+36;if(b>S.scrollTop+4&&performance.now()-f.user>5000){f.auto=performance.now();S.scrollTo({top:b,behavior:"smooth"})}};
+    const setLook=r=>{const w=cam();if(w&&w.look)w.look(r);S.__fv.looking=!!r};
+    const next=()=>{const f=S.__fv;if(!f)return;if(!S.isConnected){FV.stop(S);return}if(i>=U.length){if(f.looking)setLook(null);f.tm=0;S.classList.add("fv-done");f.done&&f.done();return}
+      const u=U[i++];let wait;
+      if(u.classList.contains("fv-s")){const nn=u.dataset.n,r=look&&nn!=null?look[nn]:null;if(r)setLook(r);else if(f.looking)setLook(null);
+        wait=Math.max(1.3,.75+u.textContent.length/23)+(r?1.8:0)}
+      else if(u.tagName==="DIV")wait=U[i]&&U[i].tagName==="DIV"?.3:.75;
+      else if(u.classList.contains("fv-lh")){if(f.looking)setLook(null);wait=.8}
+      else wait=.6;
+      u.classList.add("in");keep(u);f.tm=setTimeout(next,wait*1000/(window.__fvT||1))};
+    S.__fv.tm=setTimeout(next,320/(window.__fvT||1))},
+  stop(S){const f=S&&S.__fv;if(!f)return;clearTimeout(f.tm);f.off&&f.off();if(f.looking){const w=window.Walk3D&&window.Walk3D.last;if(w&&w.look)w.look(null)}S.__fv=null},
+  all(S){const f=S&&S.__fv;if(!f)return;const d=f.done;this.stop(S);S.querySelectorAll(".fv-u").forEach(u=>u.classList.add("in"));S.classList.add("fv-done");d&&d()}};
 function viewWork(w){
-  const e=eraOf(w),paras=(w.desc?[w.desc]:String(w.caption||w.note||"").split(/\n\s*\n/)).map(x=>x.trim()).filter(Boolean);let k=0;const d=()=>`class="drop" style="--i:${k++}"`;
-  // text on the left, the work on the right; each line settles into place
-  main.innerHTML=`<section class="page gut has-back wkpage">${backPill("#walk-"+e.id,"wkBack")}<div class="work wk2"><div class="wk-txt">
-    <p class="artist mono drop" style="--i:${k++}">${esc(hasArtistRow(w)?"":w.artist)}</p><h1 ${d()}>${esc(w.title)}</h1>
-    ${paras.length?`<div class="wk-desc">${paras.map(x=>`<p ${d()}>${esc(x)}</p>`).join("")}</div>`:""}
-    <dl class="label">${w.details&&w.details.length?w.details.map(r=>`<div ${d()}><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join(""):`
-      <div ${d()}><dt>Date</dt><dd>${esc(w.date)}</dd></div>${w.medium?`<div ${d()}><dt>Medium</dt><dd>${esc(w.medium)}</dd></div>`:""}
-      ${w.credit?`<div ${d()}><dt>${esc(credLab(w))}</dt><dd>${esc(w.credit)}</dd></div>`:""}`}
-    </dl></div>
+  const e=eraOf(w),base=w.libel?w:WORKS.find(x=>x.alt===w.id)||w,
+    det=w.details&&w.details.length?w.details:[["Date",w.date],["Medium",w.medium],[credLab(w),w.credit]].filter(r=>r[1]);
+  // the same column as the close-up in the gallery: title, the details, then the curators' words, each part settling in its turn; the work on the right
+  main.innerHTML=`<section class="page gut has-back wkpage">${backPill("#walk-"+e.id,"wkBack")}<div class="work wk2"><div class="wk-txt fv" id="wkT">
+    ${fvBody({tag:"h1",title:w.title,artist:hasArtistRow(w)?"":w.artist,details:det,note:w.note||(w.desc||w.libel?"":w.caption||""),desc:w.desc||"",libel:base.libel||null,lhead:base.libelHead||""})}</div>
     <div class="viewer"><div class="zpan"><img draggable="false" data-iw="${w.iw||""}" data-ih="${w.ih||""}" src="${esc(w.src)}" alt="${esc(w.title)}, ${esc(w.artist)}, ${esc(w.date)}"></div></div></div></section>`;
+  {const T=$("#wkT");FV.play(T,{scroller:window});T.onclick=()=>FV.all(T)}
   // Back: to the Works page when that is where the visitor came from, otherwise to this work in its gallery
   $("#wkBack").onclick=ev=>{if(DEPTH>0&&((history.state&&history.state.from)||PREVH)==="works"){ev.preventDefault();history.back();return}BPOS[e.id]={t:0,focus:w.id}};
   zoomable(main.querySelector(".work .viewer .zpan"));wkFit();Guide.work(w.id)}
@@ -1163,7 +1262,7 @@ function render(){
   else if(h.startsWith("baked-")&&ERAS.some(x=>"baked-"+x.id===h)){viewWalk(h.slice(6),{baked:true});navKey="index"}else if(h==="eras"||h==="about"){REPL=true;location.replace("#index");return}else if(h==="works"){viewWorks();navKey=""}else if(h==="credits"){viewCredits();navKey=""}
   else if(e){viewEra(e);navKey="eras"}else if(w){viewWork(w);navKey="eras"}
   else{main.innerHTML=`<section class="page gut"><h1 style="font-family:var(--display);font-weight:400;font-size:60px;margin:0">Not on the wall</h1><p>That page isn't part of the exhibition. <a href="#index" style="text-decoration:underline">Return to the exhibition</a>.</p></section>`;navKey=""}
-  document.body.classList.toggle("walking",h==="index"||h.startsWith("walk-")||h.startsWith("baked-"));if(window.Room)Room.walk(document.body.classList.contains("walking"));
+  document.body.classList.toggle("walking",h==="index"||h.startsWith("walk-")||h.startsWith("baked-"));if(window.Room){Room.era(h==="index"?"hall":h.startsWith("walk-")?h.slice(5):h.startsWith("baked-")?h.slice(6):null);Room.walk(document.body.classList.contains("walking"))}
 }
 /* text and images ease up into place as they scroll into view */
 const RV=window.IntersectionObserver&&!matchMedia("(prefers-reduced-motion: reduce)").matches?new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.style.transitionDelay=(k++*70)+"ms";el.classList.add("in");RV.unobserve(el)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08}):null;
@@ -1184,20 +1283,34 @@ const _render=render;render=function(){_render();reveal()};
     a.addEventListener("pause",()=>{if(cur&&a===cur.a&&on){on=false;Room.level();ui()}});return{a,g,t}}
   function ramp(v,to,sec){const n=ctx.currentTime;v.g.gain.cancelScheduledValues(n);v.g.gain.setValueAtTime(v.g.gain.value,n);v.g.gain.linearRampToValueAtTime(to,n+sec)}
   function play(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.onstatechange=()=>{if(ctx.state!=="running"&&ctx.state!=="suspended"&&on&&cur){on=false;Room.level();ui()}}}ctx.resume();if(!cur)cur=voice(list[order[idx]]);cur.a.play().then(()=>{on=true;stopFirst();ramp(cur,lvl(),FADE);ui();Room.level()}).catch(()=>{on=false;ui()});media()}
-  function pause(){if(!cur)return;on=false;ramp(cur,0,1.2);Room.level();const a=cur.a;setTimeout(()=>{if(!on)a.pause()},1250);ui()}
+  function pause(){if(!cur)return;on=false;ramp(cur,0,1.2);Room.level();if(motorG){const n=ctx.currentTime;motorG.gain.cancelScheduledValues(n);motorG.gain.setValueAtTime(0,n)}window.Guide&&Guide.stop();const a=cur.a;setTimeout(()=>{if(!on)a.pause()},1250);ui()}
   function next(){if(!list.length)return;const old=cur;idx=(idx+1)%order.length;if(!ctx){show(list[order[idx]]);return}cur=voice(list[order[idx]]);show(cur.t);
     if(old){ramp(old,0,FADE);setTimeout(()=>{old.a.pause();old.a.src=""},FADE*1000+200)}if(on){cur.a.play().then(()=>ramp(cur,lvl(),FADE)).catch(()=>{})}media()}
   let ducked=false;const lvl=()=>(ducked?VOL*.45:VOL)*uv;   // uv: the visitor's own volume from the slider
   window.Music={duck:d=>{ducked=!!d;if(cur&&ctx&&on)ramp(cur,lvl(),1.2)},vol:()=>uv,gain:()=>cur?cur.g.gain.value:null};
-  /* a quiet room: soft air under the music, and footsteps only while you walk */
-  const Room=(()=>{let toneG=null,click=null,inWalk=false,acc=0,foot=0,last=0;
-    function ensure(){if(!ctx||toneG)return;const n=ctx.sampleRate*3,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;
-      for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
-      const fade=ctx.sampleRate*.25|0;for(let i=0;i<fade;i++){const a=i/fade;d[n-fade+i]=d[n-fade+i]*(1-a)+d[i]*a}
-      const src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.loopStart=fade/ctx.sampleRate;src.loopEnd=n/ctx.sampleRate;
-      const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=300;toneG=ctx.createGain();toneG.gain.value=0;src.connect(lp).connect(toneG).connect(ctx.destination);src.start();
+  /* a quiet room: each era has its own air under the music (the hall: soft air; the first era: a stone nave's hush with a low drone far off;
+     the second: a colder room with a mains hum; the third: a modern room over a distant city), and footsteps only while you walk */
+  const Room=(()=>{let click=null,inWalk=false,acc=0,foot=0,last=0,era="hall",BB=null,WB=null;const tones={},MUL={hall:1,religious:1,racial:1.8,rights:.8};
+    function bufs(){if(BB)return;const n=ctx.sampleRate*3,fade=ctx.sampleRate*.25|0;BB=ctx.createBuffer(1,n,ctx.sampleRate);WB=ctx.createBuffer(1,n,ctx.sampleRate);const d=BB.getChannelData(0),w=WB.getChannelData(0);let l=0;
+      for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5;w[i]=(Math.random()*2-1)*.5}
+      for(const x of [d,w])for(let i=0;i<fade;i++){const a=i/fade;x[n-fade+i]=x[n-fade+i]*(1-a)+x[i]*a}
       const m=ctx.sampleRate*.25|0;click=ctx.createBuffer(1,m,ctx.sampleRate);const c=click.getChannelData(0);for(let i=0;i<m;i++)c[i]=Math.random()*2-1}
-    function level(){if(!ctx)return;ensure();const n=ctx.currentTime,to=on&&inWalk?.028*uv:0;toneG.gain.cancelScheduledValues(n);toneG.gain.setValueAtTime(toneG.gain.value,n);toneG.gain.linearRampToValueAtTime(to,n+(to?2.5:.8))}
+    const A={src:b=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=b.duration;s.start(0,Math.random()*2);return s},
+      f:(t,fr,q)=>{const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=fr;if(q!=null)b.Q.value=q;return b},
+      o:(fr,t)=>{const o=ctx.createOscillator();o.type=t||"sine";o.frequency.value=fr;o.start();return o},g:v=>{const g=ctx.createGain();g.gain.value=v;return g}};
+    window.__sndA=()=>({A,bufs:()=>{bufs();return{BB,WB}}});
+    function build(k,dest){bufs();const out=A.g(0);out.connect(dest||ctx.destination);const add=(...ch)=>{for(let i=0;i<ch.length-1;i++)ch[i].connect(ch[i+1]);ch[ch.length-1].connect(out)};
+      if(k==="religious"){add(A.src(BB),A.f("lowpass",170),A.g(1.1));
+        for(const [fr,v] of [[55,.05],[82.41,.032],[110,.016]]){const g=A.g(v),lf=A.o(.04+Math.random()*.05),lg=A.g(v*.6);lf.connect(lg).connect(g.gain);add(A.o(fr),g)}
+        add(A.src(WB),A.f("bandpass",2400,.7),A.g(.05))}
+      else if(k==="racial"){add(A.src(WB),A.f("bandpass",900,.6),A.g(.22));add(A.o(50),A.g(.035));add(A.o(100),A.g(.014));add(A.src(BB),A.f("lowpass",240),A.g(.5))}
+      else if(k==="rights"){add(A.src(BB),A.f("lowpass",90),A.g(1.5));add(A.src(WB),A.f("highpass",1800),A.g(.04));{const f=A.f("lowpass",420),lf=A.o(.09),lg=A.g(160);lf.connect(lg).connect(f.frequency);add(A.src(BB),f,A.g(.45))}}
+      else add(A.src(BB),A.f("lowpass",300),A.g(1));
+      return out}
+    window.__sndBuild=build;
+    function level(){if(!ctx)return;bufs();const n=ctx.currentTime,want=on&&inWalk&&uv>=.02?era:null;if(want&&!tones[want])tones[want]=build(want);
+      for(const k in tones){const g=tones[k].gain,to=k===want?.028*uv*(MUL[k]||1):0;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(to,n+(to?2.5:1.4))}}
+    function ensure(){if(ctx)bufs()}
     function step(k){if(!ctx||!on||!inWalk||ctx.state!=="running"||uv<.02)return;k*=uv;ensure();const n=ctx.currentTime+.01;foot^=1;
       const s=ctx.createBufferSource();s.buffer=click;s.playbackRate.value=.85+Math.random()*.25;
       const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=650+Math.random()*220;bp.Q.value=.8;
@@ -1205,10 +1318,20 @@ const _render=render;render=function(){_render();reveal()};
       let out=s.connect(bp).connect(g);if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=foot?.14:-.14;out=out.connect(p)}out.connect(ctx.destination);s.start(n);s.stop(n+.2);
       const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.setValueAtTime(92,n);o.frequency.exponentialRampToValueAtTime(52,n+.09);
       og.gain.setValueAtTime(0,n);og.gain.linearRampToValueAtTime(.06*k,n+.005);og.gain.exponentialRampToValueAtTime(.0001,n+.11);o.connect(og).connect(ctx.destination);o.start(n);o.stop(n+.13)}
-    return{level,walk(v){if(v===inWalk)return;inWalk=v;acc=0;level()},
+    return{level,MUL,era(k){if(!k||k===era)return;era=k;level()},walk(v){if(v===inWalk)return;inWalk=v;acc=0;level()},
       moved(m,dt){if(!inWalk||!on||!(dt>0)||!ctx)return;const v=m/dt;if(v<.3){acc=Math.min(acc,.45);return}acc+=m;if(acc>=.8){acc=Math.min(acc-.8,.8);const t=ctx.currentTime;if(t-last>=.34){last=t;step(Math.min(1,.5+v*.35))}}}}})();
   window.Room=Room;
-  function ui(){const live=on&&uv>=.02;el.classList.toggle("on",live);document.getElementById("plToggle").setAttribute("aria-label",live?"Pause music":"Play music")}
+  /* the one sound switch drives everything: music, the room's air, the screen's motor and the curators' voices */
+  let motorG=null,voiceN=0;
+  function motorBuild(){const {A,bufs}=window.__sndA();const {WB}=bufs();const g=A.g(0),lp=A.f("lowpass",420,1.2);lp.connect(g).connect(ctx.destination);
+    const o1=A.o(74,"sawtooth"),o2=A.o(148.6,"triangle"),wob=A.o(6.5),wg=A.g(1.2);o1.connect(A.g(.5)).connect(lp);o2.connect(A.g(.25)).connect(lp);wob.connect(wg);wg.connect(o1.frequency);wg.connect(o2.frequency);
+    A.src(WB).connect(A.f("bandpass",1400,1.1)).connect(A.g(.25)).connect(g);return g}
+  window.Snd={on:()=>on&&uv>=.02,
+    motor(v){if(!ctx||(v&&!(on&&uv>=.02)))return;if(!motorG){if(!v)return;motorG=motorBuild()}const n=ctx.currentTime,g=motorG.gain;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(v?.12*uv:0,n+(v?.35:.5))},
+    voice(src){if(!(on&&uv>=.02))return null;const a=new Audio();a.preload="auto";a.src=src;window.Guide&&Guide.stop();voiceN++;window.Music&&Music.duck(true);
+      const done=()=>{if(a.__d)return;a.__d=1;voiceN=Math.max(0,voiceN-1);if(!voiceN)window.Music&&Music.duck(false)};a.addEventListener("ended",done);a.addEventListener("error",done);a.__done=done;a.play().catch(done);return a},
+    voiceStop(a){if(!a)return;try{a.pause()}catch(e){}a.__done&&a.__done()}};
+  function ui(){const live=on&&uv>=.02;el.classList.toggle("on",live);const b=document.getElementById("plToggle");b.setAttribute("aria-label",live?"Turn sound off":"Turn sound on");b.title=live?"Sound on":"Sound off"}
   function media(){if(!("mediaSession" in navigator)||!cur)return;navigator.mediaSession.metadata=new MediaMetadata({title:`${cur.t.work}${cur.t.movement?`, ${cur.t.movement}`:""}`,artist:[cur.t.composer,cur.t.performer].filter(Boolean).join(" · "),album:"The Third Era"});
     navigator.mediaSession.setActionHandler("play",()=>play());navigator.mediaSession.setActionHandler("pause",()=>pause());}
   const vol=document.getElementById("plVol"),keepVol=()=>{try{sessionStorage.setItem("te:vol",String(uv))}catch(e){}},
@@ -1229,6 +1352,13 @@ const opKeys=e=>{if(document.body.classList.contains("is-opening")&&e.target!==$
 if(!entered&&(location.hash===""||location.hash==="#index")){op.hidden=false;document.body.classList.add("is-opening");main.inert=true;addEventListener("keydown",opKeys,true);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{op.classList.add("show");$("#opEnter").focus({preventScroll:true})}));
   $("#opEnter").addEventListener("click",()=>{try{sessionStorage.setItem("te:entered","1")}catch(e){}op.classList.add("leave");main.inert=false;removeEventListener("keydown",opKeys,true);document.body.classList.remove("is-opening");Guide.kick();const f=main.querySelector("#filmcv,#view3d");f&&f.focus({preventScroll:true});setTimeout(()=>{op.hidden=true},1000)})}
+/* hints and buttons only when needed: in a room, the buttons fade back after a few still seconds and return with the first movement.
+   A tap on a phone only brings them back; it never presses a button it could not see */
+{let it=0;const B=document.body,sleep=()=>{clearTimeout(it);it=setTimeout(()=>{if(B.classList.contains("walking")&&!B.querySelector(".fcard.on"))B.classList.add("still")},4200)},
+  wake=()=>{B.classList.remove("still");sleep()};
+ addEventListener("pointermove",e=>{if(e.pointerType==="mouse")wake()},{passive:true,capture:true});
+ addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"||!B.classList.contains("still"))wake();else{clearTimeout(it);setTimeout(wake,420)}},{passive:true,capture:true});
+ ["keydown","wheel"].forEach(t=>addEventListener(t,wake,{passive:true,capture:true}));addEventListener("hashchange",wake);sleep()}
 syncDepth(true);render();
 // sound needs one tap: if the visitor arrived without one (a direct link to a room, a reload), offer it
 {const sp=$("#soundPill"),ua=navigator.userActivation;
@@ -1443,7 +1573,7 @@ function mountBaked(el,o){
   const infoOf=(w,base)=>{const b=base||w,a2=b.alt&&(o.works||[]).find(x=>x.id===b.alt);
     return{kicker:"",title:w.title,artist:(w.details||[]).some(r=>r[0]==="Artist")?"":(w.artist||""),date:w.date||"",credit:w.credit||"",desc:w.desc||"",href:"#"+w.id,key:b.id,
       libel:b.libel||null,lhead:b.libelHead||"",details:w.details||null,note:w.note||"",pager:a2?{i:base?1:0,n:2,base:b,alt:a2}:null}};
-  let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,gFly=false,greet=0,lift=0,slide=0,push=0,vsh=0,pxB=0,pyB=0,fcm={t:-1e9},reflFade=0,side=0;const YL=()=>el.clientWidth<el.clientHeight?1.5708:1.1;const ptrs=new Map(),stage=el.parentElement,texP={};
+  let t=o.startT||0,pt=t,tT=t,vel=0,auto=false,atEnd=false,drag=null,moved=0,leaving=null,yaw=0,yawT=0,hovered=null,focus=null,ready=false,reflObj=null,ft=1/60,fc=0,qual=2,zf=1,zfT=1,px=0,py=0,pxT=0,pyT=0,baseFov=56,zoomOutAt=0,pinch=null,lastWheel=0,gZoomed=false,gStale=false,gFly=false,greet=0,lift=0,slide=0,push=0,vsh=0,pxB=0,pyB=0,fcm={t:-1e9},reflFade=0,side=0,hsh=0,fz=null;const L0=()=>({f:0,l:0,v:0}),LK={a:L0(),b:L0(),t0:-1e9,d:2},lk=L0(),lkOn=()=>Math.abs(LK.b.f)+Math.abs(LK.b.l)+Math.abs(LK.b.v)+Math.abs(lk.f)+Math.abs(lk.l)+Math.abs(lk.v)>1e-4;const YL=()=>el.clientWidth<el.clientHeight?1.5708:1.1;const ptrs=new Map(),stage=el.parentElement,texP={};
   if(!o.startT&&!o.startFocus&&o.key&&o.key!=="hall"&&el.clientWidth>el.clientHeight*1.1){greet=window.__greetYaw!=null?window.__greetYaw:.3;yaw=yawT=greet}   // arrive looking a little toward the room title, then straighten on the first step
   const PRS=o.present||{},PSC={};let shown=false,PUI=null;
   const pKey=id=>"te:pres:"+key+":"+id,seenP=id=>{const S=window.__presSeen||(window.__presSeen=new Set());if(S.has(pKey(id)))return true;try{return !!sessionStorage.getItem(pKey(id))}catch(e){return false}},
@@ -1504,7 +1634,8 @@ function mountBaked(el,o){
       for(const a of m.arts||[]){const w=(o.works||[]).find(x=>x.id===a.go)||worksOfEra[a.k];if(!w)continue;
         const hit=new THREE.Mesh(keep(new THREE.PlaneGeometry(a.size[0]+.5,a.size[1]+.5)),hitMat);hit.position.set(a.center[0]-a.side*.06,a.center[1],a.center[2]);hit.rotation.y=a.side<0?Math.PI/2:-Math.PI/2;scene.add(hit);
         const rec={go:a.go,s:a.side,x:a.center[0],y:a.center[1],z:a.center[2],h:a.size[1],w:a.size[0],info:infoOf(w)};
-        hit.userData.art=rec;clickables.push(hit);arts.push(rec)}
+        hit.userData.art=rec;clickables.push(hit);arts.push(rec);
+        {const ph=new THREE.Mesh(keep(new THREE.PlaneGeometry(.78,.52)),hitMat);ph.position.set(a.center[0]-a.side*.06,1.16,a.center[2]+a.side*((a.size[0]+.4)/2+.5));ph.rotation.y=hit.rotation.y;ph.userData.art=rec;scene.add(ph);clickables.push(ph)}}
       // back from a work page: stand in front of that work again, close up
       if(o.startFocus){const a=arts.find(r=>r.go===o.startFocus);if(a){const bt=Math.max(0,Math.min(tMax,-a.z-2.4));t=pt=tT=bt;auto=false;vel=0;focus={art:a,p:1,fromT:bt,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}};o.hint("");setTimeout(()=>{if(alive&&focus&&focus.art===a&&!focus.back)o.card(a.info)},500)}}
       // doors: targets in the openings, and signs drawn sharp above them
@@ -1555,21 +1686,24 @@ function mountBaked(el,o){
     if(focus){focus.p=Math.min(1,focus.p+dt/1.4);const e=focus.p<.5?4*focus.p**3:1-Math.pow(-2*focus.p+2,3)/2,dir=focus.back?1-e:e;
       if(!focus.back&&!focus.prep&&alive){focus.prep=1;o.card(focus.art.info,true);fcm.t=-1e9}
       if(focus.cardDue&&!focus.back&&focus.p>=.57&&alive){focus.cardDue=false;o.card(focus.art.info)}
-      {const now=performance.now();if(now-fcm.t>300){const c=stage.querySelector(".fcard");const fd=focus.art.info&&(focus.art.info.desc||focus.art.info.libel)?stage.querySelector(".fdesc"):null;fcm={t:now,on:!!c,low:cardLow(),ch:c?c.offsetHeight:0,ct:c?c.getBoundingClientRect().top-el.getBoundingClientRect().top:0,cl:c?c.getBoundingClientRect().left-el.getBoundingClientRect().left:0,dl:fd&&fd.offsetWidth?fd.getBoundingClientRect().right-el.getBoundingClientRect().left:0,H:el.clientHeight,Wd:el.clientWidth,
+      {const now=performance.now();if(now-fcm.t>300){const c=stage.querySelector(".fcard");const fd=focus.art.info&&(focus.art.info.desc||focus.art.info.libel)?stage.querySelector(".fdesc"):null;fcm={t:now,on:!!c,low:cardLow(),ch:c?c.offsetHeight:0,cw:c?c.offsetWidth:0,ct:c?c.getBoundingClientRect().top-el.getBoundingClientRect().top:0,cl:c?c.getBoundingClientRect().left-el.getBoundingClientRect().left:0,dl:fd&&fd.offsetWidth?fd.getBoundingClientRect().right-el.getBoundingClientRect().left:0,H:el.clientHeight,Wd:el.clientWidth,
           pb:(()=>{const pl=document.getElementById("player");if(!pl||pl.hidden)return 0;const r=pl.getBoundingClientRect(),et=el.getBoundingClientRect().top;return r.height&&r.top-et<el.clientHeight/3?r.bottom-et:0})()}}   // a music player parked at the top (phones) is kept clear of the work   // card size read a few times a second, not every frame
-        const fc=!focus.back&&zfT<=1.001&&fcm.on,a=focus.art;let lt=0,st=0,vs=0,pu=focus.back?0:push;
+        const fc=!focus.back&&zfT<=1.001&&fcm.on,a=focus.art;let lt=0,st=0,vs=0,hs=0,pu=focus.back?0:push;
         if(fc){const H=fcm.H,Wd=fcm.Wd,fv=H/2/Math.tan(halfV());
           if(fcm.low){const pgH=a.info.pager?54:0,ch=fcm.ch+pgH,tm=Math.max(20,fcm.pb+8),band=Math.max(140,H-ch-20-tm),fh=Wd/2/Math.tan(halfH()),PM=Math.max(1.2,W-2.45);
             pu=Math.min(PM,Math.max(0,(a.h+.16)*fv/band-2.04,a.w/2*fh/(Wd/2-16)-2.04));   // the whole work fits the band above the card, and the screen less 16 px a side
-            vs=H/2-(a.y-EYE)*fv/(2.04+pu)-(tm+band/2)}   // the camera stays level and square on to the wall; the work is lifted into the band by a lens shift, so it is never drawn as a keystone
-          else{const fh=Wd/2/Math.tan(halfH()),Z=textZone(Wd),cl=fcm.dl>0?Wd-Z:fcm.cl,half=(a.w+.3)/2/2.04*fh,need=Wd/2+half+16-cl;
-            if(fcm.dl>0){const band=Wd-2*Z;pu=Math.min(1.2,Math.max(0,(a.w+.56)*fh/Math.max(160,band-48)-2.04));st=0}else if(need>0)st=-Math.atan(Math.max(0,Math.min(need,Wd/2-half-16))/fh);
-            placeText(a,pu,st)}
+            vs=H/2-(a.y-EYE)*fv/(2.04+pu)-(tm+band/2);fz={x:Wd/2,y:tm+band/2,w:Wd-32,h:band,D:2.04+pu,hs:0,vs,Z:-1e9}}   // the camera stays level and square on to the wall; the work is lifted into the band by a lens shift, so it is never drawn as a keystone
+          else{const cw=fcm.cw||360,Z=cw+2*Math.max(28,Math.min(72,Wd*.04)),fm=.28,top=a.y+a.h/2+fm,bot=Math.min(a.y-a.h/2-fm,1.0),span=a.w/2+fm+a.w/2+.953,c=(.953-fm)/2,
+              R=Math.max(24,Math.min(56,Wd*.03)),zw=Math.max(240,Wd-Z-R-12),zh=H*.86,D=Math.max(2.04,span*fv/zw,(top-bot)*fv/zh);pu=Math.min(Math.max(1.2,W-2.45),D-2.04);const Dp=2.04+pu,X=Z+(Wd-Z-R)/2;
+            hs=Wd/2+c*fv/Dp-X;vs=-((top+bot)/2-EYE)*fv/Dp;st=0;fz={x:X,y:H/2,w:zw,h:zh,D:Dp,hs,vs,Z};   // the work and its label share the space right of the words; a lens shift keeps the wall square on
+            placeText(a,Dp,hs,fm,cw)}
           placeAlt(a)}
-        if(!focus.back){const k=Math.min(1,dt*4);lift+=(lt-lift)*k;slide+=(st-slide)*k;push+=(pu-push)*k;vsh+=(vs-vsh)*k}}   // on the way back the framing rides out with the flight instead of unwinding first
+        if(!focus.back){const k=Math.min(1,dt*4);lift+=(lt-lift)*k;slide+=(st-slide)*k;push+=(pu-push)*k;vsh+=(vs-vsh)*k;hsh+=(hs-hsh)*k}}   // on the way back the framing rides out with the flight instead of unwinding first
       camera.position.set(THREE.MathUtils.lerp(focus.sx||0,focus.to.x-focus.art.s*push,dir),EYE,THREE.MathUtils.lerp(-focus.fromT,focus.to.z,dir));
-      camera.rotation.set((py+lift)*dir,THREE.MathUtils.lerp(yaw,focus.to.ry,dir)+(px+slide)*dir,0);shiftView(vsh*dir);
-      if(focus.back&&focus.p>=1){focus=null;lift=slide=push=vsh=0;shiftView(0)}}
+      {const u=Math.min(1,(performance.now()-LK.t0)/1000/LK.d),e=.5-.5*Math.cos(Math.PI*u);for(const q of ["f","l","v"])lk[q]=LK.a[q]+(LK.b[q]-LK.a[q])*e}   // looking closer: the camera glides in, square on to the wall, toward the detail being read about, and back
+      camera.position.x+=focus.art.s*lk.f*dir;camera.position.y+=lk.v*dir;camera.position.z+=focus.art.s*lk.l*dir;
+      camera.rotation.set((py+lift)*dir,THREE.MathUtils.lerp(yaw,focus.to.ry,dir)+(px+slide)*dir,0);shiftView(vsh*dir,hsh*dir);
+      if(focus.back&&focus.p>=1){focus=null;lift=slide=push=vsh=hsh=0;fz=null;LK.a=L0();LK.b=L0();lk.f=lk.l=lk.v=0;shiftView(0)}}
     else if(leaving&&leaving.B){camera.position.set(leaving.x,EYE,leaving.z);camera.rotation.set(0,yaw,0)}
     else if(pres&&pres.lock&&pres.cam){const c=pres.cam;camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,c.yaw,0);yaw=yawT=c.yaw;t=tT=-c.z;side=c.x}
     else{camera.position.set(side,EYE,-t);camera.rotation.set(0,yaw,0)}
@@ -1577,7 +1711,7 @@ function mountBaked(el,o){
     if(FALT){const on=!!(focus&&!focus.back&&focus.p>=1&&focus.art.info.pager&&fcm.on&&zfT<=1.001);if(on!==FALT.on){FALT.on=on;FALT.el.classList.toggle("on",on)}}
     {const tall=CW<CH,k=tall?Math.min(1,Math.max(0,(Math.abs(yaw)-.55)/.55)):0,sT=focus||(pres&&pres.lock)?side:Math.sign(yaw)*k*1.9;side+=(sT-side)*Math.min(1,dt*3)}
     // the room dims for the screen, and comes back up after
-    if(Math.abs(dimT-dim)>.001){dim+=(dimT-dim)*Math.min(1,dt*1.25);if(Math.abs(dimT-dim)<.002)dim=dimT;for(const m of roomMats){const c=m.userData.c0||(m.userData.c0=m.color.clone());m.color.copy(c).multiplyScalar(1-.6*dim)}poke()}
+    if(Math.abs(dimT-dim)>.001){dim+=(dimT-dim)*Math.min(1,dt*1.25);if(Math.abs(dimT-dim)<.002)dim=dimT;for(const m of roomMats){const c=m.userData.c0||(m.userData.c0=m.color.clone());m.color.copy(c).multiplyScalar(Math.max(.05,1-.6*dim))}poke()}
     if(pres&&pres.lock&&pres.ph!=="show"&&pres.ph!=="wait")dirty=Math.max(dirty,1);
     if(o.label){let best=null,bd=CW<CH?14:8,bx=0,by=0;
       if(!focus&&!leaving&&!(pres&&pres.lock))for(const a of arts){const dz=camera.position.z-a.z;if(dz<=1.4||dz>=bd)continue;LV.set(a.x,a.y-a.h/2-.32,a.z).project(camera);
@@ -1586,7 +1720,7 @@ function mountBaked(el,o){
     // hover test once per frame, not on every mouse event
     if(lastPtr){const e=lastPtr;lastPtr=null;if(!focus&&!(pres&&pres.lock)){const u=pick(e);el.classList.toggle("pointing",!!u);hovered=u&&u.art?u.art:null}}
     // draw only when something on screen can have changed (saves the laptop's GPU, fan and battery while a visitor reads or listens)
-    {const P=camera.position,Rr=camera.rotation,s2=P.x.toFixed(4)+","+P.z.toFixed(4)+","+Rr.x.toFixed(5)+","+Rr.y.toFixed(5)+","+camera.fov.toFixed(3);if(s2!==sig){sig=s2;dirty=Math.max(dirty,2)}}
+    {const P=camera.position,Rr=camera.rotation,s2=P.x.toFixed(4)+","+P.y.toFixed(4)+","+P.z.toFixed(4)+","+Rr.x.toFixed(5)+","+Rr.y.toFixed(5)+","+camera.fov.toFixed(3);if(s2!==sig){sig=s2;dirty=Math.max(dirty,2)}}
     if(reflFade||leaving)dirty=Math.max(dirty,1);drew=dirty>0;if(drew){dirty--;renderer.render(scene,camera)}}
   raf=requestAnimationFrame(loop);
   const stopAuto=()=>{auto=false;if(!atEnd)o.hint("")};
@@ -1594,20 +1728,14 @@ function mountBaked(el,o){
   // close-up: scroll, pinch or tap to look closer; drag to move around the work
   const halfV=()=>THREE.MathUtils.degToRad(baseFov)/2,halfH=()=>Math.atan(Math.tan(halfV())*camera.aspect);
   // a lens shift: the view slides up or down by s px with the camera still level
-  function shiftView(s){const v=camera.view;if(Math.abs(s)<.5){if(v&&v.enabled){camera.clearViewOffset();poke()}return}if(!v||!v.enabled||Math.abs(v.offsetY-s)>.2||v.fullWidth!==CW||v.fullHeight!==CH)camera.setViewOffset(CW,CH,0,s,CW,CH)}
+  function shiftView(s,h=0){const v=camera.view;if(Math.abs(s)<.5&&Math.abs(h)<.5){if(v&&v.enabled){camera.clearViewOffset();poke()}return}if(!v||!v.enabled||Math.abs(v.offsetY-s)>.2||Math.abs(v.offsetX-h)>.2||v.fullWidth!==CW||v.fullHeight!==CH)camera.setViewOffset(CW,CH,h,s,CW,CH)}
   // wide screens: the paragraph sits halfway between the screen's left edge and the frame, the label halfway between the frame and the right edge
   const textZone=w=>Math.min(80,Math.max(40,w*.04))+Math.min(400,Math.max(280,w*.23)),TC=new THREE.PerspectiveCamera();let ptT=0;
-  function placeText(a,pu,st){const now=performance.now();if(now-ptT<100)return;ptT=now;
-    TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.updateProjectionMatrix();TC.rotation.order="YXZ";
-    TC.position.set(focus.to.x-a.s*pu,EYE,focus.to.z);TC.rotation.set(0,focus.to.ry+st,0);TC.updateMatrixWorld(true);
-    const hw=(a.w+.52)/2;let l=1e9,r=-1e9;for(const d of [-hw,hw]){LV.set(a.x,a.y,a.z+d).project(TC);const x=(LV.x+1)/2*CW;l=Math.min(l,x);r=Math.max(r,x)}
-    const fd=stage.querySelector(".fdesc"),fc=stage.querySelector(".fcard");
-    if(fd&&fd.offsetWidth){const x=Math.max(16,Math.round((l-fd.offsetWidth)/2));if(fd.__x!==x){fd.__x=x;fd.style.left=x+"px"}}
-    if(fc&&fc.offsetWidth){const x=Math.max(16,Math.round((CW-r-fc.offsetWidth)/2));if(fc.__x!==x){fc.__x=x;fc.style.right=x+"px"}
-      LV.set(a.x,1.31,a.z).project(TC);const pt=(1-LV.y)/2*CH,y=Math.round(Math.max(64+fc.offsetHeight/2,Math.min(CH/2,pt-26-fc.offsetHeight/2)));if(fc.__y!==y){fc.__y=y;fc.style.top=y+"px"}}}
+  function placeText(a,Dp,hs,fm,cw){const now=performance.now();if(now-ptT<100)return;ptT=now;const f=CH/2/Math.tan(halfV()),fl=CW/2-hs-(a.w/2+fm)*f/Dp,fc=stage.querySelector(".fcard");
+    if(fc){const x=Math.max(16,Math.round((fl-cw)/2));if(fc.__x!==x){fc.__x=x;fc.style.left=x+"px";fc.style.right="auto"}}}
   const clampPan=()=>{const k=1-1/zfT;pxT=Math.max(pxB-halfH()*k,Math.min(pxB+halfH()*k,pxT));pyT=Math.max(pyB-halfV()*k,Math.min(pyB+halfV()*k,pyT))};
   const zoomAt=(z,nx,ny)=>{const z0=zfT;z=Math.max(1,Math.min(4,z));
-    if(z0<=1.001&&z>1.001){const lv=lift-Math.atan(vsh/(CH/2/Math.tan(halfV())));vsh=0;shiftView(0);py+=lv;pyT+=lv;pyB=lv;px+=slide;pxT+=slide;pxB=slide;lift=0;slide=0}
+    if(z0<=1.001&&z>1.001){const fq=CH/2/Math.tan(halfV()),lv=lift-Math.atan(vsh/fq),lh=slide-Math.atan(hsh/fq);vsh=0;hsh=0;shiftView(0);py+=lv;pyT+=lv;pyB=lv;px+=lh;pxT+=lh;pxB=lh;lift=0;slide=0}
     {const hv=q=>halfV()/q,hh=q=>Math.atan(Math.tan(hv(q))*camera.aspect);pxT+=Math.atan(nx*Math.tan(hh(z)))-Math.atan(nx*Math.tan(hh(z0)));pyT+=Math.atan(ny*Math.tan(hv(z0)))-Math.atan(ny*Math.tan(hv(z)))}zfT=z;
     if(z<=1.001){py-=pyB;px-=pxB;lift+=pyB;slide+=pxB;pxT=0;pyT=0;pxB=0;pyB=0;zoomOutAt=performance.now()}clampPan()};
   const ndcOf=(x,y)=>{const r=RC;return[(x-r.left)/r.width*2-1,-((y-r.top)/r.height*2-1)]};
@@ -1618,12 +1746,13 @@ function mountBaked(el,o){
     if(focus.back||gStale){gStale=true;return}
     if(focus.p<.85){gFly=true;return}
     if(zfT>1.001)gZoomed=true;const[nx,ny]=ndcOf(e.clientX,e.clientY);
+    if(e.deltaY<0&&lkOn()){o.look(null);gZoomed=true;return}
     if(e.deltaY>0&&zfT<=1.001){if(!gZoomed&&!gFly&&now-zoomOutAt>450&&Math.abs(e.deltaY)>4)unfocus();return}
     zoomAt(zfT*Math.exp(-e.deltaY*.0022),nx,ny);if(zfT>1.001)gZoomed=true;else zoomOutAt=now};
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
   const pick=e=>{const r=RC;ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);const h=ray.intersectObjects(clickables,false)[0];return h&&h.distance<16?h.object.userData:null};
   const onDown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch(_){}
-    if(ptrs.size>=2){const[a,b]=[...ptrs.values()];moved=99;drag=null;if(focus&&!focus.back&&focus.p>=1)pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zfT};return}
+    if(ptrs.size>=2){const[a,b]=[...ptrs.values()];moved=99;drag=null;if(focus&&!focus.back&&focus.p>=1){if(lkOn())o.look(null);pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:zfT}}return}
     drag={x:e.clientX,y:e.clientY,t:tT,yaw:yawT,axis:null,px:pxT,py:pyT};moved=0};
   const onMove=e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pinch&&ptrs.size>=2){const[a,b]=[...ptrs.values()],[nx,ny]=ndcOf((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,nx,ny);return}
@@ -1636,148 +1765,151 @@ function mountBaked(el,o){
     const dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dy));if(moved<6)return;stopAuto();vel=0;tT=Math.max(0,Math.min(tMax,drag.t-dy*.02))};
   const onUp=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
     const was=drag;drag=null;if(!was||moved>=6||e.type!=="pointerup")return;
-    if(focus){if(focus.back||focus.p<1)return;const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving||(pres&&pres.lock))return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art);};
+    if(focus){if(focus.back||focus.p<1)return;if(lkOn()){o.look(null);return}const[nx,ny]=ndcOf(e.clientX,e.clientY);if(zfT>1.05)zoomAt(1,0,0);else zoomAt(2.4,nx,ny);return}if(leaving||(pres&&pres.lock))return;const u=pick(e);if(!u)return;if(u.door)leave(u.door);else if(u.art)enter(u.art);};
 
-  // ---- the room's presentation: on arrival, and again before the doors out, a projection screen lowers on the left wall,
-  //      the room dims, and the text comes up a sentence at a time; a quiet bar at the bottom pages, pauses or leaves ----
-  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=18,DROP=5.8,PFIELD=["#17191c","#0f1012"],PGLOW=.3;
+  // ---- the room's presentation: on arrival, and again before the doors out. The camera turns to the left wall, a screen rolls down,
+  //      the room goes dark and the camera moves in until the screen fills the window; the document's words then come one sentence at a time ----
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=21,DROP=5,TURN=1.5,PIN=2.6,ROLL=5,PFIELD="#121315",PGLOW=.3,THEATRE=1.55;
+  // an even roll: a short soft start, a steady speed, a short soft stop
+  const even=x=>{const a=.14;x=cl(x);return x<a?x*x/(2*a*(1-a)):x>1-a?1-(1-x)*(1-x)/(2*a*(1-a)):(x-a/2)/(1-a)};
   const lerpP=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e});
-  function shape(){const tall=CW<CH*.9;return tall?{tall,vw:2.3,vh:3.0,cy:2.0}:{tall,vw:3.0,vh:1.875,cy:1.9}}
-  function buildScreen(sc){const S=shape(),H=(meta&&meta.H)||4.2,bd=.05,fw=S.vw+2*bd,top=H-.17,drop=Math.max(.06,top-(S.cy+S.vh/2)),FL=drop+S.vh+bd;
+  // the screen takes the shape of the visitor's window, so that from the reading place it fills the window edge to edge
+  function shape(){const a=CW/Math.max(1,CH),tall=a<.9;if(tall){const vh=3.2,vw=Math.max(1.25,vh*a);return{tall,vw,vh,cy:2.0,key:"t"+vw.toFixed(2)}}
+    const vh=1.9,vw=Math.min(3.9,Math.max(2.3,vh*a));return{tall,vw,vh,cy:1.95,key:"w"+vw.toFixed(2)}}
+  function buildScreen(sc){const S=shape(),H=(meta&&meta.H)||4.2,bd=.04,fw=S.vw+2*bd,top=H-.17,drop=Math.max(.06,top-(S.cy+S.vh/2)),FL=drop+S.vh+bd;
     if(sc.g){scene.remove(sc.g);sc.g.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const x of [].concat(m.material||[])){const i=roomMats.indexOf(x);if(i>=0)roomMats.splice(i,1);if(x.map)x.map.dispose();x.dispose()}})}
     const g=new THREE.Group();g.position.set(sc.x,0,-sc.t);g.rotation.y=-sc.side*Math.PI/2;
-    const sh=c=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false});m.userData.c0=m.color.clone();if(dim)m.color.multiplyScalar(1-.6*dim);roomMats.push(m);return m};
+    const sh=c=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false});m.userData.c0=m.color.clone();if(dim)m.color.multiplyScalar(Math.max(.05,1-.6*dim));roomMats.push(m);return m};
     // the case: slim, charcoal, fixed just under the ceiling
     const hb=new THREE.Mesh(new THREE.BoxGeometry(fw+.26,.17,.21),[sh("#2a2c30"),sh("#2a2c30"),sh("#1c1d20"),sh("#111213"),sh("#303337"),sh("#000000")]);hb.position.set(0,H-.085,.105);g.add(hb);
-    // the cloth: a black drop, then a matte white field inside a thin black border
-    const pxm=Math.min(600,2048/fw),cv=document.createElement("canvas");cv.width=Math.round(fw*pxm);cv.height=Math.min(4096,Math.round(FL*pxm));const c=cv.getContext("2d"),ky=cv.height/FL;
-    c.fillStyle="#0c0d0e";c.fillRect(0,0,cv.width,cv.height);
-    const vx=bd*pxm,vy=drop*ky,vw=S.vw*pxm,vh=S.vh*ky,gr=c.createRadialGradient(vx+vw/2,vy+vh*.45,0,vx+vw/2,vy+vh*.45,Math.hypot(vw,vh)*.6);const FC=window.__presField||PFIELD;gr.addColorStop(0,FC[0]);gr.addColorStop(1,FC[1]);c.fillStyle=gr;c.fillRect(vx,vy,vw,vh);
-    const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=aniso;
-    const fg=new THREE.PlaneGeometry(fw,1);fg.translate(0,-.5,0);const fab=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));fab.position.set(0,top,.115);fab.visible=false;g.add(fab);
+    // the cloth: one dark colour from the roller to the bar
+    const fg=new THREE.PlaneGeometry(fw,1);fg.translate(0,-.5,0);const fab=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:window.__presField||PFIELD,toneMapped:false}));fab.position.set(0,top,.115);fab.visible=false;g.add(fab);
     // the weighted bar along the bottom edge
     const bar=new THREE.Mesh(new THREE.BoxGeometry(fw,.036,.032),[sh("#26282b"),sh("#26282b"),sh("#3a3d41"),sh("#141516"),sh("#2f3236"),sh("#000000")]);g.add(bar);
-    // a faint spill of the screen's light on the wall behind it and the floor before it
+    // a faint spill of light on the wall behind it and the floor before it
     const glow=(w2,h2,a)=>{const q=document.createElement("canvas");q.width=256;q.height=256;const x=q.getContext("2d"),r=x.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,`rgba(235,238,242,${a})`);r.addColorStop(.55,`rgba(235,238,242,${a*.35})`);r.addColorStop(1,"rgba(235,238,242,0)");x.fillStyle=r;x.fillRect(0,0,256,256);
       const t2=new THREE.CanvasTexture(q);t2.colorSpace=THREE.SRGBColorSpace;return new THREE.Mesh(new THREE.PlaneGeometry(w2,h2),new THREE.MeshBasicMaterial({map:t2,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}))};
     const halo=glow(S.vw*1.9,S.vh*1.9,.5);halo.position.set(0,S.cy,.012);halo.renderOrder=-1;g.add(halo);
     const pool=glow(S.vw*1.5,2.4,.42);pool.rotation.x=-Math.PI/2;pool.position.set(0,.004,1.25);g.add(pool);
-    scene.add(g);Object.assign(sc,{g,fab,bar,tx,S,FL,top,drop,halo,pool,u:-1,tallB:S.tall});setDrop(sc,0)}
-  function setDrop(sc,u){if(sc.u===u)return;sc.u=u;const len=Math.max(.0005,u*sc.FL);sc.fab.visible=u>.0005;sc.fab.scale.y=len;sc.tx.repeat.set(1,Math.max(.0005,u));sc.tx.offset.set(0,0);sc.bar.position.set(0,sc.top-len-.018,.115);const lit=cl((len-sc.drop)/(sc.FL-sc.drop));if(sc.halo){const gl=window.__presGlow??PGLOW;sc.halo.material.opacity=.16*gl*lit;sc.halo.visible=lit>0;sc.pool.material.opacity=.1*gl*lit;sc.pool.visible=lit>0}poke()}
-  // where the camera stands: the whole screen and its case in view (wide), or close enough to read (read)
+    scene.add(g);Object.assign(sc,{g,fab,bar,S,FL,top,drop,halo,pool,u:-1,key:S.key});setDrop(sc,0)}
+  function setDrop(sc,u){if(sc.u===u)return;sc.u=u;const len=Math.max(.0005,u*sc.FL);sc.fab.visible=u>.0005;sc.fab.scale.y=len;sc.bar.position.set(0,sc.top-len-.018,.115);const lit=cl((len-sc.drop)/(sc.FL-sc.drop));if(sc.halo){const gl=window.__presGlow??PGLOW;sc.halo.material.opacity=.16*gl*lit;sc.halo.visible=lit>0;sc.pool.material.opacity=.1*gl*lit;sc.pool.visible=lit>0}poke()}
+  // where the camera stands: the whole screen and its case in view (wide), or so close that the screen is all there is (read)
   function poseFor(sc,mode){const S=sc.S||shape(),H=(meta&&meta.H)||4.2,tv=Math.tan(halfV()),th=tv*camera.aspect;let D,cy;
-    if(mode==="read"){D=Math.min(W-.45,Math.max(S.vw/((S.tall?.9:.66)*2*th),S.vh/((S.tall?.62:.68)*2*tv)));return{x:sc.x-sc.side*D,y:S.cy-(S.tall?.055:.022)*2*D*tv,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
+    if(mode==="read"){D=Math.min(W-.45,Math.min(S.vh/(2*tv),S.vw/(2*th))*.985);return{x:sc.x-sc.side*D,y:S.cy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
     const lo=S.cy-S.vh/2-.25,span=H+.05-lo;D=Math.min(W-.45,Math.max(span/(.8*2*tv),(S.vw+.5)/(.84*2*th)));cy=lo+span/2;
     return{x:sc.x-sc.side*D,y:cy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
   const SV={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>'};
-  // the controls step back while the screen is read, and return at a touch of the mouse, a tap or a key
+  // the controls stay out of the way, and return at a touch of the mouse, a tap or a key
   function ctlShow(){if(!PUI)return;PUI.idle=0;if(PUI.bar.classList.contains("idle")){PUI.bar.classList.remove("idle");PUI.wrap.classList.add("ctl")}}
-  function ensureUI(){if(PUI)return PUI;const wrap=document.createElement("div");wrap.className="pres ctl";wrap.innerHTML='<div class="pres-s" aria-live="polite"></div><div class="pres-s pres-m" aria-hidden="true"></div>';
+  function ctlIdle(dt){const P=pres;if(!PUI||PUI.bar.classList.contains("idle"))return;PUI.idle+=dt;if(PUI.idle>2.6&&!(P&&P.paused)&&!PUI.bar.contains(document.activeElement)){PUI.bar.classList.add("idle");PUI.wrap.classList.remove("ctl")}}
+  function ensureUI(){if(PUI)return PUI;const wrap=document.createElement("div");wrap.className="pres ctl";
+    wrap.innerHTML='<div class="pres-bg" aria-hidden="true"><i></i><i></i></div><div class="pres-c" aria-live="polite"></div><div class="pres-c pres-m" aria-hidden="true"></div>';
     const bar=document.createElement("div");bar.className="pres-bar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Presentation");
     bar.innerHTML=`<button type="button" class="pv" aria-label="Previous">${SV.prev}</button><button type="button" class="pz" aria-label="Pause">${SV.pause}</button><button type="button" class="nx" aria-label="Next">${SV.next}</button><button type="button" class="pl">Leave presentation</button>`;
-    stage.appendChild(wrap);stage.appendChild(bar);PUI={wrap,box:wrap.children[0],meas:wrap.children[1],bar,pz:bar.querySelector(".pz"),idle:0};
+    stage.appendChild(wrap);stage.appendChild(bar);PUI={wrap,bg:wrap.children[0],bgl:[...wrap.children[0].children],bgi:0,bgSrc:null,box:wrap.children[1],meas:wrap.children[2],bar,pz:bar.querySelector(".pz"),idle:0};
     bar.querySelector(".pv").onclick=()=>presNav(-1);bar.querySelector(".nx").onclick=()=>presNav(1);PUI.pz.onclick=()=>presPause();bar.querySelector(".pl").onclick=()=>presLeave();
     for(const ev of ["pointermove","pointerdown","keydown","wheel"])stage.addEventListener(ev,()=>{if(pres&&pres.lock)ctlShow()},{passive:true});bar.addEventListener("focusin",ctlShow);
-    {const f=getComputedStyle(wrap).getPropertyValue("--pf").trim()||"serif";for(const w of [400,500,600])try{document.fonts.load(`${w} 24px ${f}`,"Aa")}catch(e){}}
+    {const f=getComputedStyle(wrap).getPropertyValue("--pf").trim()||"serif";for(const w of [400,500])try{document.fonts.load(`${w} 24px ${f}`,"Aa")}catch(e){}}
     return PUI}
   function presStart(id,after){const sc=PSC[id],data=PRS[id];if(!sc||!data||!data.slides||!data.slides.length||(pres&&pres.lock))return false;markP(id);stopAuto();vel=0;sv=0;drag=null;
-    if(!sc.g||sc.tallB!==shape().tall)buildScreen(sc);pres={id,ph:"turn",k:0,lock:true,after,data};presGo("turn");return true}
+    if(!sc.g||sc.key!==shape().key)buildScreen(sc);pres={id,ph:"turn",k:0,lock:true,after,data};presGo("turn");return true}
   function presGo(ph){const P=pres,sc=PSC[P.id];P.ph=ph;P.k=0;
-    if(ph==="hold"){ensureUI();stage.classList.add("presenting");P.cam={x:side,y:EYE,z:-t,yaw:0,pitch:0};PUI.bar.classList.add("on")}
-    else if(ph==="turn"){ensureUI();stage.classList.add("presenting");PUI.bar.classList.add("on");o.hint("");o.label&&o.label(null);
-      P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");const dist=Math.hypot(P.wide.x-P.from.x,P.wide.z-P.from.z);P.dur=3.3+Math.min(2.4,Math.max(0,dist-3.5)*.1)}
-    else if(ph==="lower")dimT=1;
-    else if(ph==="show"){P.cam=P.read;presLayout();P.cur=null;P.pp=null;PUI.bar.classList.add("live");ctlShow();presOpen(0);
-      document.fonts&&document.fonts.ready.then(()=>{if(pres===P&&P.ph==="show"&&P.fsig!==fontSig()){P.fsig=fontSig();const si=P.pages&&P.cur!=null?P.pages[P.cur].si:0;presLayout();P.cur=null;presOpen(Math.max(0,P.pages.findIndex(q=>q.si===si)),true)}})}
-    else if(ph==="end"){P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.u0=Math.max(0,sc.u);P.back={x:0,y:EYE,z:-sc.t,yaw:0,pitch:0};dimT=0;P.pp=null;P.sw=null;if(PUI){PUI.box.classList.remove("on");PUI.bar.classList.remove("on","live","idle");PUI.wrap.classList.add("ctl")}}}
+    if(ph==="hold"){ensureUI();stage.classList.add("presenting");P.cam={x:side,y:EYE,z:-t,yaw:0,pitch:0};PUI.bar.classList.add("on");ctlShow();preload(P)}
+    else if(ph==="turn"){ensureUI();stage.classList.add("presenting");PUI.bar.classList.add("on");ctlShow();preload(P);o.hint("");o.label&&o.label(null);
+      P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");P.dur=TURN}
+    else if(ph==="lower"){dimT=1;window.Snd&&Snd.motor(true)}
+    else if(ph==="in"){window.Snd&&Snd.motor(false);dimT=THEATRE}
+    else if(ph==="show"){P.cam=P.read;presLayout();P.cur=null;P.cs=null;P.sw=null;PUI.wrap.classList.add("show");PUI.bar.classList.add("live");ctlShow();voiceStart(P);cardGo(0);
+      document.fonts&&document.fonts.ready.then(()=>{if(pres===P&&P.ph==="show"&&P.fsig!==fontSig()){P.fsig=fontSig();presLayout();if(P.cur!=null&&!P.sw)cardShow(P.cur,true)}})}
+    else if(ph==="end"){const on=!!(PUI&&PUI.box.classList.contains("on"));P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.u0=Math.max(0,sc.u);P.wide=poseFor(sc,"wide");P.back={x:0,y:EYE,z:-sc.t,yaw:0,pitch:0};
+      P.cs=null;P.sw=null;voiceStop(P);window.Snd&&Snd.motor(false);
+      // the words go first; then the camera steps back, the screen rolls up, and only then does the camera turn back to the room
+      P.fa=on?1.15:.15;P.pb=P.fa;P.pd=P.u0>0&&Math.hypot(P.wide.x-P.from.x,P.wide.y-P.from.y,P.wide.z-P.from.z)>.05?1.8:0;P.rs=P.u0>0?P.pb+P.pd*.55:P.pb+P.pd;P.rd=P.u0>0?ROLL*Math.max(.3,P.u0):0;P.tb=P.rs+P.rd+(P.rd?.25:0);P.td=TURN+.1;
+      if(PUI){PUI.box.classList.remove("on");PUI.wrap.classList.remove("show");PUI.bar.classList.remove("on","live","idle");PUI.wrap.classList.add("ctl");bgSet(null)}}}
   const fontSig=()=>{try{let n=0;document.fonts.forEach(f=>{if(f.status==="loaded")n++});return n}catch(e){return 0}};
   function presStep(dt){const P=pres,sc=PSC[P.id];if(!sc){if(meta)presDone();return}
     if(P.ph==="wait"){if(shown&&ready&&!document.hidden&&!document.body.classList.contains("is-opening")&&!document.body.classList.contains("crossing"))presGo("hold");return}
-    P.k+=dt*(window.__presT||1);
-    if(P.ph==="hold"){if(P.k>=1.7)presGo("turn")}
+    const sp=dt*(window.__presT||1);P.k+=sp;if(P.ph!=="end"&&P.ph!=="show")ctlIdle(dt);
+    if(P.ph==="hold"){if(P.k>=1)presGo("turn")}
     else if(P.ph==="turn"){P.cam=lerpP(P.from,P.wide,sine(cl(P.k/P.dur)));if(P.k>=P.dur)presGo("lower")}
-    else if(P.ph==="lower"){setDrop(sc,sine(Math.pow(cl(P.k/DROP),.78)));P.cam=lerpP(P.wide,P.read,sine(cl((P.k-DROP+.35)/2.5)));if(P.k>=DROP+2.15){setDrop(sc,1);presGo("show")}}
+    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP){setDrop(sc,1);presGo("in")}}
+    else if(P.ph==="in"){P.cam=lerpP(P.wide,P.read,sine(cl(P.k/PIN)));if(P.k>=PIN+.15)presGo("show")}
     else if(P.ph==="show")presTick(dt);
-    else if(P.ph==="end"){const up=2.6*Math.max(.35,P.u0);setDrop(sc,P.u0*(1-sine(cl(P.k/up))));P.cam=lerpP(P.from,P.back,ease(cl((P.k-.45)/2.7)));if(P.k>=Math.max(up,3.15))presDone()}}
-  function presDone(){const P=pres;pres=null;dimT=0;if(P&&P.cam){t=tT=-P.cam.z;yaw=yawT=0;side=0}vel=0;sv=0;stage.classList.remove("presenting");if(PUI){PUI.box.classList.remove("on");PUI.bar.classList.remove("on","live","idle");PUI.wrap.classList.add("ctl")}poke();el.focus({preventScroll:true});if(P&&P.after)P.after()}
+    else if(P.ph==="end"){const k=P.k;
+      if(k>=P.pb&&P.pd){const e=sine(cl((k-P.pb)/P.pd));P.cam=lerpP(P.from,P.wide,e);if(e>0&&dimT>1)dimT=1}
+      if(P.rd){if(k>=P.rs){dimT=0;if(!P.mo){P.mo=1;window.Snd&&Snd.motor(true)}setDrop(sc,P.u0*(1-even((k-P.rs)/P.rd)))}if(k>=P.rs+P.rd&&P.mo===1){P.mo=2;window.Snd&&Snd.motor(false)}}
+      else if(k>=P.pb)dimT=0;
+      if(k>=P.tb){const c0=P.pd?P.wide:P.from;P.cam=lerpP(c0,P.back,sine(cl((k-P.tb)/P.td)))}
+      if(k>=P.tb+P.td){setDrop(sc,0);presDone()}}}
+  function presDone(){const P=pres;pres=null;dimT=0;if(P&&P.cam){t=tT=-P.cam.z;yaw=yawT=0;side=0}vel=0;sv=0;stage.classList.remove("presenting");window.Snd&&Snd.motor(false);if(P)voiceStop(P);
+    if(PUI){PUI.box.classList.remove("on");PUI.wrap.classList.remove("show");PUI.bar.classList.remove("on","live","idle");PUI.wrap.classList.add("ctl");bgSet(null);const B=PUI.box;setTimeout(()=>{if(!pres||pres.ph!=="show")B.innerHTML=""},1200)}
+    poke();el.focus({preventScroll:true});if(P&&P.after)P.after()}
   function presLeave(){const P=pres;if(!P||!P.lock)return;if(P.ph==="wait"||P.ph==="hold"){presDone();return}if(P.ph!=="end")presGo("end")}
-  function presPause(){const P=pres;if(!P||P.ph!=="show")return;P.paused=!P.paused;PUI.pz.innerHTML=P.paused?SV.play:SV.pause;PUI.pz.setAttribute("aria-label",P.paused?"Play":"Pause");PUI.bar.classList.toggle("paused",P.paused);ctlShow()}
-  function presNav(d){const P=pres;if(!P||P.ph!=="show"||!P.pages)return;ctlShow();const pp=P.pp;
-    if(d>0){if(pp&&pp.n<pp.L.length){let rest=0;for(let i=pp.n;i<pp.L.length;i++){showLine(pp.L[i],true);rest+=pp.L[i].c}pp.n=pp.L.length;pp.end=pp.k+1.6+rest/RCPS;return}
-      if(P.cur<P.pages.length-1)presOpen(P.cur+1,false);else presGo("end")}
-    else if(P.cur>0)presOpen(P.cur-1,true)}
-  // the screen's field as it falls on the visitor's screen (the reading pose), less a margin
+  function presPause(){const P=pres;if(!P||P.ph!=="show")return;P.paused=!P.paused;if(P.vo){if(P.paused)P.vo.a.pause();else P.vo.a.play().catch(()=>{})}
+    PUI.pz.innerHTML=P.paused?SV.play:SV.pause;PUI.pz.setAttribute("aria-label",P.paused?"Play":"Pause");PUI.bar.classList.toggle("paused",P.paused);ctlShow()}
+  function presNav(d){const P=pres;if(!P||P.ph!=="show"||!P.cards)return;ctlShow();if(P.sw){P.sw.k=P.sw.wait;return}const cs=P.cs;
+    if(P.vo){const cu=P.vo.cues,i=Math.max(0,Math.min(cu.length-1,(P.cur||0)+d));if(d>0&&(P.cur||0)>=P.cards.length-1){presGo("end");return}P.vo.a.currentTime=cu[i]+.01;return}
+    if(d>0){if(cs&&cs.n<cs.parts.length){let rest=0;for(let j=cs.n;j<cs.parts.length;j++){cs.parts[j].classList.add("in");rest+=+cs.parts[j].dataset.r||0}cs.n=cs.parts.length;cs.end=cs.k+Math.max(2.4,Math.min(rest,6));return}
+      if(P.cur<P.cards.length-1)cardGo(P.cur+1,true);else presGo("end")}
+    else if(P.cur>0)cardGo(P.cur-1,true)}
+  // the screen as it falls on the visitor's window from the reading place (the whole window, once the screen fills it)
   function presRect(){const P=pres,sc=PSC[P.id],S=sc.S,R=P.read;TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.updateProjectionMatrix();TC.rotation.order="YXZ";
     TC.position.set(R.x,R.y,R.z);TC.rotation.set(R.pitch,R.yaw,0);TC.updateMatrixWorld(true);sc.g.updateMatrixWorld(true);
     const P4=[[-S.vw/2,S.cy+S.vh/2],[S.vw/2,S.cy+S.vh/2],[-S.vw/2,S.cy-S.vh/2],[S.vw/2,S.cy-S.vh/2]].map(([x,y])=>{LV.set(x,y,.116).applyMatrix4(sc.g.matrixWorld).project(TC);return[(LV.x+1)/2*CW,(1-LV.y)/2*CH]});
-    const l=Math.max(P4[0][0],P4[2][0]),r=Math.min(P4[1][0],P4[3][0]),tp=Math.max(P4[0][1],P4[1][1]),b=Math.min(P4[2][1],P4[3][1]);return{l,t:tp,w:r-l,h:b-tp}}
-  // the type: a column with wide margins, sized to the screen; the face's own scale (--pfs) evens out faces of different x-height
-  function presLayout(){const P=pres,u=PUI,R=presRect(),ph=R.w<520,px=R.w*(ph?.085:.11),py=R.h*(ph?.075:.11),cw=R.w-2*px,ch=R.h-2*py,k=parseFloat(getComputedStyle(u.wrap).getPropertyValue("--pfs"))||1,fs=Math.max(15,Math.min(34,cw/(ph?19:26),ch/(ph?14:11)))*k;P.bw=cw;P.bh=ch;P.fs=fs;P.fsig=fontSig();
+    const l=Math.max(0,P4[0][0],P4[2][0]),r=Math.min(CW,P4[1][0],P4[3][0]),tp=Math.max(0,P4[0][1],P4[1][1]),b=Math.min(CH,P4[2][1],P4[3][1]);return{l,t:tp,w:r-l,h:b-tp}}
+  // the type: one sentence at a time, large and centred, in a column sized to the window
+  function presLayout(){const P=pres,u=PUI,R=presRect(),ph=R.w<560,px=R.w*(ph?.08:.1),py=R.h*(ph?.1:.12),cw=R.w-2*px,ch=R.h-2*py,k=parseFloat(getComputedStyle(u.wrap).getPropertyValue("--pfs"))||1,
+      fs=Math.max(16,Math.min(56,(ph?Math.min(cw/13.5,ch/22):Math.min(cw/29,ch/15))*k));P.bw=cw;P.bh=ch;P.fs=fs;P.fsig=fontSig();
     for(const b of [u.box,u.meas])Object.assign(b.style,{left:Math.round(R.l+px)+"px",top:Math.round(R.t+py)+"px",width:Math.round(cw)+"px",height:Math.round(ch)+"px",fontSize:fs.toFixed(2)+"px"});
-    P.pages=presPages()}
-  function presResize(){const P=pres;if(!P||!P.lock)return;const sc=PSC[P.id];if(!sc)return;if(sc.tallB!==shape().tall){buildScreen(sc);setDrop(sc,P.ph==="show"||P.ph==="end"?Math.max(0,P.u0||1):0)}
-    P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");if(P.ph==="show"){P.cam=P.read;const si=P.pages&&P.cur!=null?P.pages[P.cur].si:0;presLayout();const i=Math.max(0,P.pages.findIndex(q=>q.si===si));P.cur=null;presOpen(i,true)}}
-  // a slide is the document's own run of text and pictures, in the document's order: a heading, paragraphs (kept as sentences, so a long one can carry on to the next screen), a list, a quotation and its source, a picture
+    Object.assign(u.bg.style,{left:Math.round(R.l)+"px",top:Math.round(R.t)+"px",width:Math.round(R.w)+"px",height:Math.round(R.h)+"px"});
+    P.cards=cardsOf(P.data)}
+  function presResize(){const P=pres;if(!P||!P.lock)return;const sc=PSC[P.id];if(!sc)return;if(sc.key!==shape().key){const u=Math.max(0,sc.u);buildScreen(sc);setDrop(sc,u)}
+    P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");if(P.ph==="show"){P.cam=P.read;const rem=P.cs?Math.max(2,P.cs.end-P.cs.k):3;presLayout();if(P.cur!=null&&!P.sw){cardShow(P.cur,true);if(P.cs&&!P.vo)P.cs.end=rem}}}
+  // the cards: the document's own words in the document's order. A heading; each sentence of a paragraph on its own; a list with the sentence that leads into it;
+  // a quotation with its source; a picture after its text. Nothing is added and nothing is left out.
   const sents=p=>{const r=[],w=String(p).split(/(\s+)/);let cur="";for(let i=0;i<w.length;i++){cur+=w[i];if(i%2===0&&/[.!?][”"’)]*$/.test(w[i])){const nx=w[i+2];if(!nx||/^[A-Z“"‘(]/.test(nx)){r.push(cur.trim());cur="";i++}}}if(cur.trim())r.push(cur.trim());return r};
-  function blocksOf(sl){const B=[];if(sl.head)B.push({k:"h3",u:[sl.head]});(sl.paras||[]).forEach(x=>B.push({k:"p",u:sents(x)}));if(sl.list&&sl.list.length)B.push({k:"ul",u:sl.list.slice()});
-    if(sl.quote)B.push({k:"q",u:[sl.quote],cite:sl.cite||""});if(sl.by)B.push({k:"by",u:[sl.by]});if(sl.img&&sl.img.src)B.push({k:"img",img:sl.img,u:[""]});return B}
+  function cardsOf(d){const C=[];(d.slides||[]).forEach((sl,si)=>{const bgs=sl.bg||[],own=sl.img&&sl.img.src&&(sl.paras||[]).length?sl.img.src:null;let n=0;
+    const bgAt=i=>{let s=null;for(const b of bgs)if(i>=(b.from||0))s=b.src;return s},push=c=>{c.si=si;c.bg=c.k==="img"?null:(bgAt(n)||own);n++;C.push(c)};
+    const ps=(sl.paras||[]).map(sents),hasL=!!(sl.list&&sl.list.length);
+    if(sl.head)push({k:"h",t:sl.head});
+    ps.forEach((ss,pi)=>ss.forEach((s,j)=>{if(hasL&&pi===ps.length-1&&j===ss.length-1)return;push({k:"s",t:s})}));
+    if(hasL){const lp=ps.length?ps[ps.length-1]:[];push({k:"ul",lead:lp.length?lp[lp.length-1]:"",items:sl.list.slice()})}
+    if(sl.quote)push({k:"q",t:sl.quote,cite:sl.cite||"",by:sl.by||""});else if(sl.by)push({k:"s",t:sl.by});
+    if(sl.img&&sl.img.src)push({k:"img",img:sl.img})});return C}
   const escH=x=>String(x??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-  // each word is its own piece, so a line can roll out; a date, a verse or a figure and its unit never part across two lines
+  // a date, a verse or a figure and its unit never part across two lines
   const NW=/\b\d{1,4}(?:[–-]\d{1,4})?\s(?:CE|BCE)\b|\b\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?|\b[1-3]\s[A-Z][a-z]+|\bc\.\s\d|\b\d{3,4}[–-]\d{2,4}\b/g;
-  function wordsHTML(s){s=String(s).replace(/\s+/g," ").trim();const glue=new Set();NW.lastIndex=0;let m;while((m=NW.exec(s))){for(let i=m.index;i<m.index+m[0].length;i++)if(s[i]===" ")glue.add(i)}
-    const out=[];let st=0;for(let i=0;i<=s.length;i++){if(i===s.length||(s[i]===" "&&!glue.has(i))){if(i>st)out.push(`<span class="w">${escH(s.slice(st,i))}</span>`);st=i+1}}return out.join(" ")}
-  // a picture follows its text, as in the document: beneath it when both fit, on the next screen when they do not; never blown up past 1.4 times its own size
-  function figHTML(im,solo){const P=pres,mx=Math.round(Math.min(P.bh,im.h*1.4)),mn=Math.round(Math.min(P.bh*(solo?.92:.5),im.h*1.4)*.96),mw=Math.round(Math.min(P.bw,im.w*1.4));
-    return `<figure class="pimg" style="max-width:${mw}px;max-height:${mx}px;min-height:${mn}px"><img src="${escH(im.src)}" alt="" decoding="async"></figure>`}
-  function pageHTML(pg){let h="";const solo=pg.b.length===1&&pg.b[0].k==="img";
-    for(const b of pg.b){if(b.k==="img")h+=figHTML(b.img,solo);
-      else if(b.k==="h3")h+=`<h3${/[a-z]/.test(b.u[0])?"":' class="caps"'}>${wordsHTML(b.u[0])}</h3>`;
-      else if(b.k==="q")h+=`<blockquote>${wordsHTML(b.u[0])}${b.cite?` <span class="pcite">${wordsHTML(b.cite)}</span>`:""}</blockquote>`;
-      else if(b.k==="by")h+=`<p class="pby">${wordsHTML(b.u[0])}</p>`;
-      else if(b.k==="ul")h+=`<ul>${b.u.map(x=>`<li>${wordsHTML(x)}</li>`).join("")}</ul>`;
-      else h+=`<p>${b.u.map(wordsHTML).join(" ")}</p>`}
-    return h}
-  function pageKind(B,pg){B.classList.toggle("title",pg.b.every(b=>b.k==="h3"));B.classList.toggle("qp",pg.b.some(b=>b.k==="q"));B.classList.toggle("hasimg",pg.b.some(b=>b.k==="img"))}
-  // screens: as much of each slide as fits at this size; a paragraph that will not fit carries on, sentence by sentence, on the next screen
-  function presPages(){const m=PUI.meas,fits=()=>m.scrollHeight<=m.clientHeight+1,out=[],sl=pres.data.slides;
-    const wt=b=>b.u.reduce((a,x)=>a+String(x).length,0)*(b.k==="h3"?2.2:b.k==="q"?1.6:1);
-    const F=pres.fs||parseFloat(m.style.fontSize)||18,setF=z=>{m.style.fontSize=(F*z).toFixed(2)+"px"};
-    sl.forEach((s,si)=>{let pg={si,b:[]};const tryPg=q=>{pageKind(m,q);m.innerHTML=pageHTML(q);return fits()};const BL=blocksOf(s);
-      for(const z of BL.some(b=>b.k==="ul")?[1,.96,.92,.88,.84,.8]:[1,.96,.92]){if(z<1&&F*z<15)break;setF(z);if(tryPg({si,b:BL})){out.push({si,b:BL,z});setF(1);return}}setF(1);
-      BL.forEach((b0,bi)=>{let b=b0,guard=0;
-        while(b&&guard++<200){if(tryPg({si,b:[...pg.b,b]})){pg={si,b:[...pg.b,b]};b=null;break}
-          let k=0;while(k<b.u.length&&tryPg({si,b:[...pg.b,{...b,u:b.u.slice(0,k+1)}]}))k++;
-          // the slide's last text runs over: if the rest fits one screen, split it evenly rather than leave a sentence alone
-          if(k>0&&b.k!=="img"&&BL.slice(bi+1).every(x=>x.k==="img")&&tryPg({si,b:[{...b,u:b.u.slice(k),cont:true}]})){const pre=pg.b.reduce((a,x)=>a+wt(x),0);let best=k,bd=Infinity;
-            for(let k2=1;k2<=k;k2++){const a=pre+wt({k:b.k,u:b.u.slice(0,k2)}),c=wt({k:b.k,u:b.u.slice(k2)}),d=Math.abs(a-c);if(d<bd&&tryPg({si,b:[{...b,u:b.u.slice(k2),cont:true}]})){bd=d;best=k2}}k=best}
-          if(k>0){out.push({si,b:[...pg.b,{...b,u:b.u.slice(0,k)}]});pg={si,b:[]};b={...b,u:b.u.slice(k),cont:true}}
-          else if(pg.b.length){out.push(pg);pg={si,b:[]}}else{pg={si,b:[b]};b=null}}});
-      if(pg.b.length)out.push(pg)});
-    m.innerHTML="";m.className="pres-s pres-m";return out}
-  function presOpen(i,quick){const P=pres;if(!P.pages||i<0||i>=P.pages.length)return;P.sw={to:i,k:0,quick};PUI.box.classList.remove("on")}
-  // the lines of the screen now showing, top to bottom; a picture counts as a line of its own
-  function linesOf(box){const L=[];let cur=null,pt=0,pb=null;
-    for(const u of box.querySelectorAll(".w,.pimg")){if(u.classList.contains("pimg")){L.push({ws:[u],c:0,img:true});cur=null;continue}
-      const r=u.getBoundingClientRect(),blk=u.closest("h3,p,li,blockquote");
-      if(!cur||blk!==pb||Math.abs(r.top-pt)>r.height*.6){cur={ws:[],c:0,x0:r.left,x1:r.right};L.push(cur);pt=r.top}
-      cur.ws.push(u);cur.c+=u.textContent.length+1;cur.x0=Math.min(cur.x0,r.left);cur.x1=Math.max(cur.x1,r.right);pb=blk}
-    return L}
-  // a line rolls out from left to right, each word settling a moment after the one before it
-  function showLine(l,quick){if(l.img){l.ws[0].classList.add("in");return}const w=Math.max(1,l.x1-l.x0),sw=quick?.2:Math.min(1.15,.4+l.c/85);
-    for(const u of l.ws){u.style.transitionDelay=((u.getBoundingClientRect().left-l.x0)/w*sw).toFixed(3)+"s";u.classList.add("in")}
-    const li=l.ws[0].closest("li");if(li)li.classList.add("in")}
-  function presTick(dt){const P=pres;
-    if(PUI&&!PUI.bar.classList.contains("idle")){PUI.idle+=dt;if(PUI.idle>2.8&&!P.paused&&!PUI.bar.contains(document.activeElement)){PUI.bar.classList.add("idle");PUI.wrap.classList.remove("ctl")}}
-    if(P.sw){P.sw.k+=dt*(window.__presT||1);if(P.sw.k<(P.cur==null?.05:1.15))return;const i=P.sw.to,quick=P.sw.quick;P.sw=null;P.cur=i;const pg=P.pages[i],B=PUI.box;
-      B.style.fontSize=((P.fs||18)*(pg.z||1)).toFixed(2)+"px";pageKind(B,pg);B.innerHTML=pageHTML(pg);B.scrollTop=0;
-      requestAnimationFrame(()=>PUI&&PUI.box.classList.add("on"));
-      const L=linesOf(B),T=[];let tt=quick?.15:.7;for(const l of L){T.push(tt);tt+=quick?.07:l.img?2.6:Math.max(1.1,l.c/RCPS)}
-      const tl=L[L.length-1],all=L.reduce((a,l)=>a+l.c,0);
-      P.pp={k:0,L,T,n:0,quick,end:!L.length?3:quick?tt+2+all/RCPS:T[T.length-1]+(tl.img?7:Math.max(2.6,tl.c/RCPS)+2.4)};return}
-    const pp=P.pp;if(!pp)return;if(!P.paused)pp.k+=dt*(window.__presT||1);
-    while(pp.n<pp.L.length&&pp.k>=pp.T[pp.n]){showLine(pp.L[pp.n],pp.quick);pp.n++}
-    if(pp.k>=pp.end){if(P.cur<P.pages.length-1)presOpen(P.cur+1,false);else presGo("end")}}
+  const nb=s=>{s=String(s).replace(/\s+/g," ").trim();return escH(s.replace(NW,m=>m.replace(/ /g,"\u00a0")))};
+  const rd=s=>String(s).length/RCPS;
+  function cardHTML(c){const st=(tag,cls,html,r)=>`<${tag} class="st${cls?" "+cls:""}" data-r="${r.toFixed(2)}">${html}</${tag}>`;
+    if(c.k==="h"){const caps=!/[a-z]/.test(c.t);return st("h3",caps?"caps":"",nb(c.t),caps?4.4:3.6)}
+    if(c.k==="s")return st("p","",nb(c.t),1.6+rd(c.t));
+    if(c.k==="ul")return (c.lead?st("p","lead",nb(c.lead),1+rd(c.lead)):"")+`<ul>${c.items.map((x,i)=>st("li","",nb(x),.7+rd(x)+(i===c.items.length-1?2.4:0))).join("")}</ul>`;
+    if(c.k==="q")return st("blockquote","",nb(c.t),1.4+rd(c.t))+(c.cite?st("p","pcite",nb(c.cite),1.1+rd(c.cite)):"")+(c.by?st("p","pby",nb(c.by),3):"");
+    if(c.k==="img")return st("figure","",`<img src="${escH(c.img.src)}" alt="" decoding="async">`,8);return ""}
+  // the largest size, up to the column's own, at which the whole card fits the screen
+  function fitCard(c){const P=pres,m=PUI.meas,F=P.fs;if(c.k==="img")return F;m.className="pres-c pres-m k-"+c.k;m.innerHTML=cardHTML(c);let z=1;
+    for(const zz of [1,.93,.86,.8,.74,.68,.62,.56]){z=zz;if(F*zz<15&&zz<1){z=Math.max(15/F,.5);m.style.fontSize=(F*z).toFixed(2)+"px";break}m.style.fontSize=(F*zz).toFixed(2)+"px";if(m.scrollHeight<=m.clientHeight+1)break}
+    m.innerHTML="";m.style.fontSize=F.toFixed(2)+"px";return F*z}
+  function cardGo(i,quick){const P=pres;if(!P.cards||i<0||i>=P.cards.length)return;P.sw={to:i,k:0,wait:P.cur==null?.05:quick?.42:1.0};PUI.box.classList.toggle("q",!!quick);PUI.box.classList.remove("on");P.cs=null}
+  function cardShow(i,again){const P=pres,c=P.cards[i],B=PUI.box;P.cur=i;B.className="pres-c k-"+c.k;B.innerHTML=cardHTML(c);B.style.fontSize=fitCard(c).toFixed(2)+"px";bgSet(c.bg);
+    const parts=[...B.querySelectorAll(".st")],T=[];let tt=again?0:.08;for(const p of parts){T.push(tt);tt+=again?0:+p.dataset.r||0}
+    if(again){parts.forEach(p=>p.classList.add("in"));tt=3}
+    P.cs={k:0,parts,T,n:again?parts.length:0,end:P.vo?1e9:tt+.35};requestAnimationFrame(()=>{if(pres===P&&P.ph==="show"&&P.cur===i&&!P.sw)B.classList.add("on")})}
+  // the room's own pictures, dimmed behind the words and slowly drifting, change with what the words are about
+  function bgSet(src){if(!PUI||PUI.bgSrc===src)return;PUI.bgSrc=src;PUI.bg.classList.toggle("has",!!src);const L=PUI.bgl,old=L[PUI.bgi];old.classList.remove("on");if(!src)return;
+    PUI.bgi^=1;const n=L[PUI.bgi];n.classList.remove("on","kb1","kb2");n.style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;void n.offsetWidth;n.classList.add("on",(PUI.kb=!PUI.kb)?"kb1":"kb2")}
+  function preload(P){if(P.pre)return;P.pre=1;const seen=new Set();for(const sl of P.data.slides||[]){for(const s of [sl.img&&sl.img.src,...(sl.bg||[]).map(b=>b.src)])if(s&&!seen.has(s)){seen.add(s);const im=new Image();im.decoding="async";im.src=s}}}
+  // when a curator's recorded voice is supplied for a presentation (texts.json: "voice":{"src":…,"cues":[the second each card begins]}), the cards follow the voice
+  function voiceStart(P){const V=P.data&&P.data.voice;if(!V||!V.src||!V.cues||!window.Snd||!Snd.on())return;const a=Snd.voice(V.src);if(!a)return;P.vo={a,cues:V.cues};a.addEventListener("ended",()=>{if(pres===P&&P.ph==="show")P.vend=1})}
+  function voiceStop(P){if(P&&P.vo){try{window.Snd&&Snd.voiceStop(P.vo.a)}catch(e){}P.vo=null}}
+  function presTick(dt){const P=pres;ctlIdle(dt);const sp=dt*(window.__presT||1);
+    if(P.vo&&!P.sw){const tm=P.vo.a.currentTime,cu=P.vo.cues;let i=0;while(i+1<cu.length&&cu[i+1]<=tm)i++;if(P.cur!=null&&i!==P.cur&&i<P.cards.length){cardGo(i);return}if(P.vend&&P.cs&&P.cs.k>4){presGo("end");return}}
+    if(P.sw){P.sw.k+=sp;if(P.sw.k<P.sw.wait)return;const i=P.sw.to;P.sw=null;cardShow(i);return}
+    const cs=P.cs;if(!cs)return;if(!P.paused)cs.k+=sp;
+    while(cs.n<cs.parts.length&&cs.k>=cs.T[cs.n]){cs.parts[cs.n].classList.add("in");cs.n++}
+    if(cs.k>=cs.end){if(P.cur<P.cards.length-1)cardGo(P.cur+1,false);else presGo("end")}}
   // a work with a second image: a small switch under the frame changes the image in it and the details beside it
   const FALT=(()=>{if(!(o.works||[]).some(w=>w.era===key&&w.alt))return null;const d=document.createElement("div");d.className="falt";
     d.innerHTML=`<button type="button" class="fa-p" aria-label="Previous image">${SV.prev}</button><span class="fn"></span><button type="button" class="fa-n" aria-label="Next image">${SV.next}</button>`;stage.appendChild(d);
@@ -1827,7 +1959,13 @@ function mountBaked(el,o){
       LV.set(a.x,a.y-a.h/2-.3,a.z).project(TC);x=(LV.x+1)/2*CW;y=(1-LV.y)/2*CH+6}
     x=Math.round(x);y=Math.round(Math.min(CH-56,y));if(x!==FALT.x||y!==FALT.y){FALT.x=x;FALT.y=y;FALT.el.style.left=x+"px";FALT.el.style.top=y+"px"}}
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,sx:side,fromT:t,cardDue:true,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}}}
-  function unfocus(){if(!focus||focus.back)return;if(focus.art.info.pager&&focus.art.info.pager.i)showAlt(focus.art,0,true);if(history.state&&history.state.tc)try{history.back()}catch(e){}zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
+  function unfocus(){if(!focus||focus.back)return;if(lkOn()){LK.a={...lk};LK.b=L0();LK.t0=performance.now();LK.d=1.2}if(focus.art.info.pager&&focus.art.info.pager.i)showAlt(focus.art,0,true);if(history.state&&history.state.tc)try{history.back()}catch(e){}zfT=1;pxT=0;pyT=0;pxB=0;pyB=0;o.card(null);const mid=focus.p<1,back=mid?focus.fromT:Math.max(0,Math.min(tMax,-focus.to.z-2.4));focus={...focus,fromT:back,p:mid?1-focus.p:0,back:true};t=pt=tT=back;sv=0}
+  o.presPending=()=>!!(pres&&pres.lock);
+  o.look=r=>{LK.a={...lk};LK.t0=performance.now();
+    if(!r||!focus||focus.back||focus.p<1||zfT>1.001||!fz){LK.b=L0();LK.d=1.7;return}
+    const a=focus.art,f=CH/2/Math.tan(halfV()),D=fz.D,dx=((r[0]+r[2])/2-.5)*a.w,yr=a.y+(.5-(r[1]+r[3])/2)*a.h,rw=Math.max(.04,(r[2]-r[0])*a.w),rh=Math.max(.04,(r[3]-r[1])*a.h),
+      Lf=dx+a.w/2+.28,m=Math.max(1,Math.min(2.3,.5*fz.w/(rw*f/D),.5*fz.h/(rh*f/D),(fz.x+.3*fz.w-fz.Z+10)*D/(Lf*f))),D2=D/m,xt=Math.max(fz.x,fz.Z-10+Lf*f/D2);   // never so close that the frame slides in under the words: a detail far to the right is shown a little right of centre
+    LK.b={f:D-D2,l:dx-(xt-CW/2+fz.hs)*D2/f,v:yr-(CH/2-fz.vs-fz.y)*D2/f-EYE};LK.d=2.4};
   o.onBack=unfocus;o.isFocus=()=>!!(focus&&!focus.back);o.drop=()=>{if(!ready)o.startFocus=null};o.reopen=go=>{if(!alive||leaving||(pres&&pres.lock))return;if(!ready){o.startFocus=go;return}const a=arts.find(r=>r.go===go);if(!a)return;if(!focus)enter(a);else if(focus.back&&focus.art===a)focus={...focus,back:false,p:1-focus.p,cardDue:true,prep:0}};   // a Forward while it is still flying out turns the flight round; one while the room is loading opens it once loaded
   // leaving walks out through the door the visitor chose: a gentle curve that turns toward it, then straight through its opening
   function leave(h,near){if(leaving||(pres&&pres.lock))return;if(!near&&PSC.exit&&!seenP("exit")&&meta&&(meta.doors||[]).some(x=>x.go===h)&&presStart("exit",()=>leave(h,near)))return;stopAuto();if(!(h==="index"||h.startsWith("walk-"))){alive=false;o.go(h);return}
