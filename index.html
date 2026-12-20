@@ -613,10 +613,12 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .pres-c blockquote{font-weight:400;font-size:1.3em;line-height:1.3}
 .pres-c .pcite{margin-top:1.1em;font-size:.76em;color:var(--ptx2)}
 .pres-c .pby{margin-top:.3em;font-size:.84em;color:var(--ptx2)}
-.pres-c .ln{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
-.pres-c .ln>span{display:block;position:relative;transform:translateY(112%);opacity:0;transition:transform .9s cubic-bezier(.2,.7,.15,1),opacity .55s ease}
-.pres-c .ln.in>span{transform:none;opacity:1}
-.pres-c .w{white-space:nowrap}
+.pres-c .ln{display:block}
+.pres-c .ln>span{display:block;position:relative}
+.pres-c h3.ln>span{opacity:0;transform:translateY(.3em);transition:opacity 1.3s ease,transform 1.5s cubic-bezier(.2,.7,.15,1)}
+.pres-c h3.ln.in>span{transform:none;opacity:1}
+.pres-c .w{white-space:nowrap;display:inline-block;opacity:0;transform:translateY(.34em);transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.7,.15,1)}
+.pres-c .w.in{opacity:1;transform:none}
 .pres-bar{position:absolute;z-index:7;inset:0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;justify-content:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .9s ease;white-space:nowrap}
 .pres-bar button{pointer-events:none}.pres-bar.on:not(.idle) button{pointer-events:auto}.pres-bar:not(.live) .pv,.pres-bar:not(.live) .pz,.pres-bar:not(.live) .nx{pointer-events:none!important}
 .pres-bar.on{opacity:1}
@@ -1855,13 +1857,14 @@ function mountBaked(el,o){
 
   // ---- the room's presentation: on arrival, and again before the doors out. The camera turns to the left wall, a screen rolls down,
   //      the room goes dark and the camera moves in until the screen fills the window; the document's words then come one sentence at a time ----
-  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2,ROLL=5,PFIELD="#6f7174",PGLOW=.3,THEATRE=1;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2.6,ROLL=5,PFIELD="#6f7174",PGLOW=.3,THEATRE=.55;
   // an even roll: a short soft start, a steady speed, a short soft stop
   const even=x=>{const a=.14;x=cl(x);return x<a?x*x/(2*a*(1-a)):x>1-a?1-(1-x)*(1-x)/(2*a*(1-a)):(x-a/2)/(1-a)};
   const lerpP=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e});
+  const sitP=(a,b,k)=>{const e=sine(k),f=sine(Math.max(0,Math.min(1,(k-.35)/.65)));return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e}};
   // the screen takes the shape of the visitor's window, so that from the reading place it fills the window edge to edge
-  function shape(){const a=CW/Math.max(1,CH),tall=a<.9;if(tall){const vh=3.2,vw=Math.max(1.25,vh*a);return{tall,vw,vh,cy:2.0,key:"t"+vw.toFixed(2)}}
-    const vh=1.9,vw=Math.min(3.9,Math.max(2.3,vh*a));return{tall,vw,vh,cy:1.95,key:"w"+vw.toFixed(2)}}
+  function shape(){const a=CW/Math.max(1,CH),tall=a<.9;if(tall){const vw=Math.max(1.25,3.2*a),vh=Math.min(3,vw/(a*1.22));return{tall,vw,vh,cy:.35+vh/2,key:"t"+vw.toFixed(2)+vh.toFixed(2)}}
+    const vh=1.9,vw=Math.min(3.9,Math.max(2.3,vh*a));return{tall,vw,vh,cy:1.6,key:"w"+vw.toFixed(2)}}
   function buildScreen(sc){const S=shape(),H=(meta&&meta.H)||4.2,bd=.04,fw=S.vw+2*bd,top=H-.17,drop=Math.max(.06,top-(S.cy+S.vh/2)),FL=drop+S.vh+bd;
     if(sc.g){scene.remove(sc.g);sc.g.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const x of [].concat(m.material||[])){const i=roomMats.indexOf(x);if(i>=0)roomMats.splice(i,1);if(x.map)x.map.dispose();x.dispose()}})}
     const g=new THREE.Group();g.position.set(sc.x,0,-sc.t);g.rotation.y=-sc.side*Math.PI/2;
@@ -1881,9 +1884,12 @@ function mountBaked(el,o){
   function setDrop(sc,u){if(sc.u===u)return;sc.u=u;const len=Math.max(.0005,u*sc.FL);sc.fab.visible=u>.0005;sc.fab.scale.y=len;sc.bar.position.set(0,sc.top-len-.018,.115);const lit=cl((len-sc.drop)/(sc.FL-sc.drop));if(sc.halo){const gl=window.__presGlow??PGLOW;sc.halo.material.opacity=.16*gl*lit;sc.halo.visible=lit>0;sc.pool.material.opacity=.1*gl*lit;sc.pool.visible=lit>0}poke()}
   // where the camera stands: the whole screen and its case in view (wide), or so close that the screen is all there is (read)
   function poseFor(sc,mode){const S=sc.S||shape(),H=(meta&&meta.H)||4.2,tv=Math.tan(halfV()),th=tv*camera.aspect;let D,cy;
-    if(mode==="read"){D=Math.min(W-.45,Math.min(S.vh/(2*tv),S.vw/(2*th))*.985);return{x:sc.x-sc.side*D,y:S.cy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
+    // seated: lower than standing, eyes level (so the screen stays a true rectangle and the type upright), the screen filling the upper part of the view
+    if(mode==="read"){const short=!S.tall&&CH<520,wf=S.tall?.92:short?.9:.78,hf=S.tall?.74:short?.9:.72;
+      D=Math.min(W-.45,Math.max(S.vw/(2*th*wf),S.vh/(2*tv*hf)));const fh=S.vh/(2*tv*D),dy=Math.max(0,Math.min(.4,(.965-fh)*D*tv));
+      return{x:sc.x-sc.side*D,y:S.cy-dy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
     const lo=S.cy-S.vh/2-.25,span=H+.05-lo;D=Math.min(W-.45,Math.max(span/(.8*2*tv),(S.vw+.5)/(.84*2*th)));cy=lo+span/2;
-    return{x:sc.x-sc.side*D,y:cy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
+    return{x:sc.x-sc.side*D,y:EYE,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:Math.atan((cy-EYE)/D)}}
   const SV={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>'};
   // the controls stay out of the way, and return at a touch of the mouse, a tap or a key
@@ -1905,7 +1911,7 @@ function mountBaked(el,o){
     if(ph==="hold"){ensureUI();stage.classList.add("presenting");P.cam={x:side,y:EYE,z:-t,yaw:0,pitch:0};PUI.bar.classList.add("on");ctlShow();preload(P)}
     else if(ph==="turn"){ensureUI();stage.classList.add("presenting");PUI.bar.classList.add("on");ctlShow();preload(P);o.hint("");o.label&&o.label(null);
       P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");P.dur=TURN;P.dk=null;P.ik=null}
-    else if(ph==="lower"){dimT=1;window.Snd&&Snd.motor(true)}
+    else if(ph==="lower"){dimT=THEATRE;window.Snd&&Snd.motor(true)}
     else if(ph==="in"){window.Snd&&Snd.motor(false);dimT=THEATRE}
     else if(ph==="show"){P.cam=P.read;presLayout();P.cur=null;P.cs=null;P.sw=null;PUI.wrap.classList.add("show");PUI.bar.classList.add("live");ctlShow();voiceStart(P);slideGo(0);
       document.fonts&&document.fonts.ready.then(()=>{if(pres===P&&P.ph==="show"&&P.fsig!==fontSig()){P.fsig=fontSig();presLayout();if(P.cur!=null&&!P.sw)slideShow(P.cur,true)}})}
@@ -1920,9 +1926,9 @@ function mountBaked(el,o){
     const sp=dt*(window.__presT||1);P.k+=sp;if(P.ph!=="end"&&P.ph!=="show")ctlIdle(dt);
     if(P.ph==="hold"){if(P.k>=.3)presGo("turn")}
     // the screen starts down as the turn settles, and the camera starts in as the screen reaches its foot
-    else if(P.ph==="turn"){P.cam=lerpP(P.from,P.wide,sine(cl(P.k/P.dur)));if(P.k>=P.dur*.6){if(P.dk==null){P.dk=0;dimT=1;window.Snd&&Snd.motor(true)}else P.dk+=sp;setDrop(sc,even(P.dk/DROP))}if(P.k>=P.dur){const dk=P.dk||0;presGo("lower");P.k=dk}}
-    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP*.78){P.ik=P.ik==null?0:P.ik+sp;P.cam=lerpP(P.wide,P.read,sine(cl(P.ik/PIN)))}if(P.k>=DROP){setDrop(sc,1);const ik=P.ik||0;presGo("in");P.k=ik}}
-    else if(P.ph==="in"){P.cam=lerpP(P.wide,P.read,sine(cl(P.k/PIN)));if(P.k>=PIN+.15)presGo("show")}
+    else if(P.ph==="turn"){P.cam=lerpP(P.from,P.wide,sine(cl(P.k/P.dur)));if(P.k>=P.dur*.6){if(P.dk==null){P.dk=0;dimT=THEATRE;window.Snd&&Snd.motor(true)}else P.dk+=sp;setDrop(sc,even(P.dk/DROP))}if(P.k>=P.dur){const dk=P.dk||0;presGo("lower");P.k=dk}}
+    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP*.78){P.ik=P.ik==null?0:P.ik+sp;P.cam=sitP(P.wide,P.read,cl(P.ik/PIN))}if(P.k>=DROP){setDrop(sc,1);const ik=P.ik||0;presGo("in");P.k=ik}}
+    else if(P.ph==="in"){P.cam=sitP(P.wide,P.read,cl(P.k/PIN));if(P.k>=PIN+.15)presGo("show")}
     else if(P.ph==="show")presTick(dt);
     else if(P.ph==="end"){const k=P.k;
       if(k>=P.pb&&P.pd){const e=sine(cl((k-P.pb)/P.pd));P.cam=lerpP(P.from,P.wide,e);if(e>0&&dimT>1)dimT=1}
@@ -1938,21 +1944,27 @@ function mountBaked(el,o){
     PUI.pz.innerHTML=P.paused?SV.play:SV.pause;PUI.pz.setAttribute("aria-label",P.paused?"Play":"Pause");PUI.bar.classList.toggle("paused",P.paused);ctlShow()}
   function presNav(d){const P=pres;if(!P||P.ph!=="show"||!P.sl)return;ctlShow();if(P.sw){P.sw.k=Math.max(P.sw.k,P.sw.wait);return}const cs=P.cs;
     if(P.vo){const cu=P.vo.cues,i=Math.max(0,Math.min(cu.length-1,(P.cur||0)+d));if(d>0&&(P.cur||0)>=P.sl.length-1){presGo("end");return}P.vo.a.currentTime=cu[i]+.01;return}
-    if(d>0){if(cs&&cs.n<cs.parts.length){for(let j=cs.n;j<cs.parts.length;j++)cs.parts[j].classList.add("in");cs.n=cs.parts.length;cs.tgt=cs.max;cs.end=Math.max(cs.k+2.6,Math.min(cs.end,cs.k+5));return}
+    if(d>0){if(cs&&cs.n<cs.parts.length){for(const q of PUI.box.querySelectorAll(".st,.w"))q.classList.add("in");cs.n=cs.parts.length;cs.tgt=cs.max;cs.end=Math.max(cs.k+2.6,Math.min(cs.end,cs.k+5));return}
       if(P.cur<P.sl.length-1)slideGo(P.cur+1);else presGo("end")}
     else if(P.cur>0)slideGo(P.cur-1)}
   // the screen as it falls on the visitor's window from the reading place (the whole window, once the screen fills it)
   function presRect(){const P=pres,sc=PSC[P.id],S=sc.S,R=P.read;TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.updateProjectionMatrix();TC.rotation.order="YXZ";
     TC.position.set(R.x,R.y,R.z);TC.rotation.set(R.pitch,R.yaw,0);TC.updateMatrixWorld(true);sc.g.updateMatrixWorld(true);
-    const P4=[[-S.vw/2,S.cy+S.vh/2],[S.vw/2,S.cy+S.vh/2],[-S.vw/2,S.cy-S.vh/2],[S.vw/2,S.cy-S.vh/2]].map(([x,y])=>{LV.set(x,y,.116).applyMatrix4(sc.g.matrixWorld).project(TC);return[(LV.x+1)/2*CW,(1-LV.y)/2*CH]});
-    const l=Math.max(0,P4[0][0],P4[2][0]),r=Math.min(CW,P4[1][0],P4[3][0]),tp=Math.max(0,P4[0][1],P4[1][1]),b=Math.min(CH,P4[2][1],P4[3][1]);return{l,t:tp,w:r-l,h:b-tp}}
+    const hw=S.vw/2+.04,bt=S.cy-S.vh/2-.04,P4=[[-hw,S.cy+S.vh/2],[hw,S.cy+S.vh/2],[-hw,bt],[hw,bt]].map(([x,y])=>{LV.set(x,y,.116).applyMatrix4(sc.g.matrixWorld).project(TC);return[(LV.x+1)/2*CW,(1-LV.y)/2*CH]});
+    const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),w=Math.max(40,Math.round((d(P4[0],P4[1])+d(P4[2],P4[3]))/2)),h=Math.round(w*(S.vh+.04)/(S.vw+.08));
+    // the plane's homography: the field laid out at w x h, then carried onto the four corners of the screen
+    const [x0,y0]=P4[0],[x1,y1]=P4[1],[x2,y2]=P4[3],[x3,y3]=P4[2],dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+    let g=0,hh=0;if(Math.abs(dx3)>1e-6||Math.abs(dy3)>1e-6){const det=dx1*dy2-dx2*dy1;g=(dx3*dy2-dx2*dy3)/det;hh=(dx1*dy3-dx3*dy1)/det}
+    const A=(x1-x0+g*x1)/w,B=(x3-x0+hh*x3)/h,D=(y1-y0+g*y1)/w,E=(y3-y0+hh*y3)/h,G=g/w,Hh=hh/h;
+    const M=[A,D,0,G,B,E,0,Hh,0,0,1,0,x0,y0,0,1],map=(x,y)=>{const q=G*x+Hh*y+1;return[(A*x+B*y+x0)/q,(D*x+E*y+y0)/q]};
+    return{l:0,t:0,w,h,M,map,q:P4}}
   // the field over the screen; the picture beside the words (above them on a tall window); the type sized to the screen
   function presLayout(){const P=pres,u=PUI,R=presRect(),tall=R.w/Math.max(1,R.h)<.9;let pw,ph,px,bx,by,bw,bh,fs;
-    Object.assign(u.f.style,{left:Math.round(R.l)+"px",top:Math.round(R.t)+"px",width:Math.round(R.w)+"px",height:Math.round(R.h)+"px"});
+    Object.assign(u.f.style,{left:"0px",top:"0px",width:R.w+"px",height:R.h+"px",transformOrigin:"0 0",transform:`matrix3d(${R.M.map(v=>+v.toFixed(9)).join(",")})`});
     if(tall){pw=R.w;ph=Math.round(R.h*.36);px=0;bx=Math.round(R.w*.07);bw=R.w-2*bx;by=ph+Math.round(R.h*.045);bh=R.h-by-Math.round(R.h*.13);fs=Math.max(15,Math.min(24,bw/15.5))}
-    else{pw=Math.round(R.w*.45);ph=R.h;px=R.w-pw;bx=Math.round(R.w*.07);by=Math.round(R.h*.13);bw=px-bx-Math.round(R.w*.045);bh=R.h-by-Math.round(R.h*.11);fs=Math.max(15,R.h<520?Math.min(R.h*.047,bw/17):Math.min(44,R.h*.042,bw/18.4))}
-    {const nb=u.bar.querySelector(".nx"),wr=u.wrap.getBoundingClientRect();u.bar.style.paddingRight=tall?"":Math.max(0,Math.round(wr.width-2*(R.l+bx+bw/2)))+"px";
-     if(nb){const bt=nb.getBoundingClientRect().top-wr.top-R.t;if(bt>by+60)bh=Math.min(bh,bt-Math.round(fs*.9)-by)}}
+    else{pw=Math.round(R.w*.45);ph=R.h;px=R.w-pw;bx=Math.round(R.w*.07);by=Math.round(R.h*.13);bw=px-bx-Math.round(R.w*.045);bh=R.h-by-Math.round(R.h*.11);fs=Math.max(15,R.h<520?Math.min(R.h*.05,bw/17):Math.min(44,R.h*.042,bw/18.4))}
+    {const nb=u.bar.querySelector(".nx"),wr=u.wrap.getBoundingClientRect(),c=R.map(bx+bw/2,by+bh);u.bar.style.paddingRight=tall?"":Math.max(0,Math.round(wr.width-2*c[0]))+"px";
+     if(nb){const bt=nb.getBoundingClientRect().top-wr.top-Math.round(fs*1.1),sy=Math.max(.2,(R.q[2][1]-R.q[0][1])/R.h);if(c[1]>bt)bh=Math.max(fs*5,bh-Math.ceil((c[1]-bt)/sy))}}
     Object.assign(u.pic.style,{left:Math.round(px)+"px",top:"0px",width:Math.round(pw)+"px",height:Math.round(ph)+"px"});
     Object.assign(u.box.style,{left:bx+"px",top:by+"px",width:Math.round(bw)+"px",height:Math.round(bh)+"px",fontSize:fs.toFixed(2)+"px"});u.box.classList.toggle("tall",tall);
     P.qw=Math.round(pw);P.qh=Math.round(ph);P.fw=R.w;P.fh=R.h;P.fs=fs;P.tall=tall;P.fsig=fontSig();P.sl=P.data.slides||[];if(!u.gr)grainInit()}
@@ -1963,7 +1975,7 @@ function mountBaked(el,o){
   // a date, a verse or a figure and its unit never part across two lines
   const NW=/\b\d{1,4}(?:[–-]\d{1,4})?\s(?:CE|BCE)\b|\b\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?|\b[1-3]\s[A-Z][a-z]+|\bc\.\s\d|\b\d{3,4}[–-]\d{2,4}\b/g;
   const nb=s=>{s=String(s).replace(/\s+/g," ").trim();return escH(s.replace(NW,m=>m.replace(/ /g,"\u00a0")))};
-  const FD=1.2,LPS=48;   // the pictures' dissolve (seconds); the pace of the lines (characters a second)
+  const FD=1.2,LPS=30;   // the pictures' dissolve (seconds); the pace of the words (characters a second)
   const words=t=>nb(t).split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");
   function slideHTML(sl){let h="",b="";
     if(sl.head){const caps=!/[a-z]/.test(sl.head);h=`<h3 class="st ln${caps?" caps":""}"><span>${nb(sl.head)}</span></h3>`}
@@ -1974,7 +1986,7 @@ function mountBaked(el,o){
     return h+(b?`<div class="pres-s"><div class="pres-r">${b}</div></div>`:"")}
   // the lines as the browser set them, each made one piece that rises on its own; the words and their order are untouched
   function lineify(B){for(const el of B.querySelectorAll(".pres-r p,.pres-r li,.pres-r blockquote")){const L=[];let sep="",cur=null;
-      for(const n of [...el.childNodes]){if(n.nodeType===3){sep+=n.textContent;continue}if(n.classList&&n.classList.contains("w")){const y=n.offsetTop;if(cur&&Math.abs(y-cur.y)<3)cur.h+=sep+n.innerHTML;else{cur={y,h:n.innerHTML};L.push(cur)}sep=""}}
+      for(const n of [...el.childNodes]){if(n.nodeType===3){sep+=n.textContent;continue}if(n.classList&&n.classList.contains("w")){const y=n.offsetTop;if(cur&&Math.abs(y-cur.y)<3)cur.h+=sep+n.outerHTML;else{cur={y,h:n.outerHTML};L.push(cur)}sep=""}}
       if(L.length)el.innerHTML=L.map(l=>`<span class="st ln"><span>${l.h}</span></span>`).join("")}}
   const fontsOk=()=>{try{return document.fonts.check('500 20px "Baskervville"')}catch(e){return true}};
   function slideGo(i){const P=pres;if(!P.sl||i<0||i>=P.sl.length)return;P.sw={to:i,k:0,wait:P.cur==null?.05:.5};PUI.box.classList.remove("on")}
@@ -1982,9 +1994,10 @@ function mountBaked(el,o){
   function slideShow(i,again){const P=pres,u=PUI,sl=P.sl[i],B=u.box;P.cur=i;
     const whole=!!(sl.img&&sl.img.src&&!(sl.paras||[]).length&&!sl.head&&!sl.quote&&!(sl.list||[]).length);
     B.innerHTML=whole?"":slideHTML(sl);lineify(B);
-    const parts=[...B.querySelectorAll(".st")],T=[];let tt=again?0:.35,blk=null;
-    for(const p of parts){T.push(tt);if(again)continue;if(p.tagName==="H3"){tt+=1.15;continue}const pb=p.parentElement;if(blk&&pb!==blk)tt+=.3;blk=pb;tt+=.25+p.textContent.length/LPS}
-    if(again)parts.forEach(p=>p.classList.add("in"));
+    const parts=[],T=[];let tt=again?0:.35,blk=null;
+    for(const p of B.querySelectorAll(".st")){if(p.tagName==="H3"){parts.push(p);T.push(tt);tt+=1.2;continue}const pb=p.parentElement;if(blk&&pb!==blk)tt+=.4;blk=pb;
+      for(const w of p.querySelectorAll(".w")){parts.push(w);T.push(tt);const x=w.textContent;tt+=(x.length+1)/LPS;if(/[.!?…:]["”’)]*$/.test(x))tt+=.32;else if(/[,;]["”’)]*$/.test(x))tt+=.1}}
+    if(again)for(const q of B.querySelectorAll(".st,.w"))q.classList.add("in");
     const S=B.querySelector(".pres-s"),Rr=S&&S.firstChild,end=P.vo?1e9:whole?7:tt+(again?3:2.8);
     P.cs={k:0,parts,T,n:again?parts.length:0,end,S,Rr,off:0,tgt:0,max:S?Math.max(0,Rr.offsetHeight-S.clientHeight+2):0,whole};
     if(again&&S){P.cs.off=P.cs.tgt=P.cs.max;Rr.style.transform=`translate3d(0,${-P.cs.max}px,0)`;S.classList.toggle("sc",P.cs.max>2)}
@@ -2018,7 +2031,8 @@ function mountBaked(el,o){
     if(P.vo&&!P.sw){const tm=P.vo.a.currentTime,cu=P.vo.cues;let i=0;while(i+1<cu.length&&cu[i+1]<=tm)i++;if(P.cur!=null&&i!==P.cur&&i<P.sl.length){slideGo(i);return}if(P.vend&&P.cs&&P.cs.k>4){presGo("end");return}}
     if(P.sw){P.sw.k+=sp;if(P.cs&&!P.paused){P.cs.k+=sp;picTick(sp)}if(P.sw.k<P.sw.wait||(!fontsOk()&&P.sw.k<1.6))return;const i=P.sw.to;P.sw=null;slideShow(i);picTick(0);return}
     const cs=P.cs;if(!cs)return;if(!P.paused)cs.k+=sp;
-    while(cs.n<cs.parts.length&&cs.k>=cs.T[cs.n]){const q=cs.parts[cs.n];q.classList.add("in");if(cs.S&&q.tagName!=="H3")cs.tgt=Math.min(cs.max,Math.max(cs.tgt,q.offsetTop+q.offsetHeight-cs.S.clientHeight+2));cs.n++}
+    while(cs.n<cs.parts.length&&cs.k>=cs.T[cs.n]){const q=cs.parts[cs.n];q.classList.add("in");const ln=q.tagName==="H3"?null:q.closest(".ln");
+      if(ln&&!ln.classList.contains("in")){ln.classList.add("in");if(cs.S)cs.tgt=Math.min(cs.max,Math.max(cs.tgt,ln.offsetTop+ln.offsetHeight-cs.S.clientHeight+2))}cs.n++}
     if(cs.S){const d=cs.tgt-cs.off;if(Math.abs(d)>.3){cs.off+=d*(1-Math.exp(-sp*3.2));if(Math.abs(cs.tgt-cs.off)<.3)cs.off=cs.tgt;cs.Rr.style.transform=`translate3d(0,${(-cs.off).toFixed(1)}px,0)`;cs.S.classList.toggle("sc",cs.off>2)}}
     picTick(P.paused?0:sp);
     if(cs.k>=cs.end){if(P.cur<P.sl.length-1)slideGo(P.cur+1);else presGo("end")}}
