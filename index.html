@@ -1754,12 +1754,11 @@ function mountBaked(el,o){
     {const f=baseFov/zf;if(Math.abs(camera.fov-f)>.005){camera.fov=f;camera.updateProjectionMatrix()}}stage&&stage.classList.toggle("zoomed",zf>1.06);
     if(window.Room)Room.moved(Math.abs(t-pt),dt);pt=t;
     if(rolling){rolling.k+=dt;const rr=rolling;setDrop(rr.sc,rr.u0*(1-even(cl(rr.k/rr.rd))));if(rr.k>=rr.rd){setDrop(rr.sc,0);rolling=null;if(!pres)window.Snd&&Snd.motor(false)}}
-    if(leaving&&leaving.quick){const nw=performance.now();if(!leaving.t0)leaving.t0=nw;leaving.u=Math.min(1,(nw-leaving.t0)/350);o.fade(leaving.u*leaving.u*(3-2*leaving.u));if(leaving.u>=1){alive=false;if(rolling){rolling=null;window.Snd&&Snd.motor(false)}o.go(leaving.go);return}}
-    else if(leaving&&leaving.B){const lv=leaving,c=lv.cum;lv.u=Math.min(1,lv.u+dt/lv.dur);const e=.5-.5*Math.cos(Math.PI*lv.u),want=e*lv.len;let i=1;while(i<48&&c[i]<want)i++;
+    if(leaving&&leaving.B){const lv=leaving,c=lv.cum;lv.u=Math.min(1,lv.u+dt/lv.dur);const e=.5-.5*Math.cos(Math.PI*lv.u),want=e*lv.len;let i=1;while(i<48&&c[i]<want)i++;
       const s=Math.min(1,(i-1+Math.min(1,(want-c[i-1])/Math.max(1e-6,c[i]-c[i-1])))/48),p=lv.B(s),qa=lv.B(Math.min(1,s+.01)),qb=lv.B(Math.max(0,s-.01)),hd=Math.atan2(qb[0]-qa[0],qb[1]-qa[1]),w=Math.min(1,lv.u/.7);
       lv.x=p[0];lv.z=p[1];yaw=yawT=lv.y0+(hd-lv.y0)*w*w*(3-2*w);t=tT=-p[1];
-      {const x=Math.min(1,Math.max(0,1-(lv.len*(1-e)-.1)/lv.fl));o.fade(x*x*(3-2*x))}if(lv.u>=1){alive=false;o.go(lv.go);return}}
-    else if(leaving){t+=Math.max(2.2,(leaving.to-t)*2.5)*dt;tT=t;o.fade(Math.min(1,Math.max(0,(t-leaving.from)/(leaving.to-leaving.from))));if(t>=leaving.to-.05){alive=false;o.go(leaving.go);return}}
+      {const x=Math.min(1,Math.max(0,1-(lv.len*(1-e)-.1)/lv.fl));o.fade(x*x*(3-2*x))}if(lv.u>=1){alive=false;if(rolling){rolling=null;window.Snd&&Snd.motor(false)}o.go(lv.go);return}}
+    else if(leaving){t+=Math.max(2.2,(leaving.to-t)*2.5)*dt;tT=t;o.fade(Math.min(1,Math.max(0,(t-leaving.from)/(leaving.to-leaving.from))));if(t>=leaving.to-.05){alive=false;if(rolling){rolling=null;window.Snd&&Snd.motor(false)}o.go(leaving.go);return}}
     else if(pres&&pres.lock){presStep(dt)}
     else if(focus){tT=t}
     else{if(!pres&&PSC.exit&&ready&&shown&&t>=PSC.exit.t-1.4&&!seenP("exit"))presStart("exit");
@@ -2108,7 +2107,6 @@ function mountBaked(el,o){
   // leaving walks out through the door the visitor chose: a gentle curve that turns toward it, then straight through its opening
   function leave(h,near){if(leaving||(pres&&pres.lock))return;prefetchRoom(h);if(!near&&PSC.exit&&!seenP("exit")&&meta&&(meta.doors||[]).some(x=>x.go===h)&&presStart("exit",()=>leave(h,near)))return;stopAuto();if(!(h==="index"||h.startsWith("walk-"))){alive=false;o.go(h);return}
     if(focus){if(history.state&&history.state.tc)try{history.back()}catch(e){}o.card(null);focus=null;lift=slide=push=0;zfT=1}o.hint("");atEnd=false;
-    leaving={go:h,quick:1,u:0};return;
     const d=meta&&(meta.doors||[]).find(x=>x.go===h),P=camera.position,x0=P.x,z0=P.z,y0=camera.rotation.y;
     if(!d){leaving={go:h,from:t,to:near?t+1.8:L+.6};return}
     const dx=d.center[0],dz=d.center[2],far=z0-dz;let pts;
