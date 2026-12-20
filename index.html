@@ -627,11 +627,11 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .pres-bar button:hover,.pres-bar button:focus-visible{border-color:rgba(255,255,255,.7);color:#fff;outline:none}
 .pres-bar button svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.8;fill:none}
 .pres-bar .pz svg path[d^="M8.5"]{fill:currentColor;stroke:none}
-.pres-bar .pl{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px))}
+.pres-bar button.pl{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));height:26px;min-width:0;padding:0 11px;font-size:9px;letter-spacing:.14em;opacity:.78}
 .pres-bar:not(.live) .pv,.pres-bar:not(.live) .pz,.pres-bar:not(.live) .nx{visibility:hidden;opacity:0}
 .pres-bar .pv,.pres-bar .pz,.pres-bar .nx{transition:opacity .8s ease}
 .pres::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(rgba(8,9,10,0),rgba(8,9,10,.88));opacity:0;transition:opacity 1.2s ease;pointer-events:none}
-@media (max-width:520px){.pres-bar{gap:4px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}.pres-bar button{padding:0 12px;height:44px;min-width:44px}.pres-bar .pl{top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}.pres::after{height:0}.stage.presenting .pres.ctl::after{opacity:1}}
+@media (max-width:520px){.pres-bar{gap:4px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}.pres-bar button{padding:0 12px;height:44px;min-width:44px}.pres-bar button.pl{height:30px;min-width:0;padding:0 12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px))}.pres::after{height:0}.stage.presenting .pres.ctl::after{opacity:1}}
 .stage.walk.presenting .wkhint,.stage.walk.presenting .wlabel{opacity:0!important}
 /* works with a second image: a quiet pager under the frame */
 .falt{position:absolute;z-index:5;display:flex;align-items:center;gap:4px;transform:translate(-50%,0);opacity:0;pointer-events:none;transition:opacity .6s ease}
@@ -1654,7 +1654,7 @@ function mountBaked(el,o){
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
   const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const hitMat=keep(new THREE.MeshBasicMaterial({visible:false}));
-  const roomMats=[],artMat={};let pres=null,dim=0,dimT=0;
+  const roomMats=[],artMat={};let pres=null,dim=0,dimT=0,rolling=null;
   // what the close-up shows for a work; a work with a second image (alt) carries that image's own details too
   const infoOf=(w,base)=>{const b=base||w,a2=b.alt&&(o.works||[]).find(x=>x.id===b.alt);
     return{kicker:"",title:w.title,artist:(w.details||[]).some(r=>r[0]==="Artist")?"":(w.artist||""),date:w.date||"",credit:w.credit||"",desc:w.desc||"",href:"#"+w.id,key:b.id,
@@ -1753,7 +1753,9 @@ function mountBaked(el,o){
     if(!focus||focus.back){zfT=1;pxT=0;pyT=0;pxB=0;pyB=0}const ek=Math.min(1,dt*7);zf+=(zfT-zf)*ek;px+=(pxT-px)*ek;py+=(pyT-py)*ek;
     {const f=baseFov/zf;if(Math.abs(camera.fov-f)>.005){camera.fov=f;camera.updateProjectionMatrix()}}stage&&stage.classList.toggle("zoomed",zf>1.06);
     if(window.Room)Room.moved(Math.abs(t-pt),dt);pt=t;
-    if(leaving&&leaving.B){const lv=leaving,c=lv.cum;lv.u=Math.min(1,lv.u+dt/lv.dur);const e=.5-.5*Math.cos(Math.PI*lv.u),want=e*lv.len;let i=1;while(i<48&&c[i]<want)i++;
+    if(rolling){rolling.k+=dt;const rr=rolling;setDrop(rr.sc,rr.u0*(1-even(cl(rr.k/rr.rd))));if(rr.k>=rr.rd){setDrop(rr.sc,0);rolling=null;if(!pres)window.Snd&&Snd.motor(false)}}
+    if(leaving&&leaving.quick){const nw=performance.now();if(!leaving.t0)leaving.t0=nw;leaving.u=Math.min(1,(nw-leaving.t0)/420);o.fade(leaving.u*leaving.u*(3-2*leaving.u));if(leaving.u>=1){alive=false;if(rolling){rolling=null;window.Snd&&Snd.motor(false)}o.go(leaving.go);return}}
+    else if(leaving&&leaving.B){const lv=leaving,c=lv.cum;lv.u=Math.min(1,lv.u+dt/lv.dur);const e=.5-.5*Math.cos(Math.PI*lv.u),want=e*lv.len;let i=1;while(i<48&&c[i]<want)i++;
       const s=Math.min(1,(i-1+Math.min(1,(want-c[i-1])/Math.max(1e-6,c[i]-c[i-1])))/48),p=lv.B(s),qa=lv.B(Math.min(1,s+.01)),qb=lv.B(Math.max(0,s-.01)),hd=Math.atan2(qb[0]-qa[0],qb[1]-qa[1]),w=Math.min(1,lv.u/.7);
       lv.x=p[0];lv.z=p[1];yaw=yawT=lv.y0+(hd-lv.y0)*w*w*(3-2*w);t=tT=-p[1];
       {const x=Math.min(1,Math.max(0,1-(lv.len*(1-e)-.1)/lv.fl));o.fade(x*x*(3-2*x))}if(lv.u>=1){alive=false;o.go(lv.go);return}}
@@ -1797,7 +1799,7 @@ function mountBaked(el,o){
     else if(leaving&&leaving.B){camera.position.set(leaving.x,EYE,leaving.z);camera.rotation.set(0,yaw,0)}
     else if(pres&&pres.lock&&pres.cam){const c=pres.cam;camera.position.set(c.x,c.y,c.z);camera.rotation.set(c.pitch,c.yaw,0);yaw=yawT=c.yaw;t=tT=-c.z;side=c.x}
     else{camera.position.set(side,EYE,-t);camera.rotation.set(0,yaw,0)}
-    if(!focus)shiftView(0);
+    if(!focus)shiftView(pres&&pres.lock&&pres.cam&&pres.cam.sh?-pres.cam.sh*CH/2:0);
     if(FALT){const on=!!(focus&&!focus.back&&focus.p>=1&&focus.art.info.pager&&fcm.on&&zfT<=1.001);if(on!==FALT.on){FALT.on=on;FALT.el.classList.toggle("on",on)}}
     {const tall=CW<CH,k=tall?Math.min(1,Math.max(0,(Math.abs(yaw)-.55)/.55)):0,sT=focus||(pres&&pres.lock)?side:Math.sign(yaw)*k*1.9;side+=(sT-side)*Math.min(1,dt*3)}
     // the room dims for the screen, and comes back up after
@@ -1862,13 +1864,17 @@ function mountBaked(el,o){
 
   // ---- the room's presentation: on arrival, and again before the doors out. The camera turns to the left wall, a screen rolls down,
   //      the room goes dark and the camera moves in until the screen fills the window; the document's words then come one sentence at a time ----
-  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2.4,ROLL=5,PFIELD="#6f7174",PGLOW=.3,THEATRE=.55;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2.6,ROLL=5,SEAT=1.15,PFIELD="#6f7174",PGLOW=.3,THEATRE=.55;
   // an even roll: a short soft start, a steady speed, a short soft stop
   const even=x=>{const a=.14;x=cl(x);return x<a?x*x/(2*a*(1-a)):x>1-a?1-(1-x)*(1-x)/(2*a*(1-a)):(x-a/2)/(1-a)};
-  const lerpP=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e});
+  const lerpP=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e,sh:(a.sh||0)+((b.sh||0)-(a.sh||0))*e});
+  const CR=(x,l,h)=>Math.max(0,Math.min(1,(x-l)/(h-l)));
+  // standing up out of the seat: the body rises first, then you turn back to the room
+  const standP=(a,b,k)=>{const up=sine(CR(k,0,.5)),mv=sine(CR(k,.15,1));return{x:a.x+(b.x-a.x)*mv,y:a.y+(b.y-a.y)*up,z:a.z+(b.z-a.z)*mv,yaw:a.yaw+(b.yaw-a.yaw)*mv,pitch:a.pitch+(b.pitch-a.pitch)*mv-.06*Math.sin(Math.PI*CR(k,0,.45)),sh:(a.sh||0)*(1-up)}};
   // taking a seat, as the eyes go: a lean forward and a glance down, the drop, a soft settle into the seat, then sitting back and looking up at the screen
-  const sitP=(a,b,k,sd)=>{const e=sine(k),fy=sine(Math.max(0,Math.min(1,(k-.1)/.8))),st=Math.sin(Math.PI*Math.max(0,Math.min(1,(k-.62)/.38))),ln=Math.sin(Math.PI*Math.min(1,k*1.15));
-    return{x:a.x+(b.x-a.x)*e+(sd||0)*.13*ln,y:a.y+(b.y-a.y)*(fy+.08*st),z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e-.075*ln*ln}};
+  // sitting down: eyes drop to the seat, the body lowers half a metre, the cushion gives a little, then the eyes come back up to the screen
+  const sitP=(a,b,k,sd)=>{const e=sine(k),fy=sine(CR(k,.1,.66)),st=Math.sin(Math.PI*CR(k,.6,.9)),ln=Math.sin(Math.PI*CR(k,0,.72)),dn=Math.sin(Math.PI*CR(k,.02,.66)),lf=sine(CR(k,.48,1));
+    return{x:a.x+(b.x-a.x)*e+(sd||0)*.14*ln,y:a.y+(b.y-a.y)*fy-.04*st,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e-.2*dn,sh:(b.sh||0)*lf}};
   // the screen takes the shape of the visitor's window, so that from the reading place it fills the window edge to edge
   function shape(){const a=CW/Math.max(1,CH),tall=a<.9;if(tall){const vw=Math.max(1.25,3.2*a),vh=Math.min(3,vw/(a*1.22));return{tall,vw,vh,cy:.35+vh/2,key:"t"+vw.toFixed(2)+vh.toFixed(2)}}
     const vh=1.9,vw=Math.min(3.9,Math.max(2.3,vh*a));return{tall,vw,vh,cy:1.6,key:"w"+vw.toFixed(2)}}
@@ -1894,7 +1900,7 @@ function mountBaked(el,o){
     // seated: lower than standing, eyes level (so the screen stays a true rectangle and the type upright), the screen filling the upper part of the view
     if(mode==="read"){const short=!S.tall&&CH<520,wf=S.tall?.92:short?.9:.78,hf=S.tall?.74:short?.9:.72;
       D=Math.min(W-.45,Math.max(S.vw/(2*th*wf),S.vh/(2*tv*hf)));const fh=S.vh/(2*tv*D),dy=Math.max(0,Math.min(.4,(.965-fh)*D*tv));
-      return{x:sc.x-sc.side*D,y:S.cy-dy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
+      const yr=S.cy-dy,ys=Math.min(yr,SEAT);return{x:sc.x-sc.side*D,y:ys,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0,sh:(yr-ys)/(D*tv)}}
     // standing, on the spot of the seat, eyes raised to the screen as it comes down
     const r=poseFor(sc,"read"),Dr=Math.abs(r.x-sc.x),lo=S.cy-S.vh/2-.25;cy=(lo+H+.05)/2;
     return{x:r.x,y:EYE,z:-sc.t,yaw:r.yaw,pitch:Math.atan((cy-EYE)/Dr)}}
@@ -1906,7 +1912,7 @@ function mountBaked(el,o){
   function ensureUI(){if(PUI)return PUI;const wrap=document.createElement("div");wrap.className="pres ctl";
     wrap.innerHTML='<div class="pres-f"><div class="pres-p" aria-hidden="true"></div><div class="pres-w" aria-hidden="true"></div><div class="pres-c" aria-live="polite"></div><canvas class="pres-g" width="480" height="270" aria-hidden="true"></canvas></div>';
     const bar=document.createElement("div");bar.className="pres-bar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Presentation");
-    bar.innerHTML=`<button type="button" class="pv" aria-label="Previous">${SV.prev}</button><button type="button" class="pz" aria-label="Pause">${SV.pause}</button><button type="button" class="nx" aria-label="Next">${SV.next}</button><button type="button" class="pl">Leave presentation</button>`;
+    bar.innerHTML=`<button type="button" class="pv" aria-label="Previous">${SV.prev}</button><button type="button" class="pz" aria-label="Pause">${SV.pause}</button><button type="button" class="nx" aria-label="Next">${SV.next}</button><button type="button" class="pl" aria-label="Leave presentation">Leave</button>`;
     stage.appendChild(wrap);stage.appendChild(bar);const f=wrap.firstChild;
     PUI={wrap,f,pic:f.children[0],whole:f.children[1],box:f.children[2],gc:f.children[3],bar,pz:bar.querySelector(".pz"),idle:0,L:[],old:[],oldT:0,W:null,gr:null,gi:0,gt:0};
     bar.querySelector(".pv").onclick=()=>presNav(-1);bar.querySelector(".nx").onclick=()=>presNav(1);PUI.pz.onclick=()=>presPause();bar.querySelector(".pl").onclick=()=>presLeave();
@@ -1914,7 +1920,7 @@ function mountBaked(el,o){
     for(const w of [400,500,700])try{document.fonts.load(`${w} 24px Baskervville`,"Aa")}catch(e){}
     return PUI}
   function presStart(id,after){const sc=PSC[id],data=PRS[id];if(!sc||!data||!data.slides||!data.slides.length||(pres&&pres.lock))return false;markP(id);stopAuto();vel=0;sv=0;drag=null;
-    if(!sc.g||sc.key!==shape().key)buildScreen(sc);pres={id,ph:"turn",k:0,lock:true,after,data};presGo("turn");return true}
+    if(rolling){setDrop(rolling.sc,0);rolling=null;window.Snd&&Snd.motor(false)}if(!sc.g||sc.key!==shape().key)buildScreen(sc);pres={id,ph:"turn",k:0,lock:true,after,data};presGo("turn");return true}
   function presGo(ph){const P=pres,sc=PSC[P.id];P.ph=ph;P.k=0;
     if(ph==="hold"){ensureUI();stage.classList.add("presenting");P.cam={x:side,y:EYE,z:-t,yaw:0,pitch:0};PUI.bar.classList.add("on");ctlShow();preload(P)}
     else if(ph==="turn"){ensureUI();stage.classList.add("presenting");PUI.bar.classList.add("on");ctlShow();preload(P);o.hint("");o.label&&o.label(null);
@@ -1923,10 +1929,10 @@ function mountBaked(el,o){
     else if(ph==="in"){window.Snd&&Snd.motor(false);dimT=THEATRE}
     else if(ph==="show"){P.cam=P.read;presLayout();P.cur=null;P.cs=null;P.sw=null;PUI.wrap.classList.add("show");PUI.bar.classList.add("live");ctlShow();voiceStart(P);slideGo(0);
       document.fonts&&document.fonts.ready.then(()=>{if(pres===P&&P.ph==="show"&&P.fsig!==fontSig()){P.fsig=fontSig();presLayout();if(P.cur!=null&&!P.sw)slideShow(P.cur,true)}})}
-    else if(ph==="end"){const on=!!(PUI&&PUI.box.classList.contains("on"));P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.u0=Math.max(0,sc.u);P.wide=poseFor(sc,"wide");P.back={x:0,y:EYE,z:-sc.t,yaw:0,pitch:0};
+    else if(ph==="end"){const on=!!(PUI&&PUI.box.classList.contains("on"));P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.u0=Math.max(0,sc.u);P.back={x:0,y:EYE,z:-sc.t,yaw:0,pitch:0,sh:0};
       P.cs=null;P.sw=null;voiceStop(P);window.Snd&&Snd.motor(false);
-      // the words go first; then the camera steps back, the screen rolls up, and only then does the camera turn back to the room
-      P.fa=on?1.15:.15;P.pb=P.fa;P.pd=P.u0>0&&Math.hypot(P.wide.x-P.from.x,P.wide.y-P.from.y,P.wide.z-P.from.z)>.05?1.8:0;P.rs=P.u0>0?P.pb+P.pd*.55:P.pb+P.pd;P.rd=P.u0>0?ROLL*Math.max(.3,P.u0):0;P.tb=P.rs+P.rd+(P.rd?.25:0);P.td=TURN+.1;
+      // the words go, you stand and turn back to the room straight away; the screen rolls itself up behind you
+      P.fa=on?.3:.05;P.td=1.7;P.rd=P.u0>0?ROLL*Math.max(.3,P.u0):0;P.mo=0;
       if(PUI){PUI.box.classList.remove("on");PUI.wrap.classList.remove("show");PUI.bar.classList.remove("on","live","idle");PUI.wrap.classList.add("ctl")}}}
   const fontSig=()=>{try{let n=0;document.fonts.forEach(f=>{if(f.status==="loaded")n++});return n}catch(e){return 0}};
   function presStep(dt){const P=pres,sc=PSC[P.id];if(!sc){if(meta)presDone();return}
@@ -1935,16 +1941,13 @@ function mountBaked(el,o){
     if(P.ph==="hold"){if(P.k>=.3)presGo("turn")}
     // the screen starts down as the turn settles, and the camera starts in as the screen reaches its foot
     else if(P.ph==="turn"){P.cam=lerpP(P.from,P.wide,sine(cl(P.k/P.dur)));if(P.k>=P.dur*.6){if(P.dk==null){P.dk=0;dimT=THEATRE;window.Snd&&Snd.motor(true)}else P.dk+=sp;setDrop(sc,even(P.dk/DROP))}if(P.k>=P.dur){const dk=P.dk||0;presGo("lower");P.k=dk}}
-    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP*.78){P.ik=P.ik==null?0:P.ik+sp;const kk=cl(P.ik/PIN);P.cam=sitP(P.wide,P.read,kk,sc.side);if(!P.sat&&kk>=.38){P.sat=1;window.Snd&&Snd.sit&&Snd.sit()}}if(P.k>=DROP){setDrop(sc,1);const ik=P.ik||0;presGo("in");P.k=ik}}
-    else if(P.ph==="in"){const kk=cl(P.k/PIN);P.cam=sitP(P.wide,P.read,kk,sc.side);if(!P.sat&&kk>=.38){P.sat=1;window.Snd&&Snd.sit&&Snd.sit()}if(P.k>=PIN+.15)presGo("show")}
+    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP*.78){P.ik=P.ik==null?0:P.ik+sp;const kk=cl(P.ik/PIN);P.cam=sitP(P.wide,P.read,kk,sc.side);if(!P.sat&&kk>=.5){P.sat=1;window.Snd&&Snd.sit&&Snd.sit()}}if(P.k>=DROP){setDrop(sc,1);const ik=P.ik||0;presGo("in");P.k=ik}}
+    else if(P.ph==="in"){const kk=cl(P.k/PIN);P.cam=sitP(P.wide,P.read,kk,sc.side);if(!P.sat&&kk>=.5){P.sat=1;window.Snd&&Snd.sit&&Snd.sit()}if(P.k>=PIN+.15)presGo("show")}
     else if(P.ph==="show")presTick(dt);
     else if(P.ph==="end"){const k=P.k;
-      if(k>=P.pb&&P.pd){const e=sine(cl((k-P.pb)/P.pd));P.cam=lerpP(P.from,P.wide,e);if(e>0&&dimT>1)dimT=1}
-      if(P.rd){if(k>=P.rs){dimT=0;if(!P.mo){P.mo=1;window.Snd&&Snd.motor(true)}setDrop(sc,P.u0*(1-even((k-P.rs)/P.rd)))}if(k>=P.rs+P.rd&&P.mo===1){P.mo=2;window.Snd&&Snd.motor(false)}}
-      else if(k>=P.pb)dimT=0;
-      if(k>=P.tb){const c0=P.pd?P.wide:P.from;P.cam=lerpP(c0,P.back,sine(cl((k-P.tb)/P.td)))}
-      if(k>=P.tb+P.td){setDrop(sc,0);presDone()}}}
-  function presDone(){const P=pres;pres=null;dimT=0;if(P&&P.cam){t=tT=-P.cam.z;yaw=yawT=0;side=0}vel=0;sv=0;stage.classList.remove("presenting");window.Snd&&Snd.motor(false);if(P)voiceStop(P);
+      if(k>=P.fa){dimT=0;P.cam=standP(P.from,P.back,cl((k-P.fa)/P.td));if(P.rd){if(!P.mo){P.mo=1;window.Snd&&Snd.motor(true)}setDrop(sc,P.u0*(1-even(cl((k-P.fa)/P.rd))))}}
+      if(k>=P.fa+P.td){rolling=P.rd&&k-P.fa<P.rd?{sc,u0:P.u0,k:k-P.fa,rd:P.rd}:null;if(!rolling)setDrop(sc,0);presDone()}}}
+  function presDone(){const P=pres;pres=null;dimT=0;if(P&&P.cam){t=tT=-P.cam.z;yaw=yawT=0;side=0}vel=0;sv=0;stage.classList.remove("presenting");if(!rolling)window.Snd&&Snd.motor(false);if(P)voiceStop(P);
     if(PUI){PUI.box.classList.remove("on");PUI.wrap.classList.remove("show");PUI.bar.classList.remove("on","live","idle");PUI.wrap.classList.add("ctl");const U=PUI;setTimeout(()=>{if(!pres||pres.ph!=="show"){U.box.innerHTML="";U.pic.innerHTML="";U.whole.innerHTML="";U.L=[];U.old=[];U.W=null;U.f.classList.remove("wh")}},1300)}
     poke();el.focus({preventScroll:true});if(P&&P.after)P.after()}
   function presLeave(){const P=pres;if(!P||!P.lock)return;if(P.ph==="wait"||P.ph==="hold"){presDone();return}if(P.ph!=="end")presGo("end")}
@@ -1956,7 +1959,7 @@ function mountBaked(el,o){
       if(P.cur<P.sl.length-1)slideGo(P.cur+1);else presGo("end")}
     else if(P.cur>0)slideGo(P.cur-1)}
   // the screen as it falls on the visitor's window from the reading place (the whole window, once the screen fills it)
-  function presRect(){const P=pres,sc=PSC[P.id],S=sc.S,R=P.read;TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.updateProjectionMatrix();TC.rotation.order="YXZ";
+  function presRect(){const P=pres,sc=PSC[P.id],S=sc.S,R=P.read;TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;if(R.sh)TC.setViewOffset(CW,CH,0,-R.sh*CH/2,CW,CH);else TC.clearViewOffset();TC.updateProjectionMatrix();TC.rotation.order="YXZ";
     TC.position.set(R.x,R.y,R.z);TC.rotation.set(R.pitch,R.yaw,0);TC.updateMatrixWorld(true);sc.g.updateMatrixWorld(true);
     const hw=S.vw/2+.04,bt=S.cy-S.vh/2-.04,P4=[[-hw,S.cy+S.vh/2],[hw,S.cy+S.vh/2],[-hw,bt],[hw,bt]].map(([x,y])=>{LV.set(x,y,.116).applyMatrix4(sc.g.matrixWorld).project(TC);return[(LV.x+1)/2*CW,(1-LV.y)/2*CH]});
     const d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]),w=Math.max(40,Math.round((d(P4[0],P4[1])+d(P4[2],P4[3]))/2)),h=Math.round(w*(S.vh+.04)/(S.vw+.08));
@@ -2090,7 +2093,7 @@ function mountBaked(el,o){
     g.fillStyle=col([.16,.17,.18]);g.font=`500 ${(.024*ppm).toFixed(1)}px "Libre Franklin",Arial,sans-serif`;g.fillText(w.date||"",X0,Y(1.11)+Math.max(0,ls.length-2)*.0375*ppm);U.tx.needsUpdate=true}
   function placeAlt(a){if(!FALT||!a.info.pager)return;FALT.n.textContent=(a.info.pager.i+1)+" / "+a.info.pager.n;let x,y;
     if(fcm.low){x=CW/2;y=fcm.ct-50}
-    else{TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.updateProjectionMatrix();TC.rotation.order="YXZ";TC.position.set(focus.to.x-a.s*push,EYE,focus.to.z);TC.rotation.set(lift,focus.to.ry+slide,0);TC.updateMatrixWorld(true);
+    else{TC.fov=baseFov;TC.aspect=camera.aspect;TC.near=camera.near;TC.far=camera.far;TC.clearViewOffset();TC.updateProjectionMatrix();TC.rotation.order="YXZ";TC.position.set(focus.to.x-a.s*push,EYE,focus.to.z);TC.rotation.set(lift,focus.to.ry+slide,0);TC.updateMatrixWorld(true);
       LV.set(a.x,a.y-a.h/2-.3,a.z).project(TC);x=(LV.x+1)/2*CW;y=(1-LV.y)/2*CH+6}
     x=Math.round(x);y=Math.round(Math.min(CH-56,y));if(x!==FALT.x||y!==FALT.y){FALT.x=x;FALT.y=y;FALT.el.style.left=x+"px";FALT.el.style.top=y+"px"}}
   function enter(a){stopAuto();vel=0;hovered=null;focus={art:a,p:0,sx:side,fromT:t,cardDue:true,to:{x:a.s*(W/2-2.1),z:a.z,ry:a.s<0?Math.PI/2:-Math.PI/2}}}
@@ -2105,6 +2108,7 @@ function mountBaked(el,o){
   // leaving walks out through the door the visitor chose: a gentle curve that turns toward it, then straight through its opening
   function leave(h,near){if(leaving||(pres&&pres.lock))return;prefetchRoom(h);if(!near&&PSC.exit&&!seenP("exit")&&meta&&(meta.doors||[]).some(x=>x.go===h)&&presStart("exit",()=>leave(h,near)))return;stopAuto();if(!(h==="index"||h.startsWith("walk-"))){alive=false;o.go(h);return}
     if(focus){if(history.state&&history.state.tc)try{history.back()}catch(e){}o.card(null);focus=null;lift=slide=push=0;zfT=1}o.hint("");atEnd=false;
+    leaving={go:h,quick:1,u:0};return;
     const d=meta&&(meta.doors||[]).find(x=>x.go===h),P=camera.position,x0=P.x,z0=P.z,y0=camera.rotation.y;
     if(!d){leaving={go:h,from:t,to:near?t+1.8:L+.6};return}
     const dx=d.center[0],dz=d.center[2],far=z0-dz;let pts;
