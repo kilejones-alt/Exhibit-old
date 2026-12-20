@@ -884,8 +884,8 @@ function threshold(key,ready){const el=$("#threshold");if(key==="hall"){el.class
   const e=ERAS.find(x=>x.id===key);$("#thK").textContent=e.n;$("#thT").textContent=e.name;$("#thS").textContent=e.word;
   document.body.classList.add("crossing");el.classList.remove("slow");$("#thBar").firstChild.style.width="0";el.classList.add("on");
   // the card stays until the room has arrived (a slow line shows a quiet progress bar); never an empty room behind it
-  return TH.p=new Promise(r=>{let done=false;const min=new Promise(x=>setTimeout(x,300));const nav0=NAV;min.then(()=>{if(!done&&TH.nav===nav0)el.classList.add("slow")});
-    Promise.race([Promise.all([min,(ready||min).then(()=>{done=true})]),new Promise(x=>setTimeout(x,60000))]).then(()=>{if(TH.nav!==nav0){r();return}el.classList.remove("on","slow");setTimeout(()=>{document.body.classList.remove("crossing");r()},450)})})}
+  return TH.p=new Promise(r=>{let done=false;const min=new Promise(x=>setTimeout(x,1200));const nav0=NAV;min.then(()=>{if(!done&&TH.nav===nav0)el.classList.add("slow")});
+    Promise.race([(ready||min).then(()=>{done=true}),new Promise(x=>setTimeout(x,60000))]).then(()=>{if(TH.nav!==nav0){r();return}el.classList.remove("on","slow");setTimeout(()=>{document.body.classList.remove("crossing");r()},450)})})}
 
 /* audio guide: recordings by the curators, played softly with the music dipped underneath */
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
@@ -1645,7 +1645,7 @@ vec3 d=pow(max(acc/ws,0.0),vec3(1.0/2.2));
 gl_FragColor=vec4((d*.18+max(d-.5,0.0)*1.1)*color*amount,1.0);
 }`};
 // a room's file starts downloading before its door is reached, so the dark between rooms is short (not on a slow or data-saving connection)
-const PF=new Set();function prefetchRoom(h){if(!h||!h.startsWith("walk-"))return;const k=h.slice(5);if(PF.has(k))return;const nc=navigator.connection;if(nc&&(nc.saveData||/(^|-)2g|3g/.test(nc.effectiveType||"")))return;PF.add(k);try{fetch("walk/"+k+"/baked/room.glb").catch(()=>{})}catch(e){}}
+const PF=new Set();function prefetchRoom(h){if(!h||!h.startsWith("walk-"))return;const k=h.slice(5);if(PF.has(k))return;const nc=navigator.connection;if(nc&&(nc.saveData||/(^|-)2g|3g/.test(nc.effectiveType||"")))return;PF.add(k);try{fetch("walk/"+k+"/baked/room.glb").catch(()=>{});fetch("walk/"+k+"/baked/meta.json").then(r=>r.json()).then(m=>{const ws=WORKS.filter(w=>w.era===k);(m.arts||[]).map(a=>({a,w:WORKS.find(x=>x.id===a.go)||ws[a.k]})).filter(x=>x.w&&x.w.src).sort((p,q)=>Math.abs(p.a.center[2])-Math.abs(q.a.center[2])).slice(0,4).forEach(x=>fetch(x.w.src).catch(()=>{}))}).catch(()=>{})}catch(e){}}
 function mountBaked(el,o){
   const {key,src}=o,EYE=1.62;let alive=true,raf=0,meta=null,W=5.8,L=40,tMax=30,tMaxM=30;
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
@@ -1741,7 +1741,7 @@ function mountBaked(el,o){
         if(near.length)Promise.race([Promise.all(near),new Promise(x=>setTimeout(x,1500))]).then(fin);else fin()}},
       ev=>{const tot=(meta&&meta.glbBytes)||ev.total;if(tot&&o.progress)o.progress(Math.min(1,ev.loaded/tot))},()=>{renderer.domElement.style.opacity="1";pres=null;o.failed&&o.failed()})}).catch(()=>{renderer.domElement.style.opacity="1";pres=null;o.failed&&o.failed()});
   let lastNow=0,lastRaf=0,seen=0,slow=0,warm=0,qi=0,dispI=0,sig="",drew=false;const rafD=[],QPR=[...new Set([PR,Math.min(PR,1.25),1])];
-  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(key==="hall"&&!o.__pf&&ready&&t>tMax*.5){o.__pf=1;["religious","racial","rights"].forEach(k=>prefetchRoom("walk-"+k))}
+  function loop(now){if(!alive)return;raf=requestAnimationFrame(loop);if(!o.__pf&&ready&&shown){o.__pf=1;setTimeout(()=>{if(!alive)return;const ds=((meta&&meta.doors)||[]).map(d=>d.go);(key==="hall"?["walk-religious","walk-racial","walk-rights"]:ds).forEach(prefetchRoom)},900)}
     // the display's own refresh interval, measured once; only 110 Hz+ screens draw every other refresh (a steady 60/72)
     if(lastRaf&&rafD.length<40)rafD.push(now-lastRaf);lastRaf=now;if(!dispI&&rafD.length>=40)dispI=[...rafD].sort((a,b)=>a-b)[20];
     const cap=dispI>0&&dispI<9;if(cap&&lastNow&&now-lastNow<dispI*1.5)return;
@@ -1754,7 +1754,7 @@ function mountBaked(el,o){
     {const f=baseFov/zf;if(Math.abs(camera.fov-f)>.005){camera.fov=f;camera.updateProjectionMatrix()}}stage&&stage.classList.toggle("zoomed",zf>1.06);
     if(window.Room)Room.moved(Math.abs(t-pt),dt);pt=t;
     if(rolling){rolling.k+=dt;const rr=rolling;setDrop(rr.sc,rr.u0*(1-even(cl(rr.k/rr.rd))));if(rr.k>=rr.rd){setDrop(rr.sc,0);rolling=null;if(!pres)window.Snd&&Snd.motor(false)}}
-    if(leaving&&leaving.quick){const nw=performance.now();if(!leaving.t0)leaving.t0=nw;leaving.u=Math.min(1,(nw-leaving.t0)/420);o.fade(leaving.u*leaving.u*(3-2*leaving.u));if(leaving.u>=1){alive=false;if(rolling){rolling=null;window.Snd&&Snd.motor(false)}o.go(leaving.go);return}}
+    if(leaving&&leaving.quick){const nw=performance.now();if(!leaving.t0)leaving.t0=nw;leaving.u=Math.min(1,(nw-leaving.t0)/350);o.fade(leaving.u*leaving.u*(3-2*leaving.u));if(leaving.u>=1){alive=false;if(rolling){rolling=null;window.Snd&&Snd.motor(false)}o.go(leaving.go);return}}
     else if(leaving&&leaving.B){const lv=leaving,c=lv.cum;lv.u=Math.min(1,lv.u+dt/lv.dur);const e=.5-.5*Math.cos(Math.PI*lv.u),want=e*lv.len;let i=1;while(i<48&&c[i]<want)i++;
       const s=Math.min(1,(i-1+Math.min(1,(want-c[i-1])/Math.max(1e-6,c[i]-c[i-1])))/48),p=lv.B(s),qa=lv.B(Math.min(1,s+.01)),qb=lv.B(Math.max(0,s-.01)),hd=Math.atan2(qb[0]-qa[0],qb[1]-qa[1]),w=Math.min(1,lv.u/.7);
       lv.x=p[0];lv.z=p[1];yaw=yawT=lv.y0+(hd-lv.y0)*w*w*(3-2*w);t=tT=-p[1];
