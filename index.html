@@ -617,7 +617,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .pres-c .ln>span{display:block;position:relative}
 .pres-c h3.ln>span{opacity:0;transform:translateY(.3em);transition:opacity 1.3s ease,transform 1.5s cubic-bezier(.2,.7,.15,1)}
 .pres-c h3.ln.in>span{transform:none;opacity:1}
-.pres-c .w{white-space:nowrap;display:inline-block;opacity:0;transform:translateY(.34em);transition:opacity 1.2s ease,transform 1.4s cubic-bezier(.2,.7,.15,1)}
+.pres-c .w{white-space:nowrap;display:inline-block;opacity:0;transform:translateY(.2em);transition:opacity 1.9s ease,transform 2.2s cubic-bezier(.2,.7,.15,1)}
 .pres-c .w.in{opacity:1;transform:none}
 .pres-bar{position:absolute;z-index:7;inset:0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;justify-content:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .9s ease;white-space:nowrap}
 .pres-bar button{pointer-events:none}.pres-bar.on:not(.idle) button{pointer-events:auto}.pres-bar:not(.live) .pv,.pres-bar:not(.live) .pz,.pres-bar:not(.live) .nx{pointer-events:none!important}
@@ -1406,6 +1406,11 @@ const _render=render;render=function(){_render();reveal()};
     const o1=A.o(74,"sawtooth"),o2=A.o(148.6,"triangle"),wob=A.o(6.5),wg=A.g(1.2);o1.connect(A.g(.5)).connect(lp);o2.connect(A.g(.25)).connect(lp);wob.connect(wg);wg.connect(o1.frequency);wg.connect(o2.frequency);
     A.src(WB).connect(A.f("bandpass",1400,1.1)).connect(A.g(.25)).connect(g);return g}
   window.Snd={on:()=>on&&uv>=.02,
+    sit(){if(!ctx||!(on&&uv>=.02))return;try{const {bufs}=window.__sndA(),{WB}=bufs(),n=ctx.currentTime;
+      const s=ctx.createBufferSource();s.buffer=WB;const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=850;const g=ctx.createGain();g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.06*uv,n+.22);g.gain.exponentialRampToValueAtTime(.0004,n+.9);
+      s.connect(f).connect(g).connect(ctx.destination);s.start(n,Math.random()*1.5);s.stop(n+1);
+      const o=ctx.createOscillator(),og=ctx.createGain(),t0=n+.48;o.frequency.setValueAtTime(92,t0);o.frequency.exponentialRampToValueAtTime(46,t0+.3);og.gain.setValueAtTime(0,t0);og.gain.linearRampToValueAtTime(.1*uv,t0+.03);og.gain.exponentialRampToValueAtTime(.0004,t0+.36);
+      o.connect(og).connect(ctx.destination);o.start(t0);o.stop(t0+.4)}catch(e){}},
     motor(v){if(!ctx||(v&&!(on&&uv>=.02)))return;if(!motorG){if(!v)return;motorG=motorBuild()}const n=ctx.currentTime,g=motorG.gain;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(v?.12*uv:0,n+(v?.35:.5))},
     voice(src){if(!(on&&uv>=.02))return null;const a=new Audio();a.preload="auto";a.src=src;window.Guide&&Guide.stop();voiceN++;window.Music&&Music.duck(true);
       const done=()=>{if(a.__d)return;a.__d=1;voiceN=Math.max(0,voiceN-1);if(!voiceN)window.Music&&Music.duck(false)};a.addEventListener("ended",done);a.addEventListener("error",done);a.__done=done;a.play().catch(done);return a},
@@ -1857,11 +1862,13 @@ function mountBaked(el,o){
 
   // ---- the room's presentation: on arrival, and again before the doors out. The camera turns to the left wall, a screen rolls down,
   //      the room goes dark and the camera moves in until the screen fills the window; the document's words then come one sentence at a time ----
-  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2.6,ROLL=5,PFIELD="#6f7174",PGLOW=.3,THEATRE=.55;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,sine=x=>.5-.5*Math.cos(Math.PI*x),cl=x=>Math.max(0,Math.min(1,x)),RCPS=30,MAXL=8,DROP=3.4,TURN=1.3,PIN=2.4,ROLL=5,PFIELD="#6f7174",PGLOW=.3,THEATRE=.55;
   // an even roll: a short soft start, a steady speed, a short soft stop
   const even=x=>{const a=.14;x=cl(x);return x<a?x*x/(2*a*(1-a)):x>1-a?1-(1-x)*(1-x)/(2*a*(1-a)):(x-a/2)/(1-a)};
   const lerpP=(a,b,e)=>({x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e});
-  const sitP=(a,b,k)=>{const e=sine(k),f=sine(Math.max(0,Math.min(1,(k-.35)/.65)));return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e}};
+  // taking a seat, as the eyes go: a lean forward and a glance down, the drop, a soft settle into the seat, then sitting back and looking up at the screen
+  const sitP=(a,b,k,sd)=>{const e=sine(k),fy=sine(Math.max(0,Math.min(1,(k-.1)/.8))),st=Math.sin(Math.PI*Math.max(0,Math.min(1,(k-.62)/.38))),ln=Math.sin(Math.PI*Math.min(1,k*1.15));
+    return{x:a.x+(b.x-a.x)*e+(sd||0)*.13*ln,y:a.y+(b.y-a.y)*(fy+.08*st),z:a.z+(b.z-a.z)*e,yaw:a.yaw+(b.yaw-a.yaw)*e,pitch:a.pitch+(b.pitch-a.pitch)*e-.075*ln*ln}};
   // the screen takes the shape of the visitor's window, so that from the reading place it fills the window edge to edge
   function shape(){const a=CW/Math.max(1,CH),tall=a<.9;if(tall){const vw=Math.max(1.25,3.2*a),vh=Math.min(3,vw/(a*1.22));return{tall,vw,vh,cy:.35+vh/2,key:"t"+vw.toFixed(2)+vh.toFixed(2)}}
     const vh=1.9,vw=Math.min(3.9,Math.max(2.3,vh*a));return{tall,vw,vh,cy:1.6,key:"w"+vw.toFixed(2)}}
@@ -1888,8 +1895,9 @@ function mountBaked(el,o){
     if(mode==="read"){const short=!S.tall&&CH<520,wf=S.tall?.92:short?.9:.78,hf=S.tall?.74:short?.9:.72;
       D=Math.min(W-.45,Math.max(S.vw/(2*th*wf),S.vh/(2*tv*hf)));const fh=S.vh/(2*tv*D),dy=Math.max(0,Math.min(.4,(.965-fh)*D*tv));
       return{x:sc.x-sc.side*D,y:S.cy-dy,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0}}
-    const lo=S.cy-S.vh/2-.25,span=H+.05-lo;D=Math.min(W-.45,Math.max(span/(.8*2*tv),(S.vw+.5)/(.84*2*th)));cy=lo+span/2;
-    return{x:sc.x-sc.side*D,y:EYE,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:Math.atan((cy-EYE)/D)}}
+    // standing, on the spot of the seat, eyes raised to the screen as it comes down
+    const r=poseFor(sc,"read"),Dr=Math.abs(r.x-sc.x),lo=S.cy-S.vh/2-.25;cy=(lo+H+.05)/2;
+    return{x:r.x,y:EYE,z:-sc.t,yaw:r.yaw,pitch:Math.atan((cy-EYE)/Dr)}}
   const SV={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>'};
   // the controls stay out of the way, and return at a touch of the mouse, a tap or a key
@@ -1910,7 +1918,7 @@ function mountBaked(el,o){
   function presGo(ph){const P=pres,sc=PSC[P.id];P.ph=ph;P.k=0;
     if(ph==="hold"){ensureUI();stage.classList.add("presenting");P.cam={x:side,y:EYE,z:-t,yaw:0,pitch:0};PUI.bar.classList.add("on");ctlShow();preload(P)}
     else if(ph==="turn"){ensureUI();stage.classList.add("presenting");PUI.bar.classList.add("on");ctlShow();preload(P);o.hint("");o.label&&o.label(null);
-      P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");P.dur=TURN;P.dk=null;P.ik=null}
+      P.from=P.cam||{x:side,y:EYE,z:-t,yaw,pitch:0};P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");P.dur=TURN;P.dk=null;P.ik=null;P.sat=0}
     else if(ph==="lower"){dimT=THEATRE;window.Snd&&Snd.motor(true)}
     else if(ph==="in"){window.Snd&&Snd.motor(false);dimT=THEATRE}
     else if(ph==="show"){P.cam=P.read;presLayout();P.cur=null;P.cs=null;P.sw=null;PUI.wrap.classList.add("show");PUI.bar.classList.add("live");ctlShow();voiceStart(P);slideGo(0);
@@ -1927,8 +1935,8 @@ function mountBaked(el,o){
     if(P.ph==="hold"){if(P.k>=.3)presGo("turn")}
     // the screen starts down as the turn settles, and the camera starts in as the screen reaches its foot
     else if(P.ph==="turn"){P.cam=lerpP(P.from,P.wide,sine(cl(P.k/P.dur)));if(P.k>=P.dur*.6){if(P.dk==null){P.dk=0;dimT=THEATRE;window.Snd&&Snd.motor(true)}else P.dk+=sp;setDrop(sc,even(P.dk/DROP))}if(P.k>=P.dur){const dk=P.dk||0;presGo("lower");P.k=dk}}
-    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP*.78){P.ik=P.ik==null?0:P.ik+sp;P.cam=sitP(P.wide,P.read,cl(P.ik/PIN))}if(P.k>=DROP){setDrop(sc,1);const ik=P.ik||0;presGo("in");P.k=ik}}
-    else if(P.ph==="in"){P.cam=sitP(P.wide,P.read,cl(P.k/PIN));if(P.k>=PIN+.15)presGo("show")}
+    else if(P.ph==="lower"){setDrop(sc,even(P.k/DROP));if(P.k>=DROP*.78){P.ik=P.ik==null?0:P.ik+sp;const kk=cl(P.ik/PIN);P.cam=sitP(P.wide,P.read,kk,sc.side);if(!P.sat&&kk>=.38){P.sat=1;window.Snd&&Snd.sit&&Snd.sit()}}if(P.k>=DROP){setDrop(sc,1);const ik=P.ik||0;presGo("in");P.k=ik}}
+    else if(P.ph==="in"){const kk=cl(P.k/PIN);P.cam=sitP(P.wide,P.read,kk,sc.side);if(!P.sat&&kk>=.38){P.sat=1;window.Snd&&Snd.sit&&Snd.sit()}if(P.k>=PIN+.15)presGo("show")}
     else if(P.ph==="show")presTick(dt);
     else if(P.ph==="end"){const k=P.k;
       if(k>=P.pb&&P.pd){const e=sine(cl((k-P.pb)/P.pd));P.cam=lerpP(P.from,P.wide,e);if(e>0&&dimT>1)dimT=1}
@@ -1975,7 +1983,7 @@ function mountBaked(el,o){
   // a date, a verse or a figure and its unit never part across two lines
   const NW=/\b\d{1,4}(?:[–-]\d{1,4})?\s(?:CE|BCE)\b|\b\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?|\b[1-3]\s[A-Z][a-z]+|\bc\.\s\d|\b\d{3,4}[–-]\d{2,4}\b/g;
   const nb=s=>{s=String(s).replace(/\s+/g," ").trim();return escH(s.replace(NW,m=>m.replace(/ /g,"\u00a0")))};
-  const FD=1.2,LPS=30;   // the pictures' dissolve (seconds); the pace of the words (characters a second)
+  const FD=1.2,LPS=21;   // the pictures' dissolve (seconds); the reading pace (characters a second): each sentence waits for the one before it to be read
   const words=t=>nb(t).split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");
   function slideHTML(sl){let h="",b="";
     if(sl.head){const caps=!/[a-z]/.test(sl.head);h=`<h3 class="st ln${caps?" caps":""}"><span>${nb(sl.head)}</span></h3>`}
@@ -1994,11 +2002,12 @@ function mountBaked(el,o){
   function slideShow(i,again){const P=pres,u=PUI,sl=P.sl[i],B=u.box;P.cur=i;
     const whole=!!(sl.img&&sl.img.src&&!(sl.paras||[]).length&&!sl.head&&!sl.quote&&!(sl.list||[]).length);
     B.innerHTML=whole?"":slideHTML(sl);lineify(B);
-    const parts=[],T=[];let tt=again?0:.35,blk=null;
-    for(const p of B.querySelectorAll(".st")){if(p.tagName==="H3"){parts.push(p);T.push(tt);tt+=1.2;continue}const pb=p.parentElement;if(blk&&pb!==blk)tt+=.4;blk=pb;
-      for(const w of p.querySelectorAll(".w")){parts.push(w);T.push(tt);const x=w.textContent;tt+=(x.length+1)/LPS;if(/[.!?…:]["”’)]*$/.test(x))tt+=.32;else if(/[,;]["”’)]*$/.test(x))tt+=.1}}
+    const parts=[],T=[];let tt=again?0:.35,blk=null;const AB=/^\(?(c|ca|cf|e\.g|i\.e|vs|St|Dr|Mr|Mrs|Ms|no|vol|pp|p)\.$/i,END=/[.!?…]["”’)]*$/,CAP=/^["“‘(]?[A-Z]/;
+    for(const p of B.querySelectorAll("h3.st")){parts.push(p);T.push(tt);tt+=1.4}
+    for(const el of B.querySelectorAll(".pres-r p,.pres-r li,.pres-r blockquote")){if(blk)tt+=.5;blk=el;const W=[...el.querySelectorAll(".w")];let n=0;
+      for(let j=0;j<W.length;j++){const x=W[j].textContent;parts.push(W[j]);T.push(tt);n+=x.length+1;if(j===W.length-1||(END.test(x)&&!AB.test(x)&&CAP.test(W[j+1].textContent))){tt+=1.3+n/LPS;n=0}}}
     if(again)for(const q of B.querySelectorAll(".st,.w"))q.classList.add("in");
-    const S=B.querySelector(".pres-s"),Rr=S&&S.firstChild,end=P.vo?1e9:whole?7:tt+(again?3:2.8);
+    const S=B.querySelector(".pres-s"),Rr=S&&S.firstChild,end=P.vo?1e9:whole?7:tt+(again?3:1.8);
     P.cs={k:0,parts,T,n:again?parts.length:0,end,S,Rr,off:0,tgt:0,max:S?Math.max(0,Rr.offsetHeight-S.clientHeight+2):0,whole};
     if(again&&S){P.cs.off=P.cs.tgt=P.cs.max;Rr.style.transform=`translate3d(0,${-P.cs.max}px,0)`;S.classList.toggle("sc",P.cs.max>2)}
     picSet(sl,end,whole,again);
