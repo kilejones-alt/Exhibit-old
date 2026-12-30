@@ -588,7 +588,7 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 @font-face{font-family:"Baskervville";font-style:normal;font-weight:500;font-display:swap;src:url(art/fonts/baskervville-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Baskervville";font-style:normal;font-weight:700;font-display:swap;src:url(art/fonts/baskervville-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Baskervville";font-style:normal;font-weight:700;font-display:swap;src:url(art/fonts/baskervville-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-.pres{position:absolute;inset:0;z-index:6;pointer-events:none;--pg:#6f7174;--pink:#141216;--ptx:#f6f5f2;--ptx2:#e2e1dd}
+.pres{position:absolute;inset:0;z-index:6;pointer-events:none;--pg:#6f7174;--pink:#141216;--ptx:#f6f5f2;--ptx2:#e2e1dd;--phl:rgba(24,22,28,.3)}
 .pres-f{position:absolute;overflow:hidden;background:var(--pg);opacity:0;transition:opacity .9s ease}
 .pres.show .pres-f{opacity:1}
 .pres-p{position:absolute;overflow:hidden;background:#8d8e91;transition:opacity 1.2s ease}
@@ -617,21 +617,24 @@ body.walking .player,.stage.walk .wlabel,.stage.walk .exitpill,.walkpills .pill,
 .pres-c .ln>span{display:block;position:relative}
 .pres-c h3.ln>span{opacity:0;transform:translateY(.3em);transition:opacity 1.3s ease,transform 1.5s cubic-bezier(.2,.7,.15,1)}
 .pres-c h3.ln.in>span{transform:none;opacity:1}
-.pres-c .w{white-space:nowrap;display:inline-block;opacity:0;transform:translateY(.2em);transition:opacity 1.9s ease,transform 2.2s cubic-bezier(.2,.7,.15,1)}
+.pres-c .w{white-space:nowrap;display:inline-block;opacity:0;transform:translateY(.2em);border-radius:.18em;transition:opacity 1.9s ease,transform 2.2s cubic-bezier(.2,.7,.15,1),background-color .4s ease,box-shadow .4s ease}
+.pres-c .w.hl{background-color:var(--phl);box-shadow:0 0 0 .14em var(--phl)}
 .pres-c .w.in{opacity:1;transform:none}
 .pres-bar{position:absolute;z-index:7;inset:0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;justify-content:center;gap:6px;pointer-events:none;opacity:0;transition:opacity .9s ease;white-space:nowrap}
 .pres-bar button{pointer-events:none}.pres-bar.on:not(.idle) button{pointer-events:auto}.pres-bar:not(.live) .pv,.pres-bar:not(.live) .pz,.pres-bar:not(.live) .nx{pointer-events:none!important}
 .pres-bar.on{opacity:1}
-.pres-bar.on.idle{opacity:0;pointer-events:none;transition:opacity 1.6s ease}
+.pres-bar.on.idle button{opacity:0!important;pointer-events:none!important;transition:opacity 1.6s ease}
+.pres-bar.on.idle button.pl.peek{opacity:.62!important;pointer-events:auto!important;transition:opacity 1.3s ease}
 .pres-bar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(14,15,17,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#dfe2e6;font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;transition:border-color .3s,color .3s}
 .pres-bar button:hover,.pres-bar button:focus-visible{border-color:rgba(255,255,255,.7);color:#fff;outline:none}
 .pres-bar button svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.8;fill:none}
 .pres-bar .pz svg path[d^="M8.5"]{fill:currentColor;stroke:none}
-.pres-bar button.pl{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));height:26px;min-width:0;padding:0 11px;font-size:9px;letter-spacing:.14em;opacity:.78}
+.pres-bar button.pl{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));height:32px;min-width:0;padding:0 14px 0 10px;gap:7px;font-size:10.5px;letter-spacing:.14em;border-color:rgba(255,255,255,.45);background:rgba(14,15,17,.66);color:#f2f3f5}
+.pres-bar button.pl svg{width:14px;height:14px}
 .pres-bar:not(.live) .pv,.pres-bar:not(.live) .pz,.pres-bar:not(.live) .nx{visibility:hidden;opacity:0}
 .pres-bar .pv,.pres-bar .pz,.pres-bar .nx{transition:opacity .8s ease}
 .pres::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(rgba(8,9,10,0),rgba(8,9,10,.88));opacity:0;transition:opacity 1.2s ease;pointer-events:none}
-@media (max-width:520px){.pres-bar{gap:4px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}.pres-bar button{padding:0 12px;height:44px;min-width:44px}.pres-bar button.pl{height:30px;min-width:0;padding:0 12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px))}.pres::after{height:0}.stage.presenting .pres.ctl::after{opacity:1}}
+@media (max-width:520px){.pres-bar{gap:4px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}.pres-bar button{padding:0 12px;height:44px;min-width:44px}.pres-bar button.pl{height:36px;min-width:0;padding:0 15px 0 11px;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:max(12px,env(safe-area-inset-left,0px))}.pres::after{height:0}.stage.presenting .pres.ctl::after{opacity:1}}
 .stage.walk.presenting .wkhint,.stage.walk.presenting .wlabel{opacity:0!important}
 /* works with a second image: a quiet pager under the frame */
 .falt{position:absolute;z-index:5;display:flex;align-items:center;gap:4px;transform:translate(-50%,0);opacity:0;pointer-events:none;transition:opacity .6s ease}
@@ -1423,7 +1426,7 @@ const _render=render;render=function(){_render();reveal()};
   vol.addEventListener("input",()=>{uv=Math.max(0,Math.min(1,+vol.value||0));paint();keepVol();started=true;if(uv>0&&!on){setMuted(false);play()}else if(cur&&ctx&&on)ramp(cur,lvl(),.15);Room.level();ui()});
   document.getElementById("plToggle").onclick=e=>{e.stopPropagation();started=true;if(on&&uv<.02){uv=.6;paint();keepVol();if(cur&&ctx)ramp(cur,lvl(),.3);Room.level();ui();return}if(on){setMuted(true);pause()}else{if(uv<.02){uv=.6;paint();keepVol()}setMuted(false);play()}};
   const EV=["pointerup","touchend","click","keydown"],stopFirst=()=>{started=true;EV.forEach(t=>removeEventListener(t,first,true))};
-  const first=()=>{if(started||!list.length)return;if(muted()){stopFirst();return}play()};
+  const first=()=>{stopFirst()};
   EV.forEach(t=>addEventListener(t,first,{capture:true,passive:true}));
   ["pointerup","keydown"].forEach(t=>addEventListener(t,()=>{if(ctx&&on&&ctx.state!=="running")ctx.resume()},{capture:true,passive:true}));
 })();
@@ -1654,7 +1657,7 @@ function mountBaked(el,o){
   const camera=new THREE.PerspectiveCamera(56,1,.05,200);camera.position.set(0,EYE,0);camera.rotation.order="YXZ";
   const arts=[],clickables=[],disposables=[],keep=x=>(disposables.push(x),x),LV=new THREE.Vector3(),aniso=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const hitMat=keep(new THREE.MeshBasicMaterial({visible:false}));
-  const roomMats=[],artMat={};let pres=null,dim=0,dimT=0,rolling=null;
+  const roomMats=[],artMat={},LIFT={value:new THREE.Vector2(.84,1.06)};window.__lift=LIFT;let pres=null,dim=0,dimT=0,rolling=null;
   // what the close-up shows for a work; a work with a second image (alt) carries that image's own details too
   const infoOf=(w,base)=>{const b=base||w,a2=b.alt&&(o.works||[]).find(x=>x.id===b.alt);
     return{kicker:"",title:w.title,artist:(w.details||[]).some(r=>r[0]==="Artist")?"":(w.artist||""),date:w.date||"",credit:w.credit||"",desc:w.desc||"",href:"#"+w.id,key:b.id,
@@ -1695,7 +1698,8 @@ function mountBaked(el,o){
             if(window.createImageBitmap&&THREE.ImageBitmapLoader){try{new THREE.ImageBitmapLoader().setOptions({premultiplyAlpha:"none"}).load(w.src,bmp=>put(new THREE.Texture(bmp)),undefined,plain)}catch(e){plain()}}else plain()});
           return}
         const mat=keep(new THREE.MeshBasicMaterial({map:tex||null,color:tex?"#ffffff":(old&&old.color?old.color:"#222"),toneMapped:false}));
-        ob.material=mat;roomMats.push(mat);if(old)old.dispose()});
+        if(tex){mat.onBeforeCompile=sh=>{sh.uniforms.uLift=LIFT;sh.fragmentShader=sh.fragmentShader.replace("void main() {","uniform vec2 uLift;\nvoid main() {").replace("#include <map_fragment>","vec4 sampledDiffuseColor=texture2D(map,vMapUv);sampledDiffuseColor.rgb=min(vec3(1.0),pow(max(sampledDiffuseColor.rgb,vec3(0.0)),vec3(uLift.x))*uLift.y);diffuseColor*=sampledDiffuseColor;")};mat.customProgramCacheKey=()=>"room-lift"}
+         ob.material=mat;roomMats.push(mat);if(old)old.dispose()});
       scene.add(g.scene);
       // the baked end has each side corridor's outer wall only, and no floor in the depth of the openings: close both, so walking through any door shows a whole corridor
       {const find=re=>{let r=null;g.scene.traverse(ob=>{if(!r&&ob.isMesh&&re.test((ob.name||"")+" "+(ob.parent&&ob.parent.name||"")))r=ob});return r},tris=ob=>{const G=ob.geometry.index?keep(ob.geometry.toNonIndexed()):ob.geometry,P=G.attributes.position,U=G.attributes.uv,out=[];for(let i=0;i+2<P.count;i+=3)out.push([0,1,2].map(j=>({p:new THREE.Vector3().fromBufferAttribute(P,i+j).applyMatrix4(ob.matrixWorld),u:U?[U.getX(i+j),U.getY(i+j)]:null})));return out},
@@ -1897,21 +1901,21 @@ function mountBaked(el,o){
   // where the camera stands: the whole screen and its case in view (wide), or so close that the screen is all there is (read)
   function poseFor(sc,mode){const S=sc.S||shape(),H=(meta&&meta.H)||4.2,tv=Math.tan(halfV()),th=tv*camera.aspect;let D,cy;
     // seated: lower than standing, eyes level (so the screen stays a true rectangle and the type upright), the screen filling the upper part of the view
-    if(mode==="read"){const short=!S.tall&&CH<520,wf=S.tall?.92:short?.9:.78,hf=S.tall?.74:short?.9:.72;
-      D=Math.min(W-.45,Math.max(S.vw/(2*th*wf),S.vh/(2*tv*hf)));const fh=S.vh/(2*tv*D),dy=Math.max(0,Math.min(.4,(.965-fh)*D*tv));
-      const yr=S.cy-dy,ys=Math.min(yr,SEAT);return{x:sc.x-sc.side*D,y:ys,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0,sh:(yr-ys)/(D*tv)}}
+    if(mode==="read"){const short=!S.tall&&CH<520,wf=S.tall?.92:short?.9:.86,hf=S.tall?.77:short?.88:.82;
+      D=Math.min(W-.45,Math.max(S.vw/(2*th*wf),S.vh/(2*tv*hf)));const fh=S.vh/(2*tv*D),dy=Math.max(0,Math.min(.4,(.94-fh)*D*tv));
+      const yr=S.cy-dy,ys=Math.min(yr,SEAT);return{x:sc.x-sc.side*(D+.116),y:ys,z:-sc.t,yaw:-sc.side*Math.PI/2,pitch:0,sh:(yr-ys)/(D*tv)}}
     // standing, on the spot of the seat, eyes raised to the screen as it comes down
     const r=poseFor(sc,"read"),Dr=Math.abs(r.x-sc.x),lo=S.cy-S.vh/2-.25;cy=(lo+H+.05)/2;
     return{x:r.x,y:EYE,z:-sc.t,yaw:r.yaw,pitch:Math.atan((cy-EYE)/Dr)}}
   const SV={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
-    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>'};
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>',out:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 7l-5 5 5 5M5.5 12h13"/></svg>',play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>'};
   // the controls stay out of the way, and return at a touch of the mouse, a tap or a key
-  function ctlShow(){if(!PUI)return;PUI.idle=0;if(PUI.bar.classList.contains("idle")){PUI.bar.classList.remove("idle");PUI.wrap.classList.add("ctl")}}
-  function ctlIdle(dt){const P=pres;if(!PUI||PUI.bar.classList.contains("idle"))return;PUI.idle+=dt;if(PUI.idle>2.6&&!(P&&P.paused)&&!PUI.bar.contains(document.activeElement)){PUI.bar.classList.add("idle");PUI.wrap.classList.remove("ctl")}}
+  function ctlShow(){if(!PUI)return;PUI.idle=0;PUI.pk=0;{const pl=PUI.bar.querySelector(".pl");if(pl)pl.classList.remove("peek")}if(PUI.bar.classList.contains("idle")){PUI.bar.classList.remove("idle");PUI.wrap.classList.add("ctl")}}
+  function ctlIdle(dt){const P=pres;if(!PUI)return;if(PUI.bar.classList.contains("idle")){const pl=PUI.bar.querySelector(".pl");PUI.pk=(PUI.pk||0)+dt;if(pl){if(PUI.pk>=7&&PUI.pk<9.6)pl.classList.add("peek");else if(PUI.pk>=9.6){pl.classList.remove("peek");PUI.pk=0}}return}PUI.idle+=dt;if(PUI.idle>2.6&&!(P&&P.paused)&&!PUI.bar.contains(document.activeElement)){PUI.bar.classList.add("idle");PUI.wrap.classList.remove("ctl")}}
   function ensureUI(){if(PUI)return PUI;const wrap=document.createElement("div");wrap.className="pres ctl";
     wrap.innerHTML='<div class="pres-f"><div class="pres-p" aria-hidden="true"></div><div class="pres-w" aria-hidden="true"></div><div class="pres-c" aria-live="polite"></div><canvas class="pres-g" width="480" height="270" aria-hidden="true"></canvas></div>';
     const bar=document.createElement("div");bar.className="pres-bar";bar.setAttribute("role","group");bar.setAttribute("aria-label","Presentation");
-    bar.innerHTML=`<button type="button" class="pv" aria-label="Previous">${SV.prev}</button><button type="button" class="pz" aria-label="Pause">${SV.pause}</button><button type="button" class="nx" aria-label="Next">${SV.next}</button><button type="button" class="pl" aria-label="Leave presentation">Leave</button>`;
+    bar.innerHTML=`<button type="button" class="pv" aria-label="Previous">${SV.prev}</button><button type="button" class="pz" aria-label="Pause">${SV.pause}</button><button type="button" class="nx" aria-label="Next">${SV.next}</button><button type="button" class="pl" aria-label="Leave presentation">${SV.out}Leave</button>`;
     stage.appendChild(wrap);stage.appendChild(bar);const f=wrap.firstChild;
     PUI={wrap,f,pic:f.children[0],whole:f.children[1],box:f.children[2],gc:f.children[3],bar,pz:bar.querySelector(".pz"),idle:0,L:[],old:[],oldT:0,W:null,gr:null,gi:0,gt:0};
     bar.querySelector(".pv").onclick=()=>presNav(-1);bar.querySelector(".nx").onclick=()=>presNav(1);PUI.pz.onclick=()=>presPause();bar.querySelector(".pl").onclick=()=>presLeave();
@@ -1971,13 +1975,34 @@ function mountBaked(el,o){
   // the field over the screen; the picture beside the words (above them on a tall window); the type sized to the screen
   function presLayout(){const P=pres,u=PUI,R=presRect(),tall=R.w/Math.max(1,R.h)<.9;let pw,ph,px,bx,by,bw,bh,fs;
     Object.assign(u.f.style,{left:"0px",top:"0px",width:R.w+"px",height:R.h+"px",transformOrigin:"0 0",transform:`matrix3d(${R.M.map(v=>+v.toFixed(9)).join(",")})`});
-    if(tall){pw=R.w;ph=Math.round(R.h*.36);px=0;bx=Math.round(R.w*.07);bw=R.w-2*bx;by=ph+Math.round(R.h*.045);bh=R.h-by-Math.round(R.h*.13);fs=Math.max(15,Math.min(24,bw/15.5))}
-    else{pw=Math.round(R.w*.45);ph=R.h;px=R.w-pw;bx=Math.round(R.w*.07);by=Math.round(R.h*.13);bw=px-bx-Math.round(R.w*.045);bh=R.h-by-Math.round(R.h*.11);fs=Math.max(15,R.h<520?Math.min(R.h*.05,bw/17):Math.min(44,R.h*.042,bw/18.4))}
+    if(tall){pw=R.w;ph=Math.round(R.h*.27);px=0;bx=Math.round(R.w*.055);bw=R.w-2*bx;by=ph+Math.round(R.h*.04);bh=R.h-by-Math.round(R.h*.06);fs=Math.max(15,Math.min(19,bw/21))}
+    else{pw=Math.round(R.w*.45);ph=R.h;px=R.w-pw;bx=Math.round(R.w*.065);by=Math.round(R.h*.1);bw=px-bx-Math.round(R.w*.045);bh=R.h-by-Math.round(R.h*.08);fs=Math.max(15,R.h<520?Math.min(R.h*.05,bw/17):Math.min(44,R.h*.042,bw/18.4))}
     {const nb=u.bar.querySelector(".nx"),wr=u.wrap.getBoundingClientRect(),c=R.map(bx+bw/2,by+bh);u.bar.style.paddingRight=tall?"":Math.max(0,Math.round(wr.width-2*c[0]))+"px";
      if(nb){const bt=nb.getBoundingClientRect().top-wr.top-Math.round(fs*1.1),sy=Math.max(.2,(R.q[2][1]-R.q[0][1])/R.h);if(c[1]>bt)bh=Math.max(fs*5,bh-Math.ceil((c[1]-bt)/sy))}}
+    P.tall=tall;P.fw=R.w;P.fh=R.h;P.sl=P.data.slides||[];P.tg=null;P.sg=null;
+    // each page is shown whole: on a tall window the picture band gives way to the words; on a short wide one the column widens; elsewhere one type size that holds every page
+    if(tall){P.tg={top:Math.round(R.h*.04),ybot:by+bh,gap:Math.round(R.h*.04),H:R.h,bw,bx,fs};P.qwT=null;if(P.qhT!=null)ph=Math.round(P.qhT)}
+    else if(R.h<520){fs=Math.max(14,Math.min(17,R.h*.044));P.sg={top:by,ybot:by+bh,x0:bx,gap:Math.round(R.w*.045),W:R.w,fs,wd:bw};u.bar.style.paddingRight="";P.qhT=null;if(P.qwT!=null){pw=Math.round(P.qwT);px=R.w-pw}}
+    else{P.qhT=null;P.qwT=null;fs=fitFs(bw,bh,fs)}
     Object.assign(u.pic.style,{left:Math.round(px)+"px",top:"0px",width:Math.round(pw)+"px",height:Math.round(ph)+"px"});
     Object.assign(u.box.style,{left:bx+"px",top:by+"px",width:Math.round(bw)+"px",height:Math.round(bh)+"px",fontSize:fs.toFixed(2)+"px"});u.box.classList.toggle("tall",tall);
-    P.qw=Math.round(pw);P.qh=Math.round(ph);P.fw=R.w;P.fh=R.h;P.fs=fs;P.tall=tall;P.fsig=fontSig();P.sl=P.data.slides||[];if(!u.gr)grainInit()}
+    P.qw=Math.round(pw);P.qh=Math.round(ph);P.fs=fs;P.fsig=fontSig();if(!u.gr)grainInit()}
+  // a hidden copy of the text box, to measure a page before it is shown
+  function slideH(sl,w,f){const u=PUI;let m=u.meas;if(!m){m=document.createElement("div");m.className="pres-c";m.setAttribute("aria-hidden","true");m.style.cssText="visibility:hidden;opacity:0;pointer-events:none;left:0;top:0;height:auto;display:block;transition:none";u.f.appendChild(m);u.meas=m}
+    m.classList.toggle("tall",!!pres.tall);m.style.width=Math.round(w)+"px";m.style.fontSize=f.toFixed(2)+"px";m.innerHTML=slideHTML(sl);const S=m.querySelector(".pres-s");if(S){S.style.flex="none";S.style.overflow="visible"}const h=m.offsetHeight;m.innerHTML="";return h}
+  const isWhole=sl=>!!(sl.img&&sl.img.src&&!(sl.paras||[]).length&&!sl.head&&!sl.quote&&!(sl.list||[]).length);
+  // the largest type at which every page fits its box whole
+  function fitFs(bw,bh,f0){const P=pres,L=(P.sl||[]).filter(sl=>!isWhole(sl));const ok=f=>L.every(sl=>slideH(sl,bw,f)<=bh-Math.ceil(f*.35));if(!L.length||ok(f0))return f0;
+    let lo=11,hi=f0;for(let i=0;i<9;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}return Math.floor(lo*4)/4}
+  // one page's place on a tall or a short window: sets where the words go and how much room the picture keeps
+  function slideFit(sl,apply){const P=pres,B=PUI.box;
+    if(P.tg){const T=P.tg;let f=T.fs,th=slideH(sl,T.bw,f);while(th>T.ybot-T.top&&f>11){f-=.25;th=slideH(sl,T.bw,f)}
+      let ph=T.ybot-th-T.gap-Math.round(.6*f);if(ph<T.H*.17)ph=0;ph=Math.round(Math.min(ph,T.H*.44));P.qhT=ph;
+      if(apply){const top=ph?ph+T.gap:Math.round(T.top+Math.max(0,(T.ybot-T.top-th)/2));Object.assign(B.style,{top:top+"px",height:Math.max(0,T.ybot-top)+"px",fontSize:f.toFixed(2)+"px"})}return}
+    if(P.sg){const G=P.sg,full=G.W-2*G.x0,av=G.ybot-G.top;let f=G.fs,w=G.wd;
+      if(slideH(sl,w,f)>av){let lo=w,hi=full;if(slideH(sl,hi,f)<=av){for(let i=0;i<8;i++){const m=(lo+hi)/2;if(slideH(sl,m,f)<=av)hi=m;else lo=m}w=Math.ceil(hi)}else{w=full;while(f>11&&slideH(sl,w,f)>av)f-=.25}}
+      let pw=G.W-(G.x0+w+G.gap);if(pw<G.W*.22){pw=0;w=full}P.qwT=Math.round(pw);
+      if(apply)Object.assign(B.style,{left:G.x0+"px",top:G.top+"px",width:Math.round(w)+"px",height:Math.round(av)+"px",fontSize:f.toFixed(2)+"px"})}}
   function presResize(){const P=pres;if(!P||!P.lock)return;const sc=PSC[P.id];if(!sc)return;if(sc.key!==shape().key){const u=Math.max(0,sc.u);buildScreen(sc);setDrop(sc,u)}
     P.wide=poseFor(sc,"wide");P.read=poseFor(sc,"read");if(P.ph==="show"){P.cam=P.read;const rem=P.cs?Math.max(2,P.cs.end-P.cs.k):3;presLayout();if(P.cur!=null&&!P.sw){slideShow(P.cur,true);if(P.cs&&!P.vo)P.cs.end=rem}}}
   // the slides: the document's own words in the document's order, each paragraph whole. Nothing is added and nothing is left out.
@@ -1985,7 +2010,7 @@ function mountBaked(el,o){
   // a date, a verse or a figure and its unit never part across two lines
   const NW=/\b\d{1,4}(?:[–-]\d{1,4})?\s(?:CE|BCE)\b|\b\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?|\b[1-3]\s[A-Z][a-z]+|\bc\.\s\d|\b\d{3,4}[–-]\d{2,4}\b/g;
   const nb=s=>{s=String(s).replace(/\s+/g," ").trim();return escH(s.replace(NW,m=>m.replace(/ /g,"\u00a0")))};
-  const FD=1.2,LPS=21;   // the pictures' dissolve (seconds); the reading pace (characters a second): each sentence waits for the one before it to be read
+  const FD=1.2,LPS=22,HL0=.7,HL1=.4;   // the pictures' dissolve (seconds); the reading pace (characters a second): each sentence waits for the one before it to be read
   const words=t=>nb(t).split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");
   function slideHTML(sl){let h="",b="";
     if(sl.head){const caps=!/[a-z]/.test(sl.head);h=`<h3 class="st ln${caps?" caps":""}"><span>${nb(sl.head)}</span></h3>`}
@@ -1999,18 +2024,18 @@ function mountBaked(el,o){
       for(const n of [...el.childNodes]){if(n.nodeType===3){sep+=n.textContent;continue}if(n.classList&&n.classList.contains("w")){const y=n.offsetTop;if(cur&&Math.abs(y-cur.y)<3)cur.h+=sep+n.outerHTML;else{cur={y,h:n.outerHTML};L.push(cur)}sep=""}}
       if(L.length)el.innerHTML=L.map(l=>`<span class="st ln"><span>${l.h}</span></span>`).join("")}}
   const fontsOk=()=>{try{return document.fonts.check('500 20px "Baskervville"')}catch(e){return true}};
-  function slideGo(i){const P=pres;if(!P.sl||i<0||i>=P.sl.length)return;P.sw={to:i,k:0,wait:P.cur==null?.05:.5};PUI.box.classList.remove("on")}
+  function slideGo(i){const P=pres;if(!P.sl||i<0||i>=P.sl.length)return;{const sl=P.sl[i];if(sl&&!isWhole(sl)&&(P.tg||P.sg))slideFit(sl,false)}P.sw={to:i,k:0,wait:P.cur==null?.05:.5};PUI.box.classList.remove("on")}
   // a slide: the title, then the paragraph a line at a time; a long paragraph moves up as it grows, so the newest line is always in view
   function slideShow(i,again){const P=pres,u=PUI,sl=P.sl[i],B=u.box;P.cur=i;
     const whole=!!(sl.img&&sl.img.src&&!(sl.paras||[]).length&&!sl.head&&!sl.quote&&!(sl.list||[]).length);
-    B.innerHTML=whole?"":slideHTML(sl);lineify(B);
-    const parts=[],T=[];let tt=again?0:.35,blk=null;const AB=/^\(?(c|ca|cf|e\.g|i\.e|vs|St|Dr|Mr|Mrs|Ms|no|vol|pp|p)\.$/i,END=/[.!?…]["”’)]*$/,CAP=/^["“‘(]?[A-Z]/;
+    B.innerHTML=whole?"":slideHTML(sl);if(!whole&&(P.tg||P.sg))slideFit(sl,true);lineify(B);
+    const parts=[],T=[],HL=[];let tt=again?0:.35,blk=null;const AB=/^\(?(c|ca|cf|e\.g|i\.e|vs|St|Dr|Mr|Mrs|Ms|no|vol|pp|p)\.$/i,END=/[.!?…]["”’)]*$/,CAP=/^["“‘(]?[A-Z]/;
     for(const p of B.querySelectorAll("h3.st")){parts.push(p);T.push(tt);tt+=1.4}
     for(const el of B.querySelectorAll(".pres-r p,.pres-r li,.pres-r blockquote")){if(blk)tt+=.5;blk=el;const W=[...el.querySelectorAll(".w")];let n=0;
-      for(let j=0;j<W.length;j++){const x=W[j].textContent;parts.push(W[j]);T.push(tt);n+=x.length+1;if(j===W.length-1||(END.test(x)&&!AB.test(x)&&CAP.test(W[j+1].textContent))){tt+=1.3+n/LPS;n=0}}}
+      let s0=0;for(let j=0;j<W.length;j++){const x=W[j].textContent;parts.push(W[j]);T.push(tt);if(j===W.length-1||(END.test(x)&&!AB.test(x)&&CAP.test(W[j+1].textContent))){let h=tt+HL0;for(let q=s0;q<=j;q++){HL.push([W[q],h]);h+=(W[q].textContent.length+1)/LPS}HL.push([null,h]);tt=h+HL1;s0=j+1}}}
     if(again)for(const q of B.querySelectorAll(".st,.w"))q.classList.add("in");
     const S=B.querySelector(".pres-s"),Rr=S&&S.firstChild,end=P.vo?1e9:whole?7:tt+(again?3:1.8);
-    P.cs={k:0,parts,T,n:again?parts.length:0,end,S,Rr,off:0,tgt:0,max:S?Math.max(0,Rr.offsetHeight-S.clientHeight+2):0,whole};
+    P.cs={k:0,parts,T,HL,hi:again?HL.length:0,hc:null,n:again?parts.length:0,end,S,Rr,off:0,tgt:0,max:S?Math.max(0,Rr.offsetHeight-S.clientHeight+2):0,whole};
     if(again&&S){P.cs.off=P.cs.tgt=P.cs.max;Rr.style.transform=`translate3d(0,${-P.cs.max}px,0)`;S.classList.toggle("sc",P.cs.max>2)}
     picSet(sl,end,whole,again);
     requestAnimationFrame(()=>{if(pres===P&&P.ph==="show"&&P.cur===i&&!P.sw)B.classList.add("on")})}
@@ -2025,6 +2050,8 @@ function mountBaked(el,o){
       tx=Math.min(0,Math.max(pw-iw*s,pw/2-c[0]*iw*s)),ty=Math.min(0,Math.max(ph-ih*s,ph/2-c[1]*ih*s));return[tx,ty,s]}
   const place=(im,T,o)=>{im.style.width=im.naturalWidth+"px";im.style.height=im.naturalHeight+"px";im.style.transform=`translate3d(${T[0].toFixed(2)}px,${T[1].toFixed(2)}px,0) scale(${T[2].toFixed(5)})`;im.style.opacity=o.toFixed(3)};
   function picTick(dt){const u=PUI,P=pres,cs=P.cs;if(!cs)return;const k=cs.k;
+    if(P.qhT!=null&&Math.abs(P.qhT-P.qh)>.5){P.qh+=(P.qhT-P.qh)*Math.min(1,dt*3);if(Math.abs(P.qhT-P.qh)<=.5)P.qh=P.qhT;u.pic.style.height=Math.round(P.qh)+"px"}
+    if(P.qwT!=null&&Math.abs(P.qwT-P.qw)>.5){P.qw+=(P.qwT-P.qw)*Math.min(1,dt*3);if(Math.abs(P.qwT-P.qw)<=.5)P.qw=P.qwT;u.pic.style.width=Math.round(P.qw)+"px";u.pic.style.left=Math.round(P.fw-P.qw)+"px"}
     if(u.old.length){u.oldT+=dt;if(u.oldT>FD+.4){for(const l of u.old)l.el.remove();u.old=[]}}
     for(let i=0;i<u.L.length;i++){const l=u.L[i],im=l.el;if(!im.naturalWidth)continue;if(l.k0==null)l.k0=l.fresh&&k<.3?-FD:Math.max(l.t0,k);
       let o=cl((k-l.k0)/FD);const nx=u.L[i+1];if(nx&&nx.k0!=null&&k>=nx.k0+FD)o=0;
@@ -2044,6 +2071,7 @@ function mountBaked(el,o){
     const cs=P.cs;if(!cs)return;if(!P.paused)cs.k+=sp;
     while(cs.n<cs.parts.length&&cs.k>=cs.T[cs.n]){const q=cs.parts[cs.n];q.classList.add("in");const ln=q.tagName==="H3"?null:q.closest(".ln");
       if(ln&&!ln.classList.contains("in")){ln.classList.add("in");if(cs.S)cs.tgt=Math.min(cs.max,Math.max(cs.tgt,ln.offsetTop+ln.offsetHeight-cs.S.clientHeight+2))}cs.n++}
+    while(cs.hi<cs.HL.length&&cs.k>=cs.HL[cs.hi][1]){const w=cs.HL[cs.hi][0];if(cs.hc)cs.hc.classList.remove("hl");cs.hc=w;if(w)w.classList.add("hl");cs.hi++}
     if(cs.S){const d=cs.tgt-cs.off;if(Math.abs(d)>.3){cs.off+=d*(1-Math.exp(-sp*3.2));if(Math.abs(cs.tgt-cs.off)<.3)cs.off=cs.tgt;cs.Rr.style.transform=`translate3d(0,${(-cs.off).toFixed(1)}px,0)`;cs.S.classList.toggle("sc",cs.off>2)}}
     picTick(P.paused?0:sp);
     if(cs.k>=cs.end){if(P.cur<P.sl.length-1)slideGo(P.cur+1);else presGo("end")}}
